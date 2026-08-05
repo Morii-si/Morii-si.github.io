@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+:root { --ink:#181816; --paper:#d8d0c4; --red:#c44636; --line:rgba(24,24,22,.38); }
+* { box-sizing:border-box; }
+html, body { margin:0; min-height:100%; background:#e9e8e4; color:var(--ink); }
+body { font-family:Arial, Helvetica, sans-serif; overflow:hidden; }
+button, input, select { font:inherit; }
+button { color:inherit; }
+
+.app-shell { position:relative; width:100vw; height:100dvh; overflow:hidden; background:#171715; }
+.ambient { position:absolute; inset:-20%; background:radial-gradient(circle at 48% 12%,rgba(255,255,255,.55),transparent 23%),radial-gradient(circle at 7% 60%,rgba(120,157,165,.35),transparent 22%),radial-gradient(circle at 95% 25%,rgba(199,179,175,.34),transparent 20%),#d9d8d4; filter:blur(14px); transform:scale(1.05); }
+.camera { position:absolute; inset:1.3vh 1vw; overflow:hidden; border-radius:12px; background:#171715; box-shadow:0 16px 50px rgba(0,0,0,.2); }
+.paper { position:absolute; left:50%; top:8%; width:min(94vw,1180px); height:1450px; background:var(--paper); transform-origin:50% 0%; box-shadow:0 24px 90px rgba(0,0,0,.35); }
+.play-intro .paper { animation:cameraPush 3.2s cubic-bezier(.72,.01,.18,1) .35s both; }
+.intro-end .paper,.is-editing .paper { transform:translateX(-50%) scale(1); top:2%; }
+@keyframes cameraPush { 0%{ transform:translateX(-50%) scale(.43); top:14%; } 18%{ transform:translateX(-50%) scale(.43); top:14%; } 100%{ transform:translateX(-50%) scale(1); top:2%; } }
+
+.masthead { height:70px; padding:0 28px; border-bottom:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr 1fr; align-items:center; font-family:Georgia,serif; font-size:12px; }
+.masthead strong { text-align:center; font-size:14px; font-weight:600; letter-spacing:-.02em; }
+.masthead button { justify-self:end; width:28px; height:24px; border:0; background:transparent; display:grid; align-content:center; gap:5px; cursor:pointer; }
+.masthead i { display:block; width:22px; height:1px; background:var(--ink); }
+.composition { position:relative; height:1380px; margin:0 22px; overflow:hidden; }
+.block { position:absolute; border-right:1px solid var(--line); padding:0 18px 0 0; user-select:none; }
+.block-text > div { white-space:pre-line; width:100%; height:100%; outline:none; }
+.block-text.label { font-family:"Arial Narrow",Impact,sans-serif; font-weight:900; font-stretch:condensed; font-size:clamp(13px,1.65vw,25px); line-height:.92; }
+.block-text.headline { font-family:Georgia,serif; text-align:center; font-size:clamp(15px,2vw,31px); line-height:.9; }
+.block-text.body { font-family:Georgia,serif; font-size:clamp(8px,.82vw,13px); line-height:1.08; }
+.block-image { overflow:visible; }
+.block-image img,.placeholder { width:100%; height:100%; object-fit:cover; display:block; filter:saturate(.72) contrast(.9); }
+.placeholder { position:relative; overflow:hidden; background:#777; }
+.placeholder::before { content:""; position:absolute; inset:-35%; border-radius:48%; background:radial-gradient(ellipse at 30% 30%,#d7dadc 0 8%,#74828b 20%,#273238 54%,#b7b5ac 72%); transform:rotate(-18deg); filter:blur(9px); }
+.placeholder-1::before { background:linear-gradient(130deg,#774535,#d28f6f 40%,#e4bd9e 41% 52%,#993a2e 54%); filter:blur(3px); }
+.placeholder span { display:none; }
+.nameplate { position:absolute; left:1.7%; top:40%; width:96.6%; height:23%; background:var(--ink); color:var(--paper); padding:1.5% 2.5% 0; display:flex; align-items:center; justify-content:space-between; overflow:hidden; font-family:Georgia,"Times New Roman",serif; font-size:clamp(70px,15vw,220px); letter-spacing:-.085em; line-height:.76; }
+.nameplate span:first-child { transform:scaleX(.76); transform-origin:left; }
+.nameplate span:last-child { transform:scaleX(.76); transform-origin:right; }
+.below-fold { position:absolute; left:1.7%; right:1.7%; top:65%; height:32%; display:grid; grid-template-columns:28% 38% 34%; gap:18px; }
+.below-fold p,.below-fold h2 { margin:0; font-family:Impact,"Arial Narrow",sans-serif; font-size:clamp(24px,3.7vw,56px); line-height:.88; }
+.below-fold h2 { font-size:clamp(18px,2.8vw,42px); }
+.portrait-placeholder { background:linear-gradient(135deg,#b97d60,#543d34 55%,#a6a39c); display:grid; place-items:center; color:rgba(255,255,255,.65); letter-spacing:.15em; font-size:11px; }
+
+.top-actions { position:fixed; z-index:50; top:20px; right:24px; display:flex; gap:8px; }
+.top-actions button { border:1px solid rgba(255,255,255,.26); background:rgba(20,20,18,.82); color:#f4f0e8; border-radius:100px; padding:9px 15px; font-size:12px; cursor:pointer; backdrop-filter:blur(12px); transition:.2s; }
+.top-actions button:hover,.top-actions .active { color:#181816; background:#f1ece3; }
+.intro-hint { position:fixed; z-index:40; bottom:20px; left:50%; transform:translateX(-50%); color:#eee9e1; font-size:9px; letter-spacing:.17em; opacity:.72; }
+.intro-hint span { margin-left:8px; }
+
+.is-editing .camera { right:330px; transition:right .35s ease; }
+.is-editing .paper { width:min(calc(100vw - 370px),1180px); }
+.is-editing .block { cursor:grab; outline:1px dashed rgba(196,70,54,.0); transition:outline-color .15s; }
+.is-editing .block:hover,.is-editing .block.selected { outline:1px dashed var(--red); outline-offset:4px; }
+.is-editing [contenteditable="true"] { cursor:text; user-select:text; }
+.drag-handle { position:absolute; top:-18px; right:0; display:none; background:var(--red); color:white; font:bold 7px Arial; letter-spacing:.1em; padding:3px 5px; }
+.selected .drag-handle { display:block; }
+.upload { position:absolute; inset:auto 6px 6px auto; padding:5px 8px; background:#f0ece4; border:1px solid var(--ink); font:bold 8px Arial; text-transform:uppercase; cursor:pointer; }
+.upload input { display:none; }
+
+.editor-panel { position:fixed; z-index:60; top:0; right:0; width:330px; height:100dvh; padding:22px; background:#eee9df; border-left:1px solid #191917; overflow:auto; box-shadow:-20px 0 50px rgba(0,0,0,.15); }
+.editor-panel > div:first-child { display:flex; justify-content:space-between; align-items:center; }
+.editor-panel small { font:700 9px Arial; letter-spacing:.14em; }
+.editor-panel > div:first-child button { border:0; background:transparent; font-size:24px; cursor:pointer; }
+.editor-panel h1 { margin:46px 0 12px; font-family:Georgia,serif; font-weight:400; font-size:34px; line-height:.95; }
+.editor-panel p { font-family:Georgia,serif; font-size:13px; line-height:1.4; }
+.tool-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:24px 0; }
+.tool-row button,.reset,.danger { padding:10px; border:1px solid var(--ink); background:transparent; cursor:pointer; font-size:11px; }
+.tool-row button:hover { background:var(--ink); color:white; }
+.selection-tools { display:grid; gap:13px; padding:18px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.selection-tools label { display:grid; grid-template-columns:58px 1fr; align-items:center; font-size:11px; }
+.selection-tools input { accent-color:var(--red); }
+.selection-tools select { border:1px solid var(--line); background:transparent; padding:5px; }
+.danger { color:#a12c22; border-color:#a12c22; }
+.empty-selection { padding:30px 0; border-block:1px solid var(--line); font:11px Georgia,serif; font-style:italic; }
+.reset { width:100%; margin-top:20px; border-color:transparent; text-decoration:underline; }
+
+@media (max-width:800px) {
+  .camera { inset:8px; }
+  .paper { width:730px; left:50%; }
+  .play-intro .paper { animation-name:cameraPushMobile; }
+  @keyframes cameraPushMobile { 0%{transform:translateX(-50%) scale(.42);top:18%} 18%{transform:translateX(-50%) scale(.42);top:18%} 100%{transform:translateX(-50%) scale(.72);top:3%} }
+  .intro-end .paper,.is-editing .paper { transform:translateX(-50%) scale(.72); top:3%; }
+  .top-actions { top:16px; right:16px; }
+  .top-actions button:first-child { display:none; }
+  .is-editing .camera { right:8px; bottom:45vh; }
+  .is-editing .paper { width:730px; }
+  .editor-panel { top:auto; bottom:0; width:100%; height:45vh; border-left:0; border-top:1px solid var(--ink); }
+  .editor-panel h1 { margin-top:18px; font-size:26px; }
+  .intro-hint { white-space:nowrap; }
+}
+
+@media (prefers-reduced-motion:reduce) { .play-intro .paper { animation-duration:.01ms; animation-delay:0s; } }
