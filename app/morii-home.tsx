@@ -32,11 +32,11 @@ type Annotation = {
 };
 
 const stops: Stop[] = [
-  { company: "元象科技", role: "Strategy & Product Intern", period: "2025.6", description: "研究空间智能、多模态模型与企业生成式 AI 的场景适配。", highlights: ["构建场景适配评估框架", "研究 3D 多模态模型应用", "连接技术能力与用户价值"], stack: ["Spatial AI", "Multimodal", "Product Strategy"] },
-  { company: "阶跃星辰", role: "LLM Product & Research Intern", period: "2025.9", description: "围绕大模型推理能力、长上下文与 Agent 工作流进行产品研究。", highlights: ["设计多步推理评测", "迭代 Agent 执行逻辑", "协同研究团队优化体验"], stack: ["LLM", "Agent", "Evaluation"] },
-  { company: "商汤科技", role: "Strategic Investment Analyst", period: "2026.1", description: "关注 AI 基础设施、机器人和生成式应用的战略投资机会。", highlights: ["搭建估值与单位经济模型", "撰写前沿技术投资备忘录", "分析竞争壁垒与收入质量"], stack: ["Valuation", "Strategy", "Unit Economics"] },
-  { company: "字节跳动", role: "B2B Copilot Product Manager", period: "2026.4", description: "设计企业协作 Copilot、智能文档与团队生产力工作流。", highlights: ["把 AI 嵌入文档工作流", "减少重复操作步骤", "兼顾企业权限与安全"], stack: ["B2B SaaS", "Copilot UX", "Workflow"] },
-  { company: "阿里巴巴", role: "C2C Agent Product Specialist", period: "2026.6", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
+  { company: "元象科技", role: "AI战略", period: "2025.6", description: "研究空间智能、多模态模型与企业生成式 AI 的场景适配。", highlights: ["构建场景适配评估框架", "研究 3D 多模态模型应用", "连接技术能力与用户价值"], stack: ["Spatial AI", "Multimodal", "Product Strategy"] },
+  { company: "阶跃星辰", role: "Chatbot AI产品", period: "2025.9", description: "围绕大模型推理能力、长上下文与 Agent 工作流进行产品研究。", highlights: ["设计多步推理评测", "迭代 Agent 执行逻辑", "协同研究团队优化体验"], stack: ["LLM", "Agent", "Evaluation"] },
+  { company: "商汤科技", role: "战投", period: "2026.1", description: "关注 AI 基础设施、机器人和生成式应用的战略投资机会。", highlights: ["搭建估值与单位经济模型", "撰写前沿技术投资备忘录", "分析竞争壁垒与收入质量"], stack: ["Valuation", "Strategy", "Unit Economics"] },
+  { company: "字节跳动", role: "飞书AI产品", period: "2026.4", description: "设计企业协作 Copilot、智能文档与团队生产力工作流。", highlights: ["把 AI 嵌入文档工作流", "减少重复操作步骤", "兼顾企业权限与安全"], stack: ["B2B SaaS", "Copilot UX", "Workflow"] },
+  { company: "阿里巴巴", role: "千问AI产品", period: "2026.6", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
 ];
 
 const defaultPhotos: Photo[] = [
@@ -62,7 +62,6 @@ export function MoriiHome() {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [carouselAuto, setCarouselAuto] = useState(false);
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
-  const [cheer, setCheer] = useState(0);
   const [desk, setDesk] = useState({ x: 0, y: 0, scale: .82 });
   const [annotating, setAnnotating] = useState(false);
   const [annotationPanel, setAnnotationPanel] = useState(false);
@@ -266,16 +265,16 @@ export function MoriiHome() {
             <article className="column column-one">
               <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
               <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote></div>
-              <div className="paper-card timeline"><h3>⌘ &nbsp; FIVE STOPS ACROSS AI &amp; BUSINESS</h3>{stops.map((stop) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i /><span><strong>{stop.company}</strong><small>{stop.role}</small></span><time>{stop.period}</time><em>›</em></button>)}</div>
+              <div className="paper-card timeline"><h3>⌘ &nbsp; FIVE STEPS ACROSS AI UNICORNS &amp; 巨头</h3>{stops.map((stop) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i /><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><em>›</em></button>)}</div>
             </article>
 
             <div className="right-columns">
               <div className="upper-grid">
-                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><div><strong>🎓 上海交通大学金融本硕</strong><p>系统学习金融分析、公司估值与财务建模，也习惯从市场、用户和单位经济模型出发，判断一款产品是否真正成立。</p></div><div><strong>💼 投资、战略与产品实践</strong><p>先后参与 VC 投资、战略分析与 AI 产品实践，关注市场空间、竞争格局、商业模式与 Unit Economics，也持续思考技术能力如何沉淀为可持续的产品价值。</p></div></div></article>
-                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><div className="paper-card life"><h3>◉ &nbsp; LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球:</strong> 具备炽热且不设限的好奇心</li><li>✦ <strong>爱粤语歌:</strong> 最喜欢杨千嬅的火鸟和再见二丁目</li><li>✦ <strong>皇家马德里球迷:</strong> Hala Madrid! ⚽</li><li>✦ <strong>有一个5岁的小比熊:</strong> 她的名字叫瓷宝 🐶</li></ul><footer><i>Hala Madrid! 👑</i><button onClick={() => setCheer((value) => value + 1)}>🏆 ⚽ HALA MADRID</button></footer></div></article>
+                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>多段投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
+                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><div className="paper-card life"><h3>◉ &nbsp; LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li>✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></div></article>
               </div>
 
-              <section className="gallery paper-card"><header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3><span>MORE ABOUT ME...</span></header><div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div></section>
+              <section className="gallery paper-card"><header><h3>📷 &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3><span>MORE ABOUT ME...</span></header><div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div></section>
             </div>
           </section>
         </>
@@ -297,7 +296,6 @@ export function MoriiHome() {
 
       {guestbook && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setGuestbook(false); }}><section className="modal guestbook-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setGuestbook(false)}>×</button><span className="modal-label">THE MORII EDITION · READER&apos;S CORNER</span><h2>LEAVE A NOTE</h2><p>谢谢你读到这里。留下一句话，作为这份报纸下一版的边角批注。</p><form onSubmit={submitGuestbook}><label>YOUR NAME<input name="name" placeholder="Anonymous" /></label><label>YOUR MESSAGE<textarea name="message" required placeholder="Write something warm..." /></label><button className="modal-action">PIN TO THE BOARD →</button></form>{messages.length > 0 && <div className="message-list">{messages.map((message, index) => <blockquote key={`${message.name}-${index}`}>“{message.message}” <cite>— {message.name}</cite></blockquote>)}</div>}</section></div>}
 
-      {cheer > 0 && <div key={cheer} className="confetti" aria-hidden="true">{Array.from({ length: 32 }, (_, index) => <i key={index} style={{ "--x": `${(index * 37) % 100}vw`, "--delay": `${(index % 8) * .04}s`, "--color": ["#fff", "#f4c21c", "#2b63c0", "#8b1832"][index % 4] } as React.CSSProperties} />)}</div>}
 
       <div className="annotation-toolbar">
         <button className={annotating ? "active" : ""} onClick={() => { setAnnotating((value) => !value); setAnnotationPanel(true); }}>{annotating ? "退出批注" : "✎ 批注"}</button>
