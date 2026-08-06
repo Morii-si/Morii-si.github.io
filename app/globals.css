@@ -40,20 +40,10 @@ img { display: block; max-width: 100%; }
 .right-columns { display: flex; min-width: 0; flex-direction: column; gap: 22px; }
 .upper-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; }
 .column { min-width: 0; }
-.column-heading { position: relative; min-height: 84px; margin-bottom: 18px; padding-right: 76px; }
+.column-heading { margin-bottom: 18px; }
 .column-heading b { display: inline-block; padding: 6px 11px 5px; color: #fff; background: #050505; box-shadow: 3px 3px 0 #777; font-size: 14px; letter-spacing: .14em; }
 .column-heading h2 { max-width: 100%; margin: 10px 0 3px; overflow-wrap: normal; font: italic 900 clamp(20px,1.55vw,28px)/1.02 var(--font-serif); letter-spacing: -.035em; }
 .column-heading p { margin: 0; font: italic clamp(14px,1.05vw,17px)/1.2 var(--font-serif); }
-.avatar-sticker { position: absolute; z-index: 2; top: -11px; right: 2px; width: 64px; height: 76px; overflow: hidden; border: 2px solid var(--ink); border-radius: 34px 34px 12px 12px; background: #cfdae7; box-shadow: 3px 3px 0 var(--ink); transform: rotate(3deg); transition: transform .2s ease, box-shadow .2s ease; }
-.avatar-sticker > span { position: absolute; inset: 0; background-image: url("/morii-avatar-trio.jpg"); background-repeat: no-repeat; background-size: 300% 100%; filter: saturate(.92) contrast(1.03); }
-.avatar-sticker::after { content: "✦"; position: absolute; right: 3px; bottom: 1px; color: #fff; font: 900 12px var(--font-serif); text-shadow: 1px 1px 0 var(--ink); }
-.avatar-sticker:hover { z-index: 4; box-shadow: 5px 6px 0 var(--ink); transform: translateY(-3px) rotate(-2deg); }
-.avatar-builder { background: #c8d8ea; transform: rotate(-4deg); }
-.avatar-builder > span { background-position: 0 center; }
-.avatar-thinker { background: #c7d7e8; transform: rotate(3deg); }
-.avatar-thinker > span { background-position: 50% center; }
-.avatar-explorer { background: #dcaa98; transform: rotate(-3deg); }
-.avatar-explorer > span { background-position: 100% center; }
 .paper-card { border: 3px solid var(--ink); background: rgba(249,247,242,.96); box-shadow: 5px 5px 0 #111; }
 .paper-card h3 { margin: 0; padding-bottom: 9px; border-bottom: 3px solid var(--ink); font: italic 800 16px var(--font-serif); }
 .principle { margin-bottom: 18px; padding: 20px; background: var(--warm); }
@@ -201,10 +191,8 @@ img { display: block; max-width: 100%; }
   .column-one { padding: 0 0 20px; border: 0; }
   .upper-grid { display: block; }
   .upper-grid .column { margin-bottom: 22px; }
-  .column-heading { min-height: 72px; padding-right: 60px; }
   .column-heading h2 { font-size: 24px; }
   .column-heading p { font-size: 15px; }
-  .avatar-sticker { top: -5px; width: 50px; height: 61px; border-radius: 28px 28px 10px 10px; }
   .timeline { padding: 12px; }
   .timeline > button { grid-template-columns: 7px 1fr auto; gap: 8px; }
   .timeline time { padding: 6px; font-size: 12px; }
