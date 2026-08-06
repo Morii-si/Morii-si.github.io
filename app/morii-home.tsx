@@ -51,7 +51,7 @@ function Icon({ children }: { children: React.ReactNode }) {
   return <span className="icon" aria-hidden="true">{children}</span>;
 }
 
-export function MoriiHome() {
+export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
   const [view, setView] = useState<"reading" | "desk">("reading");
   const [edition, setEdition] = useState<"paper" | "carousel">("paper");
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
@@ -291,7 +291,7 @@ export function MoriiHome() {
   );
 
   return (
-    <div className="morii-root">
+    <div className={`morii-root ${layoutVariant === "wide-column-one" ? "layout-wide-column-one" : ""}`}>
       {view === "desk" && <div className="desk-tools"><button onClick={() => setDesk((d) => ({ ...d, scale: Math.min(1.25, d.scale + .08) }))}>＋</button><button onClick={() => setDesk((d) => ({ ...d, scale: Math.max(.45, d.scale - .08) }))}>−</button><button onClick={() => setDesk({ x: 0, y: 0, scale: .82 })}>RESET</button><span>CLICK &amp; DRAG THE DESK</span></div>}
       <div className={view === "desk" ? "desk-canvas" : "reading-canvas"} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
         <div className={view === "desk" ? "desk-paper" : "reading-paper"} style={view === "desk" ? { transform: `translate(${desk.x}px, ${desk.y}px) scale(${desk.scale})` } : { "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
