@@ -1,5 +1,5 @@
 import { MoriiHome } from "./morii-home";
 
 export default function Home() {
-  return <MoriiHome />;
+  return <MoriiHome layoutVariant="wide-column-one" />;
 }
