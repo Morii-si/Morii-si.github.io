@@ -24,6 +24,7 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /AI-NATIVE PRODUCT BUILDER/);
   assert.match(html, /BUSINESS &amp; PRODUCT SENSE/);
   assert.match(html, /LIFE OUTSIDE THE DECK/);
+  assert.match(html, /✎ 批注/);
   assert.match(html, /og\.png/);
-  assert.doesNotMatch(html, /Morii Studio|codex-preview|Building your site/);
+  assert.doesNotMatch(html, /intro-stage|CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
 });

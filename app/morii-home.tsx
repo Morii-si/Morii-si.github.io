@@ -22,6 +22,15 @@ type Photo = {
   location: string;
 };
 
+type Annotation = {
+  id: string;
+  x: number;
+  y: number;
+  text: string;
+  resolved: boolean;
+  createdAt: string;
+};
+
 const stops: Stop[] = [
   { company: "元象科技", role: "Strategy & Product Intern", period: "2025.6", description: "研究空间智能、多模态模型与企业生成式 AI 的场景适配。", highlights: ["构建场景适配评估框架", "研究 3D 多模态模型应用", "连接技术能力与用户价值"], stack: ["Spatial AI", "Multimodal", "Product Strategy"] },
   { company: "阶跃星辰", role: "LLM Product & Research Intern", period: "2025.9", description: "围绕大模型推理能力、长上下文与 Agent 工作流进行产品研究。", highlights: ["设计多步推理评测", "迭代 Agent 执行逻辑", "协同研究团队优化体验"], stack: ["LLM", "Agent", "Evaluation"] },
@@ -38,27 +47,11 @@ const defaultPhotos: Photo[] = [
   { id: "cibao", title: "Cibao", tag: "MOMO'S HAPPY DAY", image: "https://images.unsplash.com/photo-1586671267731-da2cf3ceeb80?auto=format&fit=crop&w=900&q=85", rotation: -3, pin: "#ef4444", note: "五岁的小比熊瓷宝，是家里最柔软的主编。", location: "Home · With Cibao" },
 ];
 
-function Intro({ onDone }: { onDone: () => void }) {
-  return (
-    <button className="intro-stage" aria-label="跳过入场动画" onClick={onDone}>
-      <span className="intro-paper">
-        <span className="intro-paper-head">THE MORII EDITION</span>
-        <span className="intro-teasers"><i /><b>AI WORK</b><i /></span>
-        <span className="intro-title">MORII</span>
-        <span className="intro-cover-grid"><strong>AI-NATIVE<br />PRODUCT<br />BUILDER</strong><i /><em>BUSINESS<br />SENSE<br />&amp; LIFE</em></span>
-        <span className="intro-cover-lines"><i /><i /><i /></span>
-      </span>
-      <span className="intro-skip">CLICK TO SKIP</span>
-    </button>
-  );
-}
-
 function Icon({ children }: { children: React.ReactNode }) {
   return <span className="icon" aria-hidden="true">{children}</span>;
 }
 
 export function MoriiHome() {
-  const [intro, setIntro] = useState(true);
   const [view, setView] = useState<"reading" | "desk">("reading");
   const [edition, setEdition] = useState<"paper" | "carousel">("paper");
   const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
@@ -71,19 +64,29 @@ export function MoriiHome() {
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
   const [cheer, setCheer] = useState(0);
   const [desk, setDesk] = useState({ x: 0, y: 0, scale: .82 });
+  const [annotating, setAnnotating] = useState(false);
+  const [annotationPanel, setAnnotationPanel] = useState(false);
+  const [annotations, setAnnotations] = useState<Annotation[]>([]);
+  const [annotationsReady, setAnnotationsReady] = useState(false);
+  const [annotationPoint, setAnnotationPoint] = useState<{ x: number; y: number } | null>(null);
+  const [annotationText, setAnnotationText] = useState("");
   const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) setIntro(false);
     const saved = localStorage.getItem("morii-custom-photos");
     if (saved) {
       try { setCustomPhotos(JSON.parse(saved)); } catch { /* ignore malformed local data */ }
     }
-    const skip = () => setIntro(false);
-    window.addEventListener("keydown", skip, { once: true });
-    return () => window.removeEventListener("keydown", skip);
+    const savedAnnotations = localStorage.getItem("morii-page-annotations-v1");
+    if (savedAnnotations) {
+      try { setAnnotations(JSON.parse(savedAnnotations)); } catch { /* ignore malformed local data */ }
+    }
+    setAnnotationsReady(true);
   }, []);
+
+  useEffect(() => {
+    if (annotationsReady) localStorage.setItem("morii-page-annotations-v1", JSON.stringify(annotations));
+  }, [annotations, annotationsReady]);
 
   useEffect(() => {
     if (!carouselAuto) return;
@@ -148,8 +151,50 @@ export function MoriiHome() {
   };
   const pointerUp = () => { drag.current = null; };
 
+  const placeAnnotation = (event: React.MouseEvent<HTMLElement>) => {
+    if (!annotating || (event.target as HTMLElement).closest(".annotation-marker")) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const rect = event.currentTarget.getBoundingClientRect();
+    setAnnotationPoint({
+      x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)),
+    });
+    setAnnotationText("");
+    setAnnotationPanel(true);
+  };
+
+  const addAnnotation = () => {
+    if (!annotationPoint || !annotationText.trim()) return;
+    setAnnotations((items) => [...items, {
+      id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      ...annotationPoint,
+      text: annotationText.trim(),
+      resolved: false,
+      createdAt: new Date().toISOString(),
+    }]);
+    setAnnotationPoint(null);
+    setAnnotationText("");
+  };
+
+  const exportAnnotations = () => {
+    const content = [
+      "# The Morii Edition 修改批注",
+      "",
+      `导出时间：${new Date().toLocaleString("zh-CN")}`,
+      "",
+      ...annotations.map((note, index) => `${index + 1}. [${note.resolved ? "已完成" : "待修改"}] ${note.text}`),
+    ].join("\n");
+    const url = URL.createObjectURL(new Blob([content], { type: "text/markdown;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "morii-page-notes.md";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const paper = (
-    <main className="newspaper" aria-label="The Morii Edition personal portfolio">
+    <main className={`newspaper ${annotating ? "annotation-target" : ""}`} aria-label="The Morii Edition personal portfolio" onClickCapture={placeAnnotation}>
       <header className="topbar">
         <p>A DREAMER&apos;S AI NATIVE LOG</p>
         <nav aria-label="首页功能">
@@ -198,12 +243,12 @@ export function MoriiHome() {
           </section>
         </>
       )}
+      {annotations.map((note, index) => <button key={note.id} className={`annotation-marker ${note.resolved ? "resolved" : ""}`} style={{ left: `${note.x * 100}%`, top: `${note.y * 100}%` }} onClick={() => setAnnotationPanel(true)} aria-label={`批注 ${index + 1}：${note.text}`}>{index + 1}</button>)}
     </main>
   );
 
   return (
-    <div className={`morii-root ${intro ? "is-intro" : "is-ready"}`}>
-      {intro && <div onAnimationEnd={(event) => { if (event.animationName === "stage-out") setIntro(false); }}><Intro onDone={() => setIntro(false)} /></div>}
+    <div className="morii-root">
       {view === "desk" && <div className="desk-tools"><button onClick={() => setDesk((d) => ({ ...d, scale: Math.min(1.25, d.scale + .08) }))}>＋</button><button onClick={() => setDesk((d) => ({ ...d, scale: Math.max(.45, d.scale - .08) }))}>−</button><button onClick={() => setDesk({ x: 0, y: 0, scale: .82 })}>RESET</button><span>CLICK &amp; DRAG THE DESK</span></div>}
       <div className={view === "desk" ? "desk-canvas" : "reading-canvas"} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
         <div className={view === "desk" ? "desk-paper" : "reading-paper"} style={view === "desk" ? { transform: `translate(${desk.x}px, ${desk.y}px) scale(${desk.scale})` } : undefined}>{paper}</div>
@@ -216,6 +261,19 @@ export function MoriiHome() {
       {guestbook && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setGuestbook(false); }}><section className="modal guestbook-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setGuestbook(false)}>×</button><span className="modal-label">THE MORII EDITION · READER&apos;S CORNER</span><h2>LEAVE A NOTE</h2><p>谢谢你读到这里。留下一句话，作为这份报纸下一版的边角批注。</p><form onSubmit={submitGuestbook}><label>YOUR NAME<input name="name" placeholder="Anonymous" /></label><label>YOUR MESSAGE<textarea name="message" required placeholder="Write something warm..." /></label><button className="modal-action">PIN TO THE BOARD →</button></form>{messages.length > 0 && <div className="message-list">{messages.map((message, index) => <blockquote key={`${message.name}-${index}`}>“{message.message}” <cite>— {message.name}</cite></blockquote>)}</div>}</section></div>}
 
       {cheer > 0 && <div key={cheer} className="confetti" aria-hidden="true">{Array.from({ length: 32 }, (_, index) => <i key={index} style={{ "--x": `${(index * 37) % 100}vw`, "--delay": `${(index % 8) * .04}s`, "--color": ["#fff", "#f4c21c", "#2b63c0", "#8b1832"][index % 4] } as React.CSSProperties} />)}</div>}
+
+      <div className="annotation-toolbar">
+        <button className={annotating ? "active" : ""} onClick={() => { setAnnotating((value) => !value); setAnnotationPanel(true); }}>{annotating ? "退出批注" : "✎ 批注"}</button>
+        <button onClick={() => setAnnotationPanel((value) => !value)}>批注列表 {annotations.length > 0 ? `(${annotations.length})` : ""}</button>
+      </div>
+
+      {annotationPanel && <aside className="annotation-panel" aria-label="页面批注">
+        <header><div><small>REVIEW MODE</small><h2>页面批注</h2></div><button onClick={() => setAnnotationPanel(false)}>×</button></header>
+        <p className="annotation-help">{annotating ? "点击页面中的任意位置添加一条批注。" : "开启批注模式后，点击页面即可标记修改位置。"}</p>
+        {annotationPoint && <div className="annotation-composer"><strong>新批注</strong><textarea autoFocus value={annotationText} onChange={(event) => setAnnotationText(event.target.value)} placeholder="输入这里需要怎样修改……" /><div><button onClick={() => setAnnotationPoint(null)}>取消</button><button className="primary" onClick={addAnnotation}>添加批注</button></div></div>}
+        <div className="annotation-list">{annotations.length === 0 && <p className="annotation-empty">还没有批注</p>}{annotations.map((note, index) => <article key={note.id} className={note.resolved ? "resolved" : ""}><span>{index + 1}</span><div><small>{new Date(note.createdAt).toLocaleString("zh-CN")}</small><p>{note.text}</p><footer><button onClick={() => setAnnotations((items) => items.map((item) => item.id === note.id ? { ...item, resolved: !item.resolved } : item))}>{note.resolved ? "重新打开" : "标记完成"}</button><button onClick={() => setAnnotations((items) => items.filter((item) => item.id !== note.id))}>删除</button></footer></div></article>)}</div>
+        {annotations.length > 0 && <button className="annotation-export" onClick={exportAnnotations}>导出修改清单</button>}
+      </aside>}
     </div>
   );
 }
