@@ -36,6 +36,11 @@ img { display: block; max-width: 100%; }
 .masthead p { overflow: hidden; margin: 0; padding: 10px 20px; border-top: 3px solid var(--ink); font: italic 400 clamp(14px,1.25vw,20px)/1.2 var(--font-serif); text-overflow: ellipsis; white-space: nowrap; }
 
 .editorial-grid { display: grid; grid-template-columns: minmax(0,31.5%) minmax(0,1fr); gap: 24px; }
+.layout-wide-column-one .newspaper { height: 900px; min-height: 900px; padding: 24px 28px; }
+.layout-wide-column-one .topbar { padding-bottom: 10px; }
+.layout-wide-column-one .masthead { margin: 18px 10px 10px; }
+.layout-wide-column-one .masthead h1 { padding-bottom: 2px; }
+.layout-wide-column-one .masthead p { padding-block: 7px; }
 .layout-wide-column-one .editorial-grid { grid-template-columns: minmax(0,37%) minmax(0,1fr); gap: 20px; }
 .layout-wide-column-one .column-one { padding-right: 18px; }
 .layout-wide-column-one .upper-grid { gap: 18px; }
@@ -53,6 +58,7 @@ img { display: block; max-width: 100%; }
 .layout-wide-column-one .gallery { padding: 12px; }
 .layout-wide-column-one .gallery > header { padding-bottom: 8px; }
 .layout-wide-column-one .polaroid-grid { gap: 14px; padding-top: 16px; }
+.layout-wide-column-one .coverflow { min-height: 0; height: calc(100% - 55px); padding-top: 30px; padding-bottom: 0; }
 .column-one { min-width: 0; padding-right: 23px; border-right: 3px solid var(--ink); }
 .right-columns { display: flex; min-width: 0; flex-direction: column; gap: 22px; }
 .upper-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 24px; }

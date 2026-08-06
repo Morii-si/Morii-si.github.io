@@ -98,7 +98,9 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       }
       const availableHeight = Math.max(620, window.innerHeight - 36);
       const availableWidth = Math.max(900, window.innerWidth - 20);
-      const next = Math.min(1, availableHeight / page.scrollHeight, availableWidth / page.scrollWidth);
+      const next = layoutVariant === "wide-column-one"
+        ? Math.min(1, availableHeight / 900, availableWidth / 1680)
+        : Math.min(1, availableHeight / page.scrollHeight, availableWidth / page.scrollWidth);
       setFitScale(Math.max(.52, Math.floor(next * 1000) / 1000));
     };
     const frame = window.requestAnimationFrame(fitToScreen);
@@ -107,7 +109,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", fitToScreen);
     };
-  }, [view, edition, customPhotos]);
+  }, [view, edition, customPhotos, layoutVariant]);
 
   useEffect(() => {
     if (!carouselAuto) return;
