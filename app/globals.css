@@ -1,5 +1,11 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Morii CJK Kai";
+  src: local("Kaiti SC"), local("STKaiti"), local("KaiTi");
+  unicode-range: U+2E80-2FDF, U+3000-303F, U+3400-4DBF, U+4E00-9FFF, U+F900-FAFF;
+}
+
 :root {
   --ink: #151412;
   --paper: #f7f4ef;
@@ -36,28 +42,40 @@ img { display: block; max-width: 100%; }
 .masthead p { overflow: hidden; margin: 0; padding: 10px 20px; border-top: 3px solid var(--ink); font: italic 400 clamp(14px,1.25vw,20px)/1.2 var(--font-serif); text-overflow: ellipsis; white-space: nowrap; }
 
 .editorial-grid { display: grid; grid-template-columns: minmax(0,31.5%) minmax(0,1fr); gap: 24px; }
-.layout-wide-column-one .newspaper { height: 900px; min-height: 900px; padding: 24px 28px; }
+.layout-wide-column-one {
+  --font-serif: "Morii CJK Kai", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
+  --font-sans: "Morii CJK Kai", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Morii CJK Kai", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-family: var(--font-sans);
+}
+.layout-wide-column-one .newspaper { display: flex; height: 900px; min-height: 900px; flex-direction: column; padding: 24px 28px; }
 .layout-wide-column-one .topbar { padding-bottom: 10px; }
 .layout-wide-column-one .masthead { margin: 18px 10px 10px; }
 .layout-wide-column-one .masthead h1 { padding-bottom: 2px; }
 .layout-wide-column-one .masthead p { padding-block: 7px; }
-.layout-wide-column-one .editorial-grid { grid-template-columns: minmax(0,37%) minmax(0,1fr); gap: 20px; }
-.layout-wide-column-one .column-one { padding-right: 18px; }
+.layout-wide-column-one .editorial-grid { min-height: 0; flex: 1; grid-template-columns: minmax(0,37%) minmax(0,1fr); gap: 20px; }
+.layout-wide-column-one .column-one { display: flex; min-height: 0; flex-direction: column; padding-right: 18px; }
 .layout-wide-column-one .upper-grid { gap: 18px; }
 .layout-wide-column-one .column-heading { margin-bottom: 12px; }
-.layout-wide-column-one .right-columns { gap: 14px; }
+.layout-wide-column-one .right-columns { display: grid; min-height: 0; grid-template-rows: auto minmax(0,1fr); gap: 14px; }
 .layout-wide-column-one .principle { margin-bottom: 12px; padding: 14px; }
 .layout-wide-column-one .principle blockquote { margin-top: 8px; line-height: 1.22; }
-.layout-wide-column-one .timeline { padding: 12px; }
+.layout-wide-column-one .timeline { display: flex; min-height: 0; flex: 1; flex-direction: column; padding: 12px; }
 .layout-wide-column-one .timeline h3 { margin-bottom: 8px; }
-.layout-wide-column-one .timeline > button { min-height: 49px; margin-bottom: 6px; padding: 7px 11px; }
+.layout-wide-column-one .timeline > button { min-height: 49px; flex: 1; margin-bottom: 6px; padding: 7px 11px; }
 .layout-wide-column-one .finance,
 .layout-wide-column-one .life { padding: 16px; }
-.layout-wide-column-one .finance > ul { gap: 9px; margin-top: 12px; }
+.layout-wide-column-one .finance > ul { gap: 8px; margin-top: 10px; font-size: 14px; line-height: 1.35; }
+.layout-wide-column-one .finance strong { font-size: inherit; }
+.layout-wide-column-one .finance ul ul { gap: 2px; margin-top: 3px; }
 .layout-wide-column-one .life ul { gap: 8px; margin: 12px 0 0; }
-.layout-wide-column-one .gallery { padding: 12px; }
+.layout-wide-column-one .gallery { display: grid; min-height: 0; grid-template-rows: auto minmax(0,1fr); padding: 12px; }
 .layout-wide-column-one .gallery > header { padding-bottom: 8px; }
-.layout-wide-column-one .polaroid-grid { gap: 14px; padding-top: 16px; }
+.layout-wide-column-one .gallery h3 { font-size: 20px; white-space: nowrap; }
+.layout-wide-column-one .polaroid-grid { min-height: 0; gap: 14px; padding: 16px 5px 8px; }
+.layout-wide-column-one .polaroid { height: 100%; min-height: 0; padding: 10px 10px 28px; }
+.layout-wide-column-one .polaroid img { height: 100%; aspect-ratio: auto; }
+.layout-wide-column-one .polaroid strong { bottom: 7px; }
 .layout-wide-column-one .coverflow { min-height: 0; height: calc(100% - 55px); padding-top: 30px; padding-bottom: 0; }
 .column-one { min-width: 0; padding-right: 23px; border-right: 3px solid var(--ink); }
 .right-columns { display: flex; min-width: 0; flex-direction: column; gap: 22px; }
