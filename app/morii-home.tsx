@@ -51,6 +51,10 @@ function Icon({ children }: { children: React.ReactNode }) {
   return <span className="icon" aria-hidden="true">{children}</span>;
 }
 
+function AvatarSticker({ variant }: { variant: "builder" | "thinker" | "explorer" }) {
+  return <span className={`avatar-sticker avatar-${variant}`} aria-hidden="true"><span /></span>;
+}
+
 export function MoriiHome() {
   const [view, setView] = useState<"reading" | "desk">("reading");
   const [edition, setEdition] = useState<"paper" | "carousel">("paper");
@@ -270,15 +274,15 @@ export function MoriiHome() {
 
           <section className="editorial-grid">
             <article className="column column-one">
-              <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
+              <div className="column-heading"><AvatarSticker variant="builder" /><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
               <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote></div>
               <div className="paper-card timeline"><h3>⌘ &nbsp; FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>{stops.map((stop) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i /><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></button>)}</div>
             </article>
 
             <div className="right-columns">
               <div className="upper-grid">
-                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>多段投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
-                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><div className="paper-card life"><h3>◉ &nbsp; LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li>✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目</li><li>✦ <strong>皇家马德里球迷,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></div></article>
+                <article className="column"><div className="column-heading"><AvatarSticker variant="thinker" /><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>多段投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
+                <article className="column"><div className="column-heading"><AvatarSticker variant="explorer" /><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><div className="paper-card life"><h3>◉ &nbsp; LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li>✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目</li><li>✦ <strong>皇家马德里球迷,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></div></article>
               </div>
 
               <section className="gallery paper-card"><header><h3>📷 &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3><span>MORE ABOUT ME...</span></header><div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div></section>
