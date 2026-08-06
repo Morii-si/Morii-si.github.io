@@ -160,6 +160,10 @@ img { display: block; max-width: 100%; }
 .annotation-list article.resolved p { text-decoration: line-through; }
 .annotation-list article.resolved > span { background: #6f7669; }
 .annotation-export { width: 100%; margin-top: 16px; padding: 10px; border: 2px solid #111; color: #fff; background: #111; font-weight: 800; }
+.annotation-actions { display: grid; gap: 7px; margin-top: 16px; }
+.annotation-actions .annotation-export { margin-top: 0; }
+.annotation-clear { width: 100%; padding: 8px; border: 1px solid #9d3040; color: #9d3040; background: transparent; font-size: 11px; font-weight: 800; }
+.annotation-clear:hover { color: #fff; background: #9d3040; }
 
 @media (max-width: 1180px) {
   .newspaper { padding: 25px; }

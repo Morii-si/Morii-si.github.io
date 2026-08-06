@@ -213,6 +213,13 @@ export function MoriiHome() {
     setAnnotationText("");
   };
 
+  const clearAnnotations = () => {
+    if (!annotations.length || !window.confirm("确定要清空全部批注吗？此操作无法撤销。")) return;
+    setAnnotations([]);
+    setAnnotationPoint(null);
+    setAnnotationText("");
+  };
+
   const exportAnnotations = () => {
     const content = [
       "# The Morii Edition 修改批注",
@@ -307,7 +314,7 @@ export function MoriiHome() {
         <p className="annotation-help">{annotating ? "点击页面中的任意位置添加一条批注。" : "开启批注模式后，点击页面即可标记修改位置。"}</p>
         {annotationPoint && <div className="annotation-composer"><strong>新批注</strong><textarea autoFocus value={annotationText} onChange={(event) => setAnnotationText(event.target.value)} placeholder="输入这里需要怎样修改……" /><div><button onClick={() => setAnnotationPoint(null)}>取消</button><button className="primary" onClick={addAnnotation}>添加批注</button></div></div>}
         <div className="annotation-list">{annotations.length === 0 && <p className="annotation-empty">还没有批注</p>}{annotations.map((note, index) => <article key={note.id} className={note.resolved ? "resolved" : ""}><span>{index + 1}</span><div><small>{new Date(note.createdAt).toLocaleString("zh-CN")}</small><p>{note.text}</p><footer><button onClick={() => setAnnotations((items) => items.map((item) => item.id === note.id ? { ...item, resolved: !item.resolved } : item))}>{note.resolved ? "重新打开" : "标记完成"}</button><button onClick={() => setAnnotations((items) => items.filter((item) => item.id !== note.id))}>删除</button></footer></div></article>)}</div>
-        {annotations.length > 0 && <button className="annotation-export" onClick={exportAnnotations}>导出修改清单</button>}
+        {annotations.length > 0 && <div className="annotation-actions"><button className="annotation-export" onClick={exportAnnotations}>导出修改清单</button><button className="annotation-clear" onClick={clearAnnotations}>清空全部批注</button></div>}
       </aside>}
     </div>
   );
