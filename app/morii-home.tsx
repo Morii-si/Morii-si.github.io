@@ -40,11 +40,13 @@ const defaultPhotos: Photo[] = [
 
 function Intro({ onDone }: { onDone: () => void }) {
   return (
-    <button className="intro-stage" aria-label="跳过入场动画" onClick={onDone} onAnimationEnd={onDone}>
+    <button className="intro-stage" aria-label="跳过入场动画" onClick={onDone}>
       <span className="intro-paper">
-        <span className="intro-kicker">A DREAMER&apos;S AI NATIVE LOG</span>
-        <span className="intro-title">THE MORII<br />EDITION</span>
-        <span className="intro-grid"><i /><i /><i /></span>
+        <span className="intro-paper-head">THE MORII EDITION</span>
+        <span className="intro-teasers"><i /><b>AI WORK</b><i /></span>
+        <span className="intro-title">MORII</span>
+        <span className="intro-cover-grid"><strong>AI-NATIVE<br />PRODUCT<br />BUILDER</strong><i /><em>BUSINESS<br />SENSE<br />&amp; LIFE</em></span>
+        <span className="intro-cover-lines"><i /><i /><i /></span>
       </span>
       <span className="intro-skip">CLICK TO SKIP</span>
     </button>
@@ -201,7 +203,7 @@ export function MoriiHome() {
 
   return (
     <div className={`morii-root ${intro ? "is-intro" : "is-ready"}`}>
-      {intro && <Intro onDone={() => setIntro(false)} />}
+      {intro && <div onAnimationEnd={(event) => { if (event.animationName === "stage-out") setIntro(false); }}><Intro onDone={() => setIntro(false)} /></div>}
       {view === "desk" && <div className="desk-tools"><button onClick={() => setDesk((d) => ({ ...d, scale: Math.min(1.25, d.scale + .08) }))}>＋</button><button onClick={() => setDesk((d) => ({ ...d, scale: Math.max(.45, d.scale - .08) }))}>−</button><button onClick={() => setDesk({ x: 0, y: 0, scale: .82 })}>RESET</button><span>CLICK &amp; DRAG THE DESK</span></div>}
       <div className={view === "desk" ? "desk-canvas" : "reading-canvas"} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
         <div className={view === "desk" ? "desk-paper" : "reading-paper"} style={view === "desk" ? { transform: `translate(${desk.x}px, ${desk.y}px) scale(${desk.scale})` } : undefined}>{paper}</div>
