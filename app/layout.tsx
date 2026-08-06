@@ -1,19 +1,32 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
 
-export const metadata: Metadata = {
-  title: "The Morii Edition — Morii Tang",
-  description: "Morii Tang 的 AI 产品、商业观察与生活档案。",
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const incoming = await headers();
+  const host = incoming.get("x-forwarded-host") ?? incoming.get("host") ?? "localhost:3000";
+  const protocol = incoming.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
+  const origin = `${protocol}://${host}`;
+  const description = "A dreamer's AI-native log — AI 产品、商业判断与生活档案。";
+
+  return {
+    title: "The Morii Edition — Morii Tang",
+    description,
+    icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+    openGraph: {
+      title: "The Morii Edition — Morii Tang",
+      description,
+      images: [{ url: `${origin}/og.png`, width: 1200, height: 630, alt: "The Morii Edition" }],
+    },
+    twitter: { card: "summary_large_image", title: "The Morii Edition — Morii Tang", description, images: [`${origin}/og.png`] },
+  };
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="zh-CN">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Noto+Serif+SC:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+        <meta name="theme-color" content="#f7f4ef" />
       </head>
       <body>{children}</body>
     </html>

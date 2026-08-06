@@ -1,7 +1,5 @@
-"use client";
-
-import { MoriiEditor } from "./morii-editor";
+import { MoriiHome } from "./morii-home";
 
 export default function Home() {
-  return <MoriiEditor />;
+  return <MoriiHome />;
 }
