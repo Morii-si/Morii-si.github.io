@@ -70,6 +70,8 @@ export function MoriiHome() {
   const [annotationsReady, setAnnotationsReady] = useState(false);
   const [annotationPoint, setAnnotationPoint] = useState<{ x: number; y: number } | null>(null);
   const [annotationText, setAnnotationText] = useState("");
+  const [fitScale, setFitScale] = useState(1);
+  const paperRef = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
 
   useEffect(() => {
@@ -87,6 +89,26 @@ export function MoriiHome() {
   useEffect(() => {
     if (annotationsReady) localStorage.setItem("morii-page-annotations-v1", JSON.stringify(annotations));
   }, [annotations, annotationsReady]);
+
+  useEffect(() => {
+    const fitToScreen = () => {
+      const page = paperRef.current;
+      if (!page || view !== "reading" || window.innerWidth < 900) {
+        setFitScale(1);
+        return;
+      }
+      const availableHeight = Math.max(620, window.innerHeight - 36);
+      const availableWidth = Math.max(900, window.innerWidth - 20);
+      const next = Math.min(1, availableHeight / page.scrollHeight, availableWidth / page.scrollWidth);
+      setFitScale(Math.max(.52, Math.floor(next * 1000) / 1000));
+    };
+    const frame = window.requestAnimationFrame(fitToScreen);
+    window.addEventListener("resize", fitToScreen);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", fitToScreen);
+    };
+  }, [view, edition, customPhotos]);
 
   useEffect(() => {
     if (!carouselAuto) return;
@@ -122,10 +144,25 @@ export function MoriiHome() {
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      const next = { ...customPhotos, [id]: String(reader.result) };
-      setCustomPhotos(next);
-      localStorage.setItem("morii-custom-photos", JSON.stringify(next));
-      setSelectedPhoto((current) => current ? { ...current, image: String(reader.result) } : current);
+      const image = new Image();
+      image.onload = () => {
+        const maxSide = 1400;
+        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL("image/jpeg", .82);
+        const next = { ...customPhotos, [id]: compressed };
+        try {
+          localStorage.setItem("morii-custom-photos", JSON.stringify(next));
+          setCustomPhotos(next);
+          setSelectedPhoto((current) => current ? { ...current, image: compressed } : current);
+        } catch {
+          window.alert("图片容量超过浏览器本地存储限制，请换一张更小的图片后重试。");
+        }
+      };
+      image.src = String(reader.result);
     };
     reader.readAsDataURL(file);
   };
@@ -194,7 +231,7 @@ export function MoriiHome() {
   };
 
   const paper = (
-    <main className={`newspaper ${annotating ? "annotation-target" : ""}`} aria-label="The Morii Edition personal portfolio" onClickCapture={placeAnnotation}>
+    <main ref={paperRef} className={`newspaper ${annotating ? "annotation-target" : ""}`} aria-label="The Morii Edition personal portfolio" onClickCapture={placeAnnotation}>
       <header className="topbar">
         <p>A DREAMER&apos;S AI NATIVE LOG</p>
         <nav aria-label="首页功能">
@@ -251,7 +288,7 @@ export function MoriiHome() {
     <div className="morii-root">
       {view === "desk" && <div className="desk-tools"><button onClick={() => setDesk((d) => ({ ...d, scale: Math.min(1.25, d.scale + .08) }))}>＋</button><button onClick={() => setDesk((d) => ({ ...d, scale: Math.max(.45, d.scale - .08) }))}>−</button><button onClick={() => setDesk({ x: 0, y: 0, scale: .82 })}>RESET</button><span>CLICK &amp; DRAG THE DESK</span></div>}
       <div className={view === "desk" ? "desk-canvas" : "reading-canvas"} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-        <div className={view === "desk" ? "desk-paper" : "reading-paper"} style={view === "desk" ? { transform: `translate(${desk.x}px, ${desk.y}px) scale(${desk.scale})` } : undefined}>{paper}</div>
+        <div className={view === "desk" ? "desk-paper" : "reading-paper"} style={view === "desk" ? { transform: `translate(${desk.x}px, ${desk.y}px) scale(${desk.scale})` } : { "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
       </div>
 
       {selectedStop && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedStop(null); }}><section className="modal stop-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setSelectedStop(null)}>×</button><span className="modal-label">AI &amp; BUSINESS STOP · {selectedStop.period}</span><h2>{selectedStop.company}</h2><h3>{selectedStop.role}</h3><p>{selectedStop.description}</p><ul>{selectedStop.highlights.map((item) => <li key={item}>✦ {item}</li>)}</ul><div className="tags">{selectedStop.stack.map((item) => <span key={item}>{item}</span>)}</div><button className="modal-action" onClick={() => setSelectedStop(null)}>BACK TO THE EDITION</button></section></div>}

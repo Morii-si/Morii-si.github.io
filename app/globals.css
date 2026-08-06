@@ -17,8 +17,8 @@ button { cursor: pointer; }
 img { display: block; max-width: 100%; }
 
 .morii-root { min-height: 100vh; }
-.reading-canvas { padding: 22px; overflow: hidden; }
-.reading-paper { width: min(1680px, 100%); margin: 0 auto; }
+.reading-canvas { min-height: 100vh; padding: 10px; overflow: hidden; }
+.reading-paper { width: min(1680px, 100%); margin: 0 auto; zoom: var(--fit-scale,1); }
 .newspaper { position: relative; width: 100%; min-height: calc(100vh - 44px); padding: 34px 36px 38px; overflow: hidden; border: 5px solid #080808; background-color: var(--paper); background-image: radial-gradient(#6d685f .85px, transparent .85px); background-size: 36px 36px; box-shadow: 14px 14px 0 rgba(0,0,0,.14); }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 0 0 15px; border-bottom: 3px solid var(--ink); }
