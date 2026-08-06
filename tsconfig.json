@@ -19,7 +19,9 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "lucide-react": ["./src/lib/icons.tsx"],
+      "motion/react": ["./src/lib/motion.tsx"]
     }
   },
   "include": [
