@@ -24,8 +24,8 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /AI-NATIVE PRODUCT BUILDER/);
   assert.match(html, /BUSINESS &amp; PRODUCT SENSE/);
   assert.match(html, /LIFE OUTSIDE THE DECK/);
-  assert.match(html, /href="\/work-log"[^>]*>OPEN WORK LOG →<\/a>/);
-  assert.match(html, /href="\/photo-diary"[^>]*>PHOTO DIARY →<\/a>/);
+  assert.match(html, /<a href="\/work-log" class="story-window story-window--work story-window--link"/);
+  assert.match(html, /<a href="\/photo-diary" class="story-window story-window--photo story-window--link"/);
   assert.doesNotMatch(html, /3D Space Carousel|Broadsheet Newspaper/);
   assert.doesNotMatch(html, /✎ 批注/);
   assert.match(html, /og\.png/);

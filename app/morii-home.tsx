@@ -40,18 +40,19 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
     life: "/morii-life-portal.png",
     photo: "/morii-photo-portal.png",
   }[character];
-  return (
-    <div className={`story-window story-window--${character}`} aria-hidden={href ? undefined : true}>
+  const content = <>
       <i className="story-window__arch" />
       <img className="story-window__character" src={source} alt="" />
       <i className="story-window__sill" />
       <img className="story-window__character story-window__character--foreground" src={source} alt="" />
       <i className="story-window__sparkles" />
-      {href
-        ? <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel}>{label}</Link>
-        : <span className="story-window__label">{label}</span>}
-    </div>
-  );
+      <span className="story-window__label">{label}</span>
+    </>;
+
+  if (href) {
+    return <Link className={`story-window story-window--${character} story-window--link`} href={href} aria-label={ariaLabel} prefetch>{content}</Link>;
+  }
+  return <div className={`story-window story-window--${character}`} aria-hidden="true">{content}</div>;
 }
 
 export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
@@ -255,7 +256,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
               <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
               <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
               <div className="paper-card timeline story-entry story-entry--work">
-                <div className="timeline-portal"><StoryWindow character="work" label="OPEN WORK LOG →" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" /></div>
+                <StoryWindow character="work" label="OPEN WORK LOG →" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" />
                 <h3>FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>
                 <div className="timeline-list">
                   {stops.map((stop, index) => <Link key={stop.company} href="/work-log" aria-label={`进入 Work Log：${stop.company}`}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
