@@ -63,6 +63,7 @@ function StoryWindow({ character, label }: { character: "work" | "life" | "photo
       <i className="story-window__arch" />
       <img className="story-window__character" src={source} alt="" />
       <i className="story-window__sill" />
+      <img className="story-window__character story-window__character--foreground" src={source} alt="" />
       <i className="story-window__sparkles" />
       <span className="story-window__label">{label}</span>
     </div>
@@ -293,7 +294,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
           <section className="editorial-grid">
             <article className="column column-one">
               <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
-              <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true" /></div>
+              <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
               <div className="paper-card timeline story-entry story-entry--work">
                 <Link className="story-hitbox" href="/work-log" aria-label="进入 Work Log 工作履历分页" />
                 <div className="timeline-portal"><StoryWindow character="work" label="OPEN WORK LOG →" /></div>
@@ -315,7 +316,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
                 <StoryWindow character="photo" label="PHOTO DIARY →" />
                 <header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3></header>
                 <div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div>
-                <i className="botanical-sprig gallery-sprig" aria-hidden="true" />
+                <i className="botanical-sprig gallery-sprig" aria-hidden="true"><b /><b /><b /></i>
               </section>
             </div>
           </section>
