@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-08-07T15:00:00+08:00",
+  "title": "Design System: The Morii Edition",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Newspaper Ink", "canonical": "#151412", "tonalRamp": ["#151412", "#302d29", "#504b45", "#736d64", "#9a9389", "#bdb7ae", "#ddd9d3", "#f7f4ef"] },
+      "story-coral": { "role": "secondary", "displayName": "Work Log Coral", "canonical": "#d98273", "tonalRamp": ["#3e1914", "#642d24", "#8c493d", "#b86657", "#d98273", "#e9aaa0", "#f3d0ca", "#faeee9"] },
+      "story-blue": { "role": "secondary", "displayName": "Life Notes Mist Blue", "canonical": "#91aec9", "tonalRamp": ["#172a3b", "#29445c", "#42627e", "#6385a4", "#91aec9", "#b6cada", "#d7e3eb", "#eef4f8"] },
+      "story-peach": { "role": "tertiary", "displayName": "Photo Diary Peach", "canonical": "#e8a27f", "tonalRamp": ["#4a2415", "#743d27", "#9e5b3e", "#c77d5c", "#e8a27f", "#f0bea5", "#f7d9c9", "#fbf0e8"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Edition Masthead", "purpose": "Homepage masthead only." },
+      "headline": { "displayName": "Editorial Headline", "purpose": "Column and story titles." },
+      "label": { "displayName": "Edition Label", "purpose": "Column flags, dates, tabs, and controls." }
+    },
+    "shadows": [
+      { "name": "paper-offset", "value": "3px 3px 0 rgba(21,20,18,.28)", "purpose": "Structural offset beneath content paper." },
+      { "name": "edition-frame", "value": "14px 14px 0 rgba(0,0,0,.14)", "purpose": "Outer broadsheet frame only." }
+    ],
+    "motion": [
+      { "name": "story-idle", "value": "3.1s ease-in-out infinite alternate", "purpose": "Subtle portrait breathing drift; disable for reduced motion." },
+      { "name": "utility-state", "value": "160ms ease", "purpose": "One-pixel utility button and paper response." }
+    ],
+    "breakpoints": [
+      { "name": "compact-desktop", "value": "1180px" },
+      { "name": "mobile", "value": "760px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Utility Button",
+      "kind": "button",
+      "refersTo": "utility-button",
+      "description": "Compact square newspaper control used above the masthead.",
+      "html": "<button class=\"ds-utility\">OPEN EDITION</button>",
+      "css": ".ds-utility{padding:7px 11px;border:1.5px solid #151412;border-radius:0;background:#fff;color:#151412;box-shadow:2px 2px 0 #151412;font:800 13px system-ui;transition:transform .16s ease,background .16s ease}.ds-utility:hover{transform:translate(-1px,-1px);background:#fff6cf}.ds-utility:focus-visible{outline:2px solid #d98273;outline-offset:3px}"
+    },
+    {
+      "name": "Story Paper Card",
+      "kind": "card",
+      "refersTo": "paper-card",
+      "description": "Square ruled paper layer carrying one story family.",
+      "html": "<article class=\"ds-paper\"><strong>STORY HEADING</strong><p>A compact editorial note.</p></article>",
+      "css": ".ds-paper{padding:14px;border:2px solid #151412;border-radius:0;background:#faeee9;color:#151412;box-shadow:3px 3px 0 rgba(217,130,115,.28);font:14px/1.35 Georgia,serif}.ds-paper strong{display:block;padding-bottom:7px;border-bottom:2px solid #151412;font-style:italic}.ds-paper:focus-within{outline:2px solid #d98273;outline-offset:3px}"
+    },
+    {
+      "name": "Column Flag",
+      "kind": "custom",
+      "description": "Compact black label that establishes newspaper hierarchy.",
+      "html": "<span class=\"ds-column\">COLUMN I</span>",
+      "css": ".ds-column{display:inline-block;padding:5px 10px 4px;background:#050505;color:#fff;box-shadow:2px 2px 0 #777;font:900 12px ui-monospace,monospace;letter-spacing:.14em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Romantic Living Broadsheet",
+    "overview": "A disciplined personal newspaper softened by story-owned color, authored portraits, pinned photographs, and small hand-finished marks.",
+    "keyCharacteristics": ["Fixed desktop broadsheet", "Story-owned coral, blue, and peach paper", "Integrated chibi story windows", "Italic editorial typography", "No entrance animation"],
+    "rules": [
+      { "name": "Story Ownership", "body": "Each accent color stays attached to its destination.", "section": "colors" },
+      { "name": "Editorial Contrast", "body": "Display and headings are italic serif; navigation and metadata are compact upright labels.", "section": "typography" },
+      { "name": "Paper Stack", "body": "Shadows read as printing offsets, never glossy product-card elevation.", "section": "elevation" }
+    ],
+    "dos": ["Do preserve the three column themes.", "Do keep story characters attached to the region they open.", "Do verify the 1680 × 900 layout invariants."],
+    "donts": ["Don't add circled story-sequence badges.", "Don't add an entrance animation.", "Don't expose review annotations on the normal homepage."]
+  }
+}

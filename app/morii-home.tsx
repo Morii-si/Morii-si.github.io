@@ -53,9 +53,14 @@ function Icon({ children }: { children: React.ReactNode }) {
 }
 
 function StoryWindow({ character, label }: { character: "work" | "life" | "photo"; label: string }) {
+  const source = {
+    work: "/morii-work-portal.png",
+    life: "/morii-life-portal.png",
+    photo: "/morii-photo-portal.png",
+  }[character];
   return (
     <div className={`story-window story-window--${character}`} aria-hidden="true">
-      <div className={`story-window__character story-window__character--${character}`} />
+      <img className="story-window__character" src={source} alt="" />
       <span>{label}</span>
     </div>
   );
@@ -75,6 +80,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   const [desk, setDesk] = useState({ x: 0, y: 0, scale: .82 });
   const [annotating, setAnnotating] = useState(false);
   const [annotationPanel, setAnnotationPanel] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
   const [annotations, setAnnotations] = useState<Annotation[]>([]);
   const [annotationsReady, setAnnotationsReady] = useState(false);
   const [annotationPoint, setAnnotationPoint] = useState<{ x: number; y: number } | null>(null);
@@ -84,6 +90,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
 
   useEffect(() => {
+    setReviewMode(new URLSearchParams(window.location.search).get("review") === "1");
     const saved = localStorage.getItem("morii-custom-photos");
     if (saved) {
       try { setCustomPhotos(JSON.parse(saved)); } catch { /* ignore malformed local data */ }
@@ -286,29 +293,31 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
               <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote></div>
               <div className="paper-card timeline story-entry story-entry--work">
                 <Link className="story-hitbox" href="/work-log" aria-label="进入 Work Log 工作履历分页" />
-                <StoryWindow character="work" label="WORK LOG" />
-                <h3><span>⌘ &nbsp; FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</span><Link href="/work-log">OPEN WORK LOG →</Link></h3>
-                {stops.map((stop) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i /><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></button>)}
+                <div className="timeline-portal"><StoryWindow character="work" label="OPEN WORK LOG →" /></div>
+                <h3>FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>
+                <div className="timeline-list">
+                  {stops.map((stop, index) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></button>)}
+                </div>
               </div>
             </article>
 
             <div className="right-columns">
               <div className="upper-grid">
-                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>本科做过投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
-                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><Link href="/life-notes" className="paper-card life story-entry story-entry--life" aria-label="进入 Life Notes 生活手记分页"><StoryWindow character="life" label="LIFE NOTES" /><h3><span>◉ &nbsp; LIFE HIGHLIGHTS &amp; FAVORITES</span><em>LIFE NOTES →</em></h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目</li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></Link></article>
+                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><i className="finance-bookmark" aria-hidden="true" /><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>本科做过投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
+                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><Link href="/life-notes" className="paper-card life story-entry story-entry--life" aria-label="进入 Life Notes 生活手记分页"><StoryWindow character="life" label="LIFE NOTES →" /><h3>◆ LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目 <svg className="life-wave" viewBox="0 0 136 24" aria-hidden="true"><path d="M1 13h13l3-7 5 15 5-19 5 17 4-8 4 4h8l3-7 5 12 5-17 6 18 5-10 5 5h11l4-8 5 13 5-17 5 16 4-7h14" /></svg></li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></Link></article>
               </div>
 
               <section className="gallery paper-card story-entry story-entry--photo">
                 <Link className="story-hitbox" href="/photo-diary" aria-label="进入 Photo Diary 照片日记分页" />
-                <StoryWindow character="photo" label="PHOTO DIARY" />
-                <header><h3>📷 &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3><Link href="/photo-diary">PHOTO DIARY →</Link></header>
+                <StoryWindow character="photo" label="PHOTO DIARY →" />
+                <header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3></header>
                 <div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div>
               </section>
             </div>
           </section>
         </>
       )}
-      {annotations.map((note, index) => <button key={note.id} className={`annotation-marker ${note.resolved ? "resolved" : ""}`} style={{ left: `${note.x * 100}%`, top: `${note.y * 100}%` }} onClick={() => setAnnotationPanel(true)} aria-label={`批注 ${index + 1}：${note.text}`}>{index + 1}</button>)}
+      {reviewMode && annotations.map((note, index) => <button key={note.id} className={`annotation-marker ${note.resolved ? "resolved" : ""}`} style={{ left: `${note.x * 100}%`, top: `${note.y * 100}%` }} onClick={() => setAnnotationPanel(true)} aria-label={`批注 ${index + 1}：${note.text}`}>{index + 1}</button>)}
     </main>
   );
 
@@ -326,10 +335,10 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       {guestbook && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setGuestbook(false); }}><section className="modal guestbook-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setGuestbook(false)}>×</button><span className="modal-label">THE MORII EDITION · READER&apos;S CORNER</span><h2>LEAVE A NOTE</h2><p>谢谢你读到这里。留下一句话，作为这份报纸下一版的边角批注。</p><form onSubmit={submitGuestbook}><label>YOUR NAME<input name="name" placeholder="Anonymous" /></label><label>YOUR MESSAGE<textarea name="message" required placeholder="Write something warm..." /></label><button className="modal-action">PIN TO THE BOARD →</button></form>{messages.length > 0 && <div className="message-list">{messages.map((message, index) => <blockquote key={`${message.name}-${index}`}>“{message.message}” <cite>— {message.name}</cite></blockquote>)}</div>}</section></div>}
 
 
-      <div className="annotation-toolbar">
+      {reviewMode && <div className="annotation-toolbar">
         <button className={annotating ? "active" : ""} onClick={() => { setAnnotating((value) => !value); setAnnotationPanel(true); }}>{annotating ? "退出批注" : "✎ 批注"}</button>
         <button onClick={() => setAnnotationPanel((value) => !value)}>批注列表 {annotations.length > 0 ? `(${annotations.length})` : ""}</button>
-      </div>
+      </div>}
 
       {annotationPanel && <aside className="annotation-panel" aria-label="页面批注">
         <header><div><small>REVIEW MODE</small><h2>页面批注</h2></div><button onClick={() => setAnnotationPanel(false)}>×</button></header>

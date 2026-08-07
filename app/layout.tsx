@@ -28,7 +28,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <meta name="theme-color" content="#f7f4ef" />
       </head>
-      <body>{children}</body>
+      <body>
+        <div hidden aria-hidden="true" data-design-contract dangerouslySetInnerHTML={{ __html: "<!-- THESIS: A personal newspaper where three colored story windows turn work, judgment, and life into explorable columns; refuse generic portfolio cards. OWN-WORLD: warm dotted newsprint, black editorial rules, coral/blue/peach paper layers, authored chibi portraits, fine botanical and waveform marks. STORY: understand Morii through three stable columns and enter Work Log, Life Notes, or Photo Diary. FIRST VIEWPORT: one 1680x900 broadsheet, compact utility bar and masthead above a one-third/two-thirds editorial grid; story entrances sit directly on their destination regions. FORM: approved Version One reference, exact-reproduction path. FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md -->" }} />
+        {children}
+      </body>
     </html>
   );
 }
