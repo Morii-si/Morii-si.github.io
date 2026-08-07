@@ -1,6 +1,6 @@
 # The Morii Edition
 
-Morii Tang 的个人作品集网站。视觉方向是报纸编辑版式，包含首页、3D 照片墙、桌面浏览模式、音乐入口、留言板、照片替换和页面批注。
+Morii Tang 的个人作品集网站。视觉方向是报纸编辑版式，包含首页、3D 照片墙、照片替换和页面批注。
 
 正式网站：<https://morii-tang-canvas.honey-swan-3812.chatgpt.site>
 

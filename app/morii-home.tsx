@@ -1,6 +1,6 @@
 "use client";
 
-import { ChangeEvent, FormEvent, PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { defaultPhotos, type Photo } from "./photo-data";
 
@@ -30,10 +30,6 @@ const stops: Stop[] = [
   { company: "阿里巴巴", role: "千问AI产品", period: "2026.6", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
 ];
 
-function Icon({ children }: { children: React.ReactNode }) {
-  return <span className="icon" aria-hidden="true">{children}</span>;
-}
-
 function StoryWindow({ character, label, href, ariaLabel }: { character: "work" | "life" | "photo"; label: string; href?: string; ariaLabel?: string }) {
   const source = {
     work: "/morii-work-portal.png",
@@ -56,13 +52,8 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
 }
 
 export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
-  const [view, setView] = useState<"reading" | "desk">("reading");
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
-  const [guestbook, setGuestbook] = useState(false);
-  const [messages, setMessages] = useState<{ name: string; message: string }[]>([]);
-  const [playing, setPlaying] = useState(false);
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
-  const [desk, setDesk] = useState({ x: 0, y: 0, scale: .82 });
   const [annotating, setAnnotating] = useState(false);
   const [annotationPanel, setAnnotationPanel] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
@@ -72,7 +63,6 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   const [annotationText, setAnnotationText] = useState("");
   const [fitScale, setFitScale] = useState(1);
   const paperRef = useRef<HTMLElement>(null);
-  const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
 
   useEffect(() => {
     setReviewMode(new URLSearchParams(window.location.search).get("review") === "1");
@@ -94,7 +84,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   useEffect(() => {
     const fitToScreen = () => {
       const page = paperRef.current;
-      if (!page || view !== "reading" || window.innerWidth < 900) {
+      if (!page || window.innerWidth < 900) {
         setFitScale(1);
         return;
       }
@@ -111,28 +101,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", fitToScreen);
     };
-  }, [view, customPhotos, layoutVariant]);
-
-  useEffect(() => {
-    if (!playing) return;
-    const AudioContextCtor = window.AudioContext || (window as typeof window & { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    const ctx = new AudioContextCtor();
-    const notes = [261.63, 293.66, 329.63, 392, 440];
-    let index = 0;
-    const play = () => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = notes[index++ % notes.length];
-      gain.gain.setValueAtTime(.0001, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(.035, ctx.currentTime + .08);
-      gain.gain.exponentialRampToValueAtTime(.0001, ctx.currentTime + 1.1);
-      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 1.15);
-    };
-    play();
-    const timer = window.setInterval(play, 1250);
-    return () => { window.clearInterval(timer); void ctx.close(); };
-  }, [playing]);
+  }, [customPhotos, layoutVariant]);
 
   const displayPhotos = useMemo(() => defaultPhotos.map((photo) => ({ ...photo, image: customPhotos[photo.id] || photo.image })), [customPhotos]);
 
@@ -163,27 +132,6 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
     };
     reader.readAsDataURL(file);
   };
-
-  const submitGuestbook = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get("name") || "Anonymous").trim();
-    const message = String(data.get("message") || "").trim();
-    if (!message) return;
-    setMessages((items) => [{ name, message }, ...items]);
-    event.currentTarget.reset();
-  };
-
-  const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (view !== "desk" || (event.target as HTMLElement).closest("button,input,label")) return;
-    drag.current = { x: desk.x, y: desk.y, startX: event.clientX, startY: event.clientY };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  };
-  const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    setDesk((current) => ({ ...current, x: drag.current!.x + event.clientX - drag.current!.startX, y: drag.current!.y + event.clientY - drag.current!.startY }));
-  };
-  const pointerUp = () => { drag.current = null; };
 
   const placeAnnotation = (event: React.MouseEvent<HTMLElement>) => {
     if (!annotating || (event.target as HTMLElement).closest(".annotation-marker")) return;
@@ -238,11 +186,6 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
     <main ref={paperRef} className={`newspaper ${annotating ? "annotation-target" : ""}`} aria-label="The Morii Edition personal portfolio" onClickCapture={placeAnnotation}>
       <header className="topbar">
         <p>A DREAMER&apos;S AI NATIVE LOG</p>
-        <nav aria-label="首页功能">
-          <button onClick={() => setView((value) => value === "reading" ? "desk" : "reading")}><Icon>▦</Icon>{view === "reading" ? "Broadsheet Desk" : "Reading View"}</button>
-          <button className={playing ? "active music" : ""} onClick={() => setPlaying((value) => !value)}><Icon>♫</Icon>粤语歌</button>
-          <button className="dark" onClick={() => setGuestbook(true)}><Icon>♡</Icon>Guestbook</button>
-        </nav>
       </header>
 
       <>
@@ -285,16 +228,12 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
 
   return (
     <div className={`morii-root ${layoutVariant === "wide-column-one" ? "layout-wide-column-one" : ""}`}>
-      {view === "desk" && <div className="desk-tools"><button onClick={() => setDesk((d) => ({ ...d, scale: Math.min(1.25, d.scale + .08) }))}>＋</button><button onClick={() => setDesk((d) => ({ ...d, scale: Math.max(.45, d.scale - .08) }))}>−</button><button onClick={() => setDesk({ x: 0, y: 0, scale: .82 })}>RESET</button><span>CLICK &amp; DRAG THE DESK</span></div>}
-      <div className={view === "desk" ? "desk-canvas" : "reading-canvas"} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-        <div className={view === "desk" ? "desk-paper" : "reading-paper"} style={view === "desk" ? { transform: `translate(${desk.x}px, ${desk.y}px) scale(${desk.scale})` } : { "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
+      <div className="reading-canvas">
+        <div className="reading-paper" style={{ "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
       </div>
 
 
       {selectedPhoto && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedPhoto(null); }}><section className="modal photo-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setSelectedPhoto(null)}>×</button><span className="modal-label">{selectedPhoto.tag}</span><h2>{selectedPhoto.title}</h2><img src={selectedPhoto.image} alt={selectedPhoto.title} /><blockquote>“{selectedPhoto.note}”</blockquote><footer><span>{selectedPhoto.location}</span><label>📷 替换照片<input hidden type="file" accept="image/*" onChange={(e) => replacePhoto(e, selectedPhoto.id)} /></label></footer></section></div>}
-
-      {guestbook && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setGuestbook(false); }}><section className="modal guestbook-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setGuestbook(false)}>×</button><span className="modal-label">THE MORII EDITION · READER&apos;S CORNER</span><h2>LEAVE A NOTE</h2><p>谢谢你读到这里。留下一句话，作为这份报纸下一版的边角批注。</p><form onSubmit={submitGuestbook}><label>YOUR NAME<input name="name" placeholder="Anonymous" /></label><label>YOUR MESSAGE<textarea name="message" required placeholder="Write something warm..." /></label><button className="modal-action">PIN TO THE BOARD →</button></form>{messages.length > 0 && <div className="message-list">{messages.map((message, index) => <blockquote key={`${message.name}-${index}`}>“{message.message}” <cite>— {message.name}</cite></blockquote>)}</div>}</section></div>}
-
 
       {reviewMode && <div className="annotation-toolbar">
         <button className={annotating ? "active" : ""} onClick={() => { setAnnotating((value) => !value); setAnnotationPanel(true); }}>{annotating ? "退出批注" : "✎ 批注"}</button>

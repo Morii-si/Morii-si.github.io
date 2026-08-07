@@ -27,6 +27,7 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /<a href="\/work-log" class="story-window story-window--work story-window--link"/);
   assert.match(html, /<a href="\/photo-diary" class="story-window story-window--photo story-window--link"/);
   assert.doesNotMatch(html, /3D Space Carousel|Broadsheet Newspaper/);
+  assert.doesNotMatch(html, /首页功能|Broadsheet Desk|Reading View|Guestbook|LEAVE A NOTE/);
   assert.doesNotMatch(html, /✎ 批注/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /intro-stage|CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
