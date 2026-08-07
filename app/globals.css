@@ -155,13 +155,15 @@ img { display: block; max-width: 100%; }
 .story-hitbox { position: absolute; z-index: 1; inset: 0; border-radius: inherit; }
 .story-entry > :not(.story-hitbox):not(.story-window) { position: relative; z-index: 2; }
 .story-entry button, .story-entry .polaroid { z-index: 3; }
-.story-window { position: absolute; z-index: 5; width: 142px; height: 154px; overflow: visible; transform-origin: 50% 100%; pointer-events: none; }
+.story-window { position: absolute; z-index: 5; width: 142px; height: 154px; overflow: visible; transform-origin: 50% 100%; transition: transform .28s ease; pointer-events: none; }
 .story-window::before { content: ""; position: absolute; z-index: 0; inset: 23px 7px 9px; border: 2px solid color-mix(in srgb,var(--story-color) 74%,#473b34); border-radius: 72px 72px 4px 4px; background: color-mix(in srgb,var(--story-color) 48%,var(--paper)); box-shadow: inset 0 0 0 6px color-mix(in srgb,var(--story-color) 15%,#fff), 5px 5px 0 color-mix(in srgb,var(--story-color) 48%,transparent); }
 .story-window::after { content: ""; position: absolute; z-index: 3; right: -2px; bottom: 2px; left: -2px; height: 16px; border: 2px solid var(--ink); background: #f7efe4; box-shadow: 3px 3px 0 var(--story-color); }
 .story-window__character { position: absolute; z-index: 2; top: -31px; left: 50%; width: 148px; height: 205px; background-image: url('/morii-character-sheet.png'); background-repeat: no-repeat; background-size: 444px 296px; filter: saturate(.98) contrast(1.02) drop-shadow(0 3px 2px rgba(54,37,25,.13)); transform: translateX(-50%); }
 .story-window__character--work { background-position: 0 0; }
 .story-window__character--life { background-position: -148px 0; }
 .story-window__character--photo { background-position: -296px 0; }
+.story-entry:hover .story-window, .story-entry:focus-within .story-window { transform: translateY(-5px) scale(1.025); }
+.story-entry:hover .story-window__character, .story-entry:focus-within .story-window__character { animation: none; transform: translateX(-50%) translateY(-7px); }
 .story-window > span { position: absolute; z-index: 4; right: -4px; bottom: -25px; padding: 6px 9px; border: 1.5px solid var(--ink); color: #111; background: #f8f0e5; box-shadow: 2px 2px 0 var(--story-color); font: 900 8px var(--font-mono); letter-spacing: .08em; white-space: nowrap; }
 .story-entry--work .story-window { top: 5px; left: 12px; }
 .story-entry--work h3 { min-height: 58px; padding-left: 148px; }
@@ -219,6 +221,13 @@ img { display: block; max-width: 100%; }
 
 @keyframes modal-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes confetti-pop { 0% { transform: translate(0,0) rotate(0); } 100% { transform: translate(calc(var(--x) - 50vw),-58vh) rotate(620deg); opacity: 0; } }
+@keyframes story-idle { from { transform: translateX(-50%) translateY(0) rotate(-.7deg); } to { transform: translateX(-50%) translateY(-4px) rotate(.7deg); } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .story-window__character { animation: story-idle 3.1s ease-in-out infinite alternate; }
+  .story-entry--life .story-window__character { animation-duration: 3.45s; }
+  .story-entry--photo .story-window__character { animation-duration: 3.8s; }
+}
 
 .annotation-target { cursor: crosshair; }
 .annotation-target::after { content: "批注模式 · 点击页面添加意见"; position: fixed; z-index: 65; top: 16px; left: 50%; padding: 8px 13px; border: 1px solid #f5e8d5; color: #fff; background: rgba(21,20,18,.9); box-shadow: 3px 3px 0 rgba(0,0,0,.25); font: 700 11px var(--font-mono); letter-spacing: .08em; transform: translateX(-50%); pointer-events: none; }

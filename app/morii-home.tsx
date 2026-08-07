@@ -1,11 +1,7 @@
 "use client";
 
 import { ChangeEvent, FormEvent, PointerEvent, useEffect, useMemo, useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
 import Link from "next/link";
-
-gsap.registerPlugin(useGSAP);
 
 type Stop = {
   company: string;
@@ -86,50 +82,6 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   const [fitScale, setFitScale] = useState(1);
   const paperRef = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
-
-  useGSAP(() => {
-    const page = paperRef.current;
-    if (!page) return;
-
-    const motion = gsap.matchMedia();
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.to(".story-window__character", {
-        y: -3,
-        rotation: (index) => index === 1 ? 1.2 : index === 2 ? -1 : .8,
-        duration: (index) => 2.7 + index * .35,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-        stagger: .2,
-      });
-
-      const entries = Array.from(page.querySelectorAll<HTMLElement>(".story-entry"));
-      const cleanups = entries.map((entry) => {
-        const portal = entry.querySelector<HTMLElement>(".story-window");
-        const character = entry.querySelector<HTMLElement>(".story-window__character");
-        const enter = () => {
-          gsap.to(portal, { y: -5, scale: 1.025, duration: .28, ease: "power2.out", overwrite: "auto" });
-          gsap.to(character, { y: -9, rotation: 0, duration: .34, ease: "back.out(1.7)", overwrite: "auto" });
-        };
-        const leave = () => {
-          gsap.to(portal, { y: 0, scale: 1, duration: .24, ease: "power1.out", overwrite: "auto" });
-          gsap.to(character, { y: -3, duration: .3, ease: "power1.out", overwrite: "auto" });
-        };
-        entry.addEventListener("pointerenter", enter);
-        entry.addEventListener("pointerleave", leave);
-        entry.addEventListener("focusin", enter);
-        entry.addEventListener("focusout", leave);
-        return () => {
-          entry.removeEventListener("pointerenter", enter);
-          entry.removeEventListener("pointerleave", leave);
-          entry.removeEventListener("focusin", enter);
-          entry.removeEventListener("focusout", leave);
-        };
-      });
-      return () => cleanups.forEach((cleanup) => cleanup());
-    });
-    return () => motion.revert();
-  }, { scope: paperRef });
 
   useEffect(() => {
     const saved = localStorage.getItem("morii-custom-photos");
