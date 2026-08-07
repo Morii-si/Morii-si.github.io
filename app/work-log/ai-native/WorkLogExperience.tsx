@@ -8,7 +8,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { WorkLogItem } from './types';
-import { CONTENT_VERSION, INITIAL_WORK_LOGS } from './data/initialData';
+import { CONTENT_VERSION, INITIAL_FUTURE_IMAGE, INITIAL_WORK_LOGS } from './data/initialData';
 import { BackgroundArtwork } from './components/BackgroundArtwork';
 import { Header } from './components/Header';
 import { FilmRollViewer } from './components/FilmRollViewer';
@@ -25,28 +25,24 @@ export default function WorkLogExperience() {
   const [detailItem, setDetailItem] = useState<WorkLogItem | null>(null);
   const [isEditOpen, setIsEditOpen] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
-  const [futureImageUrl, setFutureImageUrl] = useState<string>('');
+  const [futureImageUrl, setFutureImageUrl] = useState<string>(INITIAL_FUTURE_IMAGE);
 
   useEffect(() => {
     try {
+      const storedVersion = localStorage.getItem('ai_native_journey_content_version');
+      const isCurrentVersion = storedVersion === CONTENT_VERSION;
       const saved = localStorage.getItem('ai_native_journey_logs');
-      if (saved) {
+      if (saved && isCurrentVersion) {
         const parsed: WorkLogItem[] = JSON.parse(saved);
-        if (localStorage.getItem('ai_native_journey_content_version') !== CONTENT_VERSION) {
-          setWorkLogs(INITIAL_WORK_LOGS.map((current) => {
-            const previous = parsed.find((item) => item.id === current.id);
-            return previous?.imageUrl ? { ...current, imageUrl: previous.imageUrl } : current;
-          }));
-        } else {
-          setWorkLogs(parsed.map((item) => {
-            if (['NO.003', 'NO.004', 'NO.005'].includes(item.no) && item.era === 'ERA_2025') {
-              return { ...item, era: 'ERA_2026' };
-            }
-            return item;
-          }));
-        }
+        setWorkLogs(parsed.map((item) => {
+          if (['NO.003', 'NO.004', 'NO.005'].includes(item.no) && item.era === 'ERA_2025') {
+            return { ...item, era: 'ERA_2026' };
+          }
+          return item;
+        }));
       }
-      setFutureImageUrl(localStorage.getItem('ai_native_journey_future_image') || '');
+      const storedFutureImage = localStorage.getItem('ai_native_journey_future_image');
+      setFutureImageUrl(isCurrentVersion && storedFutureImage !== null ? storedFutureImage : INITIAL_FUTURE_IMAGE);
     } catch {
       // Keep the source copy when local data is malformed or unavailable.
     } finally {
@@ -135,14 +131,13 @@ export default function WorkLogExperience() {
     } catch {
       // Ignore
     }
-    setFutureImageUrl('');
+    setFutureImageUrl(INITIAL_FUTURE_IMAGE);
   };
 
   const handleSaveFutureImage = (imageUrl: string) => {
     setFutureImageUrl(imageUrl);
     try {
-      if (imageUrl) localStorage.setItem('ai_native_journey_future_image', imageUrl);
-      else localStorage.removeItem('ai_native_journey_future_image');
+      localStorage.setItem('ai_native_journey_future_image', imageUrl);
     } catch {
       // Ignore storage quota errors; the export action remains available.
     }
