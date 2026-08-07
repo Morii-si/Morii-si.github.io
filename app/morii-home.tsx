@@ -73,7 +73,6 @@ function StoryWindow({ character, label }: { character: "work" | "life" | "photo
 export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
   const [view, setView] = useState<"reading" | "desk">("reading");
   const [edition, setEdition] = useState<"paper" | "carousel">("paper");
-  const [selectedStop, setSelectedStop] = useState<Stop | null>(null);
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
   const [guestbook, setGuestbook] = useState(false);
   const [messages, setMessages] = useState<{ name: string; message: string }[]>([]);
@@ -300,7 +299,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
                 <div className="timeline-portal"><StoryWindow character="work" label="OPEN WORK LOG →" /></div>
                 <h3>FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>
                 <div className="timeline-list">
-                  {stops.map((stop, index) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></button>)}
+                  {stops.map((stop, index) => <Link key={stop.company} href="/work-log" aria-label={`进入 Work Log：${stop.company}`}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
                 </div>
               </div>
             </article>
@@ -333,7 +332,6 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
         <div className={view === "desk" ? "desk-paper" : "reading-paper"} style={view === "desk" ? { transform: `translate(${desk.x}px, ${desk.y}px) scale(${desk.scale})` } : { "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
       </div>
 
-      {selectedStop && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedStop(null); }}><section className="modal stop-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setSelectedStop(null)}>×</button><span className="modal-label">AI &amp; BUSINESS STOP · {selectedStop.period}</span><h2>{selectedStop.company}</h2><h3>{selectedStop.role}</h3><p>{selectedStop.description}</p><ul>{selectedStop.highlights.map((item) => <li key={item}>✦ {item}</li>)}</ul><div className="tags">{selectedStop.stack.map((item) => <span key={item}>{item}</span>)}</div><button className="modal-action" onClick={() => setSelectedStop(null)}>BACK TO THE EDITION</button></section></div>}
 
       {selectedPhoto && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedPhoto(null); }}><section className="modal photo-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setSelectedPhoto(null)}>×</button><span className="modal-label">{selectedPhoto.tag}</span><h2>{selectedPhoto.title}</h2><img src={selectedPhoto.image} alt={selectedPhoto.title} /><blockquote>“{selectedPhoto.note}”</blockquote><footer><span>{selectedPhoto.location}</span><label>📷 替换照片<input hidden type="file" accept="image/*" onChange={(e) => replacePhoto(e, selectedPhoto.id)} /></label></footer></section></div>}
 
