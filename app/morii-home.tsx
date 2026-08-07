@@ -1,6 +1,11 @@
 "use client";
 
 import { ChangeEvent, FormEvent, PointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import Link from "next/link";
+
+gsap.registerPlugin(useGSAP);
 
 type Stop = {
   company: string;
@@ -51,6 +56,15 @@ function Icon({ children }: { children: React.ReactNode }) {
   return <span className="icon" aria-hidden="true">{children}</span>;
 }
 
+function StoryWindow({ character, label }: { character: "work" | "life" | "photo"; label: string }) {
+  return (
+    <div className={`story-window story-window--${character}`} aria-hidden="true">
+      <div className={`story-window__character story-window__character--${character}`} />
+      <span>{label}</span>
+    </div>
+  );
+}
+
 export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
   const [view, setView] = useState<"reading" | "desk">("reading");
   const [edition, setEdition] = useState<"paper" | "carousel">("paper");
@@ -72,6 +86,50 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   const [fitScale, setFitScale] = useState(1);
   const paperRef = useRef<HTMLElement>(null);
   const drag = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
+
+  useGSAP(() => {
+    const page = paperRef.current;
+    if (!page) return;
+
+    const motion = gsap.matchMedia();
+    motion.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.to(".story-window__character", {
+        y: -3,
+        rotation: (index) => index === 1 ? 1.2 : index === 2 ? -1 : .8,
+        duration: (index) => 2.7 + index * .35,
+        ease: "sine.inOut",
+        repeat: -1,
+        yoyo: true,
+        stagger: .2,
+      });
+
+      const entries = Array.from(page.querySelectorAll<HTMLElement>(".story-entry"));
+      const cleanups = entries.map((entry) => {
+        const portal = entry.querySelector<HTMLElement>(".story-window");
+        const character = entry.querySelector<HTMLElement>(".story-window__character");
+        const enter = () => {
+          gsap.to(portal, { y: -5, scale: 1.025, duration: .28, ease: "power2.out", overwrite: "auto" });
+          gsap.to(character, { y: -9, rotation: 0, duration: .34, ease: "back.out(1.7)", overwrite: "auto" });
+        };
+        const leave = () => {
+          gsap.to(portal, { y: 0, scale: 1, duration: .24, ease: "power1.out", overwrite: "auto" });
+          gsap.to(character, { y: -3, duration: .3, ease: "power1.out", overwrite: "auto" });
+        };
+        entry.addEventListener("pointerenter", enter);
+        entry.addEventListener("pointerleave", leave);
+        entry.addEventListener("focusin", enter);
+        entry.addEventListener("focusout", leave);
+        return () => {
+          entry.removeEventListener("pointerenter", enter);
+          entry.removeEventListener("pointerleave", leave);
+          entry.removeEventListener("focusin", enter);
+          entry.removeEventListener("focusout", leave);
+        };
+      });
+      return () => cleanups.forEach((cleanup) => cleanup());
+    });
+    return () => motion.revert();
+  }, { scope: paperRef });
 
   useEffect(() => {
     const saved = localStorage.getItem("morii-custom-photos");
@@ -274,16 +332,26 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
             <article className="column column-one">
               <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
               <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote></div>
-              <div className="paper-card timeline"><h3>⌘ &nbsp; FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>{stops.map((stop) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i /><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></button>)}</div>
+              <div className="paper-card timeline story-entry story-entry--work">
+                <Link className="story-hitbox" href="/work-log" aria-label="进入 Work Log 工作履历分页" />
+                <StoryWindow character="work" label="WORK LOG" />
+                <h3><span>⌘ &nbsp; FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</span><Link href="/work-log">OPEN WORK LOG →</Link></h3>
+                {stops.map((stop) => <button key={stop.company} onClick={() => setSelectedStop(stop)}><i /><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></button>)}
+              </div>
             </article>
 
             <div className="right-columns">
               <div className="upper-grid">
                 <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>本科做过投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
-                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><div className="paper-card life"><h3>◉ &nbsp; LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li>✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目</li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></div></article>
+                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><Link href="/life-notes" className="paper-card life story-entry story-entry--life" aria-label="进入 Life Notes 生活手记分页"><StoryWindow character="life" label="LIFE NOTES" /><h3><span>◉ &nbsp; LIFE HIGHLIGHTS &amp; FAVORITES</span><em>LIFE NOTES →</em></h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目</li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></Link></article>
               </div>
 
-              <section className="gallery paper-card"><header><h3>📷 &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3><span>MORE ABOUT ME...</span></header><div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div></section>
+              <section className="gallery paper-card story-entry story-entry--photo">
+                <Link className="story-hitbox" href="/photo-diary" aria-label="进入 Photo Diary 照片日记分页" />
+                <StoryWindow character="photo" label="PHOTO DIARY" />
+                <header><h3>📷 &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3><Link href="/photo-diary">PHOTO DIARY →</Link></header>
+                <div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div>
+              </section>
             </div>
           </section>
         </>
