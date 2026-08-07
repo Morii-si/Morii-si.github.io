@@ -41,3 +41,11 @@ next-env.d.ts
 /.wrangler/
 /outputs/
 /work/
+
+# local design exports and scratch files
+/tmp/
+/exports/
+/The Morii Edition/
+/The Morii Edition.bento.html
+/The Morii Edition.pptx
+/The Morii Edition.pptx.inspect.ndjson

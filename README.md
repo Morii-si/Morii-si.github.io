@@ -1,100 +1,58 @@
-# vinext-starter
+# The Morii Edition
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+Morii Tang 的个人作品集网站。视觉方向是报纸编辑版式，包含首页、3D 照片墙、桌面浏览模式、音乐入口、留言板、照片替换和页面批注。
 
-## Prerequisites
+正式网站：<https://morii-tang-canvas.honey-swan-3812.chatgpt.site>
 
-- Node.js `>=22.13.0`
+## 本地运行
 
-## Quick Start
+要求 Node.js `>=22.13.0`。
 
 ```bash
 npm install
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+开发地址通常为 `http://localhost:3000`。
 
-## Included Shape
+提交修改前运行：
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
-
-## Workspace Auth Headers
-
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
-
-The user ID is stable for the same user on the same Site and different across Sites. Email and name are intended for display or contact purposes.
-
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
-
-Treat the full name as optional and fall back to email when it is absent:
-
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
+```bash
+npm test
 ```
 
-## Optional Dispatch-Owned ChatGPT Sign-In
+## 代码位置
 
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
+- `app/page.tsx`：正式主页入口
+- `app/morii-home.tsx`：页面内容、交互和状态逻辑
+- `app/globals.css`：全部视觉和响应式样式
+- `public/`：静态资源
+- `tests/`：基础渲染测试
+- `.openai/hosting.json`：Sites 部署项目配置
 
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
+## 必须保持的设计约束
 
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
+1. 桌面端使用统一的 `1680 × 900` 设计画布；首页和照片墙外框宽高必须完全一致。
+2. 首页左侧履历卡片与右侧照片区域底边必须精确齐平。
+3. 中文字符使用楷体；英文继续使用现有报纸衬线、无衬线和等宽字体体系。
+4. 不添加开场动画。
+5. 正式主页是 `/`。`/layout-study` 仅作为历史兼容入口，不应再作为独立设计分支维护。
+6. 修改桌面布局后，同时检查小屏幕没有横向溢出。
 
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
+## 数据持久化说明
 
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
+当前照片替换和页面批注保存在浏览器 `localStorage`：
 
-## Useful Commands
+- 同一浏览器刷新后仍会保留。
+- 换设备、换浏览器或清理站点数据后不会同步。
+- 如需跨设备保存，应再接入对象存储和数据库。
 
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
+## 推荐迭代流程
 
-## Learn More
+1. 从 `main` 新建功能分支。
+2. 修改后运行 `npm test`。
+3. 在同一桌面视口分别检查首页和照片墙外框尺寸。
+4. 确认左右底边齐平、照片无裁切、中文字体未回退。
+5. 提交小而明确的 commit，再合并到 `main`。
 
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+更具体的 Agent 协作规则见 [AGENTS.md](./AGENTS.md)。
