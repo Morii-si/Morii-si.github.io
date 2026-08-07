@@ -2,6 +2,7 @@
 
 import { ChangeEvent, FormEvent, PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { defaultPhotos, type Photo } from "./photo-data";
 
 type Stop = {
   company: string;
@@ -10,17 +11,6 @@ type Stop = {
   description: string;
   highlights: string[];
   stack: string[];
-};
-
-type Photo = {
-  id: string;
-  title: string;
-  tag: string;
-  image: string;
-  rotation: number;
-  pin: string;
-  note: string;
-  location: string;
 };
 
 type Annotation = {
@@ -40,45 +30,36 @@ const stops: Stop[] = [
   { company: "阿里巴巴", role: "千问AI产品", period: "2026.6", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
 ];
 
-const defaultPhotos: Photo[] = [
-  { id: "park", title: "Autumn Walk", tag: "A LITTLE SUNSHINE", image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85", rotation: -2, pin: "#3b82f6", note: "在树影和风里，把忙碌重新折叠成轻盈的一天。", location: "Shanghai · Autumn" },
-  { id: "match", title: "Match Night", tag: "HALA MADRID", image: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=85", rotation: 3, pin: "#ef4444", note: "深夜比赛、旧球衣与一声 Hala Madrid。", location: "Home · Match Night" },
-  { id: "lawn", title: "Green Pause", tag: "SLOW AFTERNOON", image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=85", rotation: -1, pin: "#eab308", note: "偶尔停在草地上，也是在为下一段路蓄力。", location: "Campus Lawn" },
-  { id: "mountain", title: "Scenic Route", tag: "KEEP LOOKING", image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85", rotation: 2, pin: "#3b82f6", note: "喜欢绕远路，因为风景常常藏在计划之外。", location: "Somewhere Outside" },
-  { id: "cibao", title: "Cibao", tag: "MOMO'S HAPPY DAY", image: "https://images.unsplash.com/photo-1586671267731-da2cf3ceeb80?auto=format&fit=crop&w=900&q=85", rotation: -3, pin: "#ef4444", note: "五岁的小比熊瓷宝，是家里最柔软的主编。", location: "Home · With Cibao" },
-];
-
 function Icon({ children }: { children: React.ReactNode }) {
   return <span className="icon" aria-hidden="true">{children}</span>;
 }
 
-function StoryWindow({ character, label }: { character: "work" | "life" | "photo"; label: string }) {
+function StoryWindow({ character, label, href, ariaLabel }: { character: "work" | "life" | "photo"; label: string; href?: string; ariaLabel?: string }) {
   const source = {
     work: "/morii-work-portal.png",
     life: "/morii-life-portal.png",
     photo: "/morii-photo-portal.png",
   }[character];
   return (
-    <div className={`story-window story-window--${character}`} aria-hidden="true">
+    <div className={`story-window story-window--${character}`} aria-hidden={href ? undefined : true}>
       <i className="story-window__arch" />
       <img className="story-window__character" src={source} alt="" />
       <i className="story-window__sill" />
       <img className="story-window__character story-window__character--foreground" src={source} alt="" />
       <i className="story-window__sparkles" />
-      <span className="story-window__label">{label}</span>
+      {href
+        ? <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel}>{label}</Link>
+        : <span className="story-window__label">{label}</span>}
     </div>
   );
 }
 
 export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
   const [view, setView] = useState<"reading" | "desk">("reading");
-  const [edition, setEdition] = useState<"paper" | "carousel">("paper");
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
   const [guestbook, setGuestbook] = useState(false);
   const [messages, setMessages] = useState<{ name: string; message: string }[]>([]);
   const [playing, setPlaying] = useState(false);
-  const [carouselIndex, setCarouselIndex] = useState(0);
-  const [carouselAuto, setCarouselAuto] = useState(false);
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
   const [desk, setDesk] = useState({ x: 0, y: 0, scale: .82 });
   const [annotating, setAnnotating] = useState(false);
@@ -129,13 +110,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", fitToScreen);
     };
-  }, [view, edition, customPhotos, layoutVariant]);
-
-  useEffect(() => {
-    if (!carouselAuto) return;
-    const timer = window.setInterval(() => setCarouselIndex((n) => (n + 1) % defaultPhotos.length), 2400);
-    return () => window.clearInterval(timer);
-  }, [carouselAuto]);
+  }, [view, customPhotos, layoutVariant]);
 
   useEffect(() => {
     if (!playing) return;
@@ -263,28 +238,13 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       <header className="topbar">
         <p>A DREAMER&apos;S AI NATIVE LOG</p>
         <nav aria-label="首页功能">
-          <button className={edition === "carousel" ? "active" : ""} onClick={() => setEdition((value) => value === "paper" ? "carousel" : "paper")}><Icon>▱</Icon>{edition === "paper" ? "✨ 3D Space Carousel" : "📰 Broadsheet Newspaper"}</button>
           <button onClick={() => setView((value) => value === "reading" ? "desk" : "reading")}><Icon>▦</Icon>{view === "reading" ? "Broadsheet Desk" : "Reading View"}</button>
           <button className={playing ? "active music" : ""} onClick={() => setPlaying((value) => !value)}><Icon>♫</Icon>粤语歌</button>
           <button className="dark" onClick={() => setGuestbook(true)}><Icon>♡</Icon>Guestbook</button>
         </nav>
       </header>
 
-      {edition === "carousel" ? (
-        <section className="coverflow" aria-label="3D Space Carousel">
-          <div className="coverflow-heading"><span>THE MORII ARCHIVE · 3D EDITION</span><b>{String(carouselIndex + 1).padStart(2, "0")} / 05</b></div>
-          <div className="coverflow-stage">
-            {displayPhotos.map((photo, index) => {
-              let offset = index - carouselIndex;
-              if (offset > 2) offset -= displayPhotos.length;
-              if (offset < -2) offset += displayPhotos.length;
-              return <button key={photo.id} className="cover-card" aria-label={`查看 ${photo.title}`} onClick={() => setCarouselIndex(index)} style={{ "--offset": offset } as React.CSSProperties}><img src={photo.image} alt="" /><span>{photo.tag}</span><strong>{photo.title}</strong></button>;
-            })}
-          </div>
-          <div className="coverflow-controls"><button onClick={() => setCarouselIndex((carouselIndex + 4) % 5)}>← PREV</button><button className={carouselAuto ? "active" : ""} onClick={() => setCarouselAuto((value) => !value)}>{carouselAuto ? "Ⅱ PAUSE" : "▶ AUTOPLAY"}</button><button onClick={() => setCarouselIndex((carouselIndex + 1) % 5)}>NEXT →</button></div>
-        </section>
-      ) : (
-        <>
+      <>
           <section className="masthead">
             <h1>THE MORII EDITION</h1>
             <p>Building AI-native products from model capabilities to everyday utility · Grounded in business thinking, shaped by real life.</p>
@@ -295,8 +255,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
               <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
               <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
               <div className="paper-card timeline story-entry story-entry--work">
-                <Link className="story-hitbox" href="/work-log" aria-label="进入 Work Log 工作履历分页" />
-                <div className="timeline-portal"><StoryWindow character="work" label="OPEN WORK LOG →" /></div>
+                <div className="timeline-portal"><StoryWindow character="work" label="OPEN WORK LOG →" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" /></div>
                 <h3>FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>
                 <div className="timeline-list">
                   {stops.map((stop, index) => <Link key={stop.company} href="/work-log" aria-label={`进入 Work Log：${stop.company}`}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
@@ -311,16 +270,14 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
               </div>
 
               <section className="gallery paper-card story-entry story-entry--photo">
-                <Link className="story-hitbox" href="/photo-diary" aria-label="进入 Photo Diary 照片日记分页" />
-                <StoryWindow character="photo" label="PHOTO DIARY →" />
+                <StoryWindow character="photo" label="PHOTO DIARY →" href="/photo-diary" ariaLabel="进入 Photo Diary 3D 照片墙" />
                 <header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3></header>
                 <div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div>
                 <i className="botanical-sprig gallery-sprig" aria-hidden="true"><b /><b /><b /></i>
               </section>
             </div>
           </section>
-        </>
-      )}
+      </>
       {reviewMode && annotations.map((note, index) => <button key={note.id} className={`annotation-marker ${note.resolved ? "resolved" : ""}`} style={{ left: `${note.x * 100}%`, top: `${note.y * 100}%` }} onClick={() => setAnnotationPanel(true)} aria-label={`批注 ${index + 1}：${note.text}`}>{index + 1}</button>)}
     </main>
   );

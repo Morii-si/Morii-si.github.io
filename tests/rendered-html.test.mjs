@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-async function render() {
+async function render(path = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request("http://localhost/", { headers: { accept: "text/html" } }),
+    new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
   );
@@ -24,7 +24,21 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /AI-NATIVE PRODUCT BUILDER/);
   assert.match(html, /BUSINESS &amp; PRODUCT SENSE/);
   assert.match(html, /LIFE OUTSIDE THE DECK/);
+  assert.match(html, /href="\/work-log"[^>]*>OPEN WORK LOG →<\/a>/);
+  assert.match(html, /href="\/photo-diary"[^>]*>PHOTO DIARY →<\/a>/);
+  assert.doesNotMatch(html, /3D Space Carousel|Broadsheet Newspaper/);
   assert.doesNotMatch(html, /✎ 批注/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /intro-stage|CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
+});
+
+test("renders the 3D archive as the Photo Diary page", async () => {
+  const response = await render("/photo-diary");
+  assert.equal(response.status, 200);
+
+  const html = await response.text();
+  assert.match(html, /<title>Photo Diary · The Morii Edition<\/title>/i);
+  assert.match(html, /THE MORII ARCHIVE · 3D EDITION/);
+  assert.match(html, /href="\/"[^>]*>← BACK TO FRONT PAGE<\/a>/);
+  assert.match(html, /▶ AUTOPLAY/);
 });
