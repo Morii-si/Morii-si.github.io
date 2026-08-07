@@ -411,17 +411,17 @@ img { display: block; max-width: 100%; }
 
 .story-entry--life .story-window { top: -94px; right: -2px; width: 190px; height: 188px; }
 .story-entry--life .story-window__arch { inset: 16px 7px 13px; }
-.story-entry--life .story-window__character { width: 181px; height: 181px; }
+.story-entry--life .story-window__character { width: 145px; height: 145px; }
 .story-entry--life .story-window__character--foreground { clip-path: inset(78% 0 0); }
 .story-entry--life .story-window__sill { bottom: 11px; }
 .story-entry--life .story-window__label { right: -1px; bottom: -19px; width: 170px; color: #314f69; background: linear-gradient(174deg,#eef8fd,#d7e9f4); }
 
-.story-entry--photo .story-window { top: -88px; right: 14px; width: 174px; height: 178px; }
-.story-entry--photo .story-window__arch { inset: 16px 7px 12px; }
+.story-entry--photo .story-window { top: -88px; right: 14px; width: 168px; height: 140px; }
+.story-entry--photo .story-window__arch { inset: 14px 7px 8px; }
 .story-entry--photo .story-window__character { top: 0; width: 170px; height: 170px; object-position: center bottom; }
 .story-entry--photo .story-window__character--foreground { clip-path: inset(48% 0 0); }
-.story-entry--photo .story-window__sill { bottom: 9px; }
-.story-entry--photo .story-window__label { right: 142px; bottom: 63px; width: 155px; height: 34px; color: #674231; background: linear-gradient(174deg,#fff3e9,#f4d6c7); font-size: 14.5px; transform: rotate(.7deg); }
+.story-entry--photo .story-window__sill { bottom: 5px; }
+.story-entry--photo .story-window__label { right: 142px; bottom: 25px; width: 155px; height: 34px; color: #674231; background: linear-gradient(174deg,#fff3e9,#f4d6c7); font-size: 14.5px; transform: rotate(.7deg); }
 .story-entry--photo .story-window__sparkles { display: block; top: 70px; left: -13px; color: #e2a635; filter: drop-shadow(0 0 5px #fff2b0); }
 
 @keyframes story-idle { from { transform: translateX(-50%) translateY(0) rotate(-.35deg); } to { transform: translateX(-50%) translateY(-3px) rotate(.35deg); } }
