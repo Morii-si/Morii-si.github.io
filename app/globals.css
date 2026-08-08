@@ -584,6 +584,26 @@ img { display: block; max-width: 100%; }
 .morii-construction-root .timeline-list a small { font-size: 14px; line-height: 1.26; }
 .morii-construction-root .timeline-list a time { color: #3d3029; background: #f4e3a0; }
 
+/* /施工中 — keep the original paper tabs, but make the three destinations unmistakable. */
+.morii-construction-root .story-window > .story-window__label {
+  border-width: 1.5px;
+  outline: 1px solid color-mix(in srgb,var(--story-color) 78%,#fff);
+  outline-offset: 3px;
+  box-shadow: 4px 4px 0 color-mix(in srgb,var(--story-color) 62%,transparent);
+  text-shadow: 0 1px 0 rgba(255,255,255,.72);
+  transition: transform .18s ease, box-shadow .18s ease, letter-spacing .18s ease, filter .18s ease;
+}
+.morii-construction-root .story-window__label--link:hover,
+.morii-construction-root .story-window__label--link:focus-visible {
+  box-shadow: 6px 6px 0 color-mix(in srgb,var(--story-color) 74%,transparent);
+  filter: saturate(1.08) contrast(1.03);
+  letter-spacing: .065em;
+}
+.morii-construction-root .story-window__label--link:active {
+  box-shadow: 2px 2px 0 color-mix(in srgb,var(--story-color) 56%,transparent);
+  filter: saturate(1.03);
+}
+
 @media (max-width: 1180px) {
   .newspaper { padding: 25px; }
   .topbar { align-items: flex-start; }
