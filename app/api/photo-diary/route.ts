@@ -5,6 +5,7 @@ type Bindings = {
 };
 
 const maxFileSize = 12 * 1024 * 1024;
+const maxTransferFileSize = 750 * 1024;
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
 async function getBindings() {
@@ -27,6 +28,44 @@ function publicEntry(row: { id: string; title: string; position: number }) {
   return { ...row, persistent: true, illustrationUrl: `/api/photo-diary/media/${row.id}/illustration`, photoUrl: `/api/photo-diary/media/${row.id}/photo` };
 }
 
+function isImageFile(file: unknown): file is File {
+  return file instanceof File && allowedTypes.has(file.type) && file.size > 0;
+}
+
+function stagedKey(kind: "illustration" | "photo", file: File) {
+  return `photo-diary/staged/${crypto.randomUUID()}/${kind}.${extension(file)}`;
+}
+
+function isStagedKey(key: unknown, kind: "illustration" | "photo"): key is string {
+  return typeof key === "string" && new RegExp(`^photo-diary/staged/[0-9a-f-]+/${kind}\\.(jpg|png|webp|avif)$`).test(key);
+}
+
+async function stageImage(request: Request, bindings: Required<Pick<Bindings, "PHOTO_DIARY">>) {
+  const form = await request.formData();
+  const kind = form.get("kind");
+  const file = form.get("file");
+  if (kind !== "illustration" && kind !== "photo") return Response.json({ error: "图片类型无效。" }, { status: 400 });
+  if (!isImageFile(file) || file.size > maxTransferFileSize) return Response.json({ error: "单次图片上传超过限制，请重新选择图片。" }, { status: 413 });
+  const key = stagedKey(kind, file);
+  await bindings.PHOTO_DIARY.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
+  return Response.json({ key });
+}
+
+async function commitStagedPair(request: Request, bindings: Required<Pick<Bindings, "DB" | "PHOTO_DIARY">>) {
+  const body = await request.json() as { illustrationKey?: unknown; photoKey?: unknown; title?: unknown };
+  if (!isStagedKey(body.illustrationKey, "illustration") || !isStagedKey(body.photoKey, "photo")) return Response.json({ error: "待归档图片无效，请重新上传。" }, { status: 400 });
+  const [illustration, photo] = await Promise.all([bindings.PHOTO_DIARY.head(body.illustrationKey), bindings.PHOTO_DIARY.head(body.photoKey)]);
+  if (!illustration || !photo) return Response.json({ error: "待归档图片已过期，请重新上传。" }, { status: 400 });
+  const count = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM photo_diary_entries").first<{ count: number }>();
+  if ((count?.count ?? 0) >= 20) return Response.json({ error: "目录最多保留 20 组照片。请先删除一组再上传。" }, { status: 409 });
+  const id = crypto.randomUUID();
+  const title = String(body.title ?? "Untitled moment").trim().slice(0, 120) || "Untitled moment";
+  const position = (count?.count ?? 0) + 1;
+  await bindings.DB.prepare("INSERT INTO photo_diary_entries (id, title, illustration_key, photo_key, position, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(id, title, body.illustrationKey, body.photoKey, position, new Date().toISOString()).run();
+  return Response.json({ entry: publicEntry({ id, title, position }) }, { status: 201 });
+}
+
 export async function GET() {
   const bindings = await getBindings();
   if (!bindings.DB || !bindings.PHOTO_DIARY) return Response.json({ entries: [] });
@@ -44,6 +83,9 @@ export async function POST(request: Request) {
   if (!bindings.DB || !bindings.PHOTO_DIARY) return storageError();
   if (!canManage(request, bindings)) return Response.json({ error: "需要有效的上传口令。" }, { status: 401 });
   try {
+    const uploadMode = new URL(request.url).searchParams.get("upload");
+    if (uploadMode === "stage") return stageImage(request, { PHOTO_DIARY: bindings.PHOTO_DIARY });
+    if (uploadMode === "commit") return commitStagedPair(request, { DB: bindings.DB, PHOTO_DIARY: bindings.PHOTO_DIARY });
     const form = await request.formData();
     const illustration = form.get("illustration");
     const photo = form.get("photo");

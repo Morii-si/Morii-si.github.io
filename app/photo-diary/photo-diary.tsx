@@ -32,7 +32,7 @@ const seedEntries: DiaryEntry[] = [...featuredEntries, ...Array.from({ length: 1
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const maxSourceFileSize = 50 * 1024 * 1024;
 const maxEntries = 20;
-const uploadTargetBytes = 400 * 1024;
+const uploadTargetBytes = 600 * 1024;
 
 function displayName(file: File) {
   return file.name.replace(/\.[^.]+$/, "");
@@ -62,6 +62,33 @@ async function optimiseForArchive(file: File) {
     source.close();
   }
   throw new Error(`「${file.name}」无法压缩至可上传体积，请换一张尺寸更小的图片。`);
+}
+
+async function readUploadResponse(response: Response) {
+  const result = await response.json().catch(() => null) as { error?: string } | null;
+  if (!response.ok) throw new Error(result?.error || (response.status === 413 ? "图片仍超过上传通道限制，请重试。" : "上传未完成，请稍后再试。"));
+  return result;
+}
+
+async function stageForArchive(file: File, kind: "illustration" | "photo", accessToken: string) {
+  const data = new FormData();
+  data.append("kind", kind);
+  data.append("file", file);
+  const response = await fetch("/api/photo-diary?upload=stage", { method: "POST", headers: accessToken ? { "x-photo-diary-token": accessToken } : {}, body: data });
+  const result = await readUploadResponse(response) as { key?: string } | null;
+  if (!result?.key) throw new Error("图片暂存未完成，请稍后再试。");
+  return result.key;
+}
+
+async function commitArchivePair(illustrationKey: string, photoKey: string, title: string, accessToken: string) {
+  const response = await fetch("/api/photo-diary?upload=commit", {
+    method: "POST",
+    headers: { "content-type": "application/json", ...(accessToken ? { "x-photo-diary-token": accessToken } : {}) },
+    body: JSON.stringify({ illustrationKey, photoKey, title }),
+  });
+  const result = await readUploadResponse(response) as { entry?: DiaryEntry } | null;
+  if (!result?.entry) throw new Error("照片组归档未完成，请稍后再试。");
+  return result.entry;
 }
 
 export function PhotoDiary() {
@@ -140,16 +167,12 @@ export function PhotoDiary() {
       for (let index = 0; index < illustrations.length; index += 1) {
         setStatus(`正在整理并归档 ${index + 1} / ${illustrations.length} 组照片…`);
         const [illustration, photo] = await Promise.all([optimiseForArchive(illustrations[index]), optimiseForArchive(photos[index])]);
-        const data = new FormData();
-        data.append("illustration", illustration);
-        data.append("photo", photo);
-        data.append("title", displayName(photos[index]));
-        const response = await fetch("/api/photo-diary", { method: "POST", headers: accessToken ? { "x-photo-diary-token": accessToken } : {}, body: data });
-        const result = await response.json().catch(() => null) as { entry?: DiaryEntry; error?: string } | null;
-        if (!response.ok || !result?.entry) throw new Error(result?.error || (response.status === 413 ? "图片仍超过上传通道限制，请重试。" : "上传未完成，请稍后再试。"));
-        archived.push(result.entry);
-        setEntries((items) => [...featuredEntries, ...items.filter((item) => item.persistent), result.entry!]);
-        setSelectedId(result.entry.id);
+        const illustrationKey = await stageForArchive(illustration, "illustration", accessToken);
+        const photoKey = await stageForArchive(photo, "photo", accessToken);
+        const entry = await commitArchivePair(illustrationKey, photoKey, displayName(photos[index]), accessToken);
+        archived.push(entry);
+        setEntries((items) => [...featuredEntries, ...items.filter((item) => item.persistent), entry]);
+        setSelectedId(entry.id);
       }
       setSelectedId(archived.at(-1)?.id ?? selectedId);
       setIllustrations([]);
