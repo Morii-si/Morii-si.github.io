@@ -13,16 +13,21 @@ type DiaryEntry = {
   persistent?: boolean;
 };
 
-const seedEntries: DiaryEntry[] = Array.from({ length: 20 }, (_, index) => {
+const featuredEntries: DiaryEntry[] = [
+  { id: "temple-garden", illustrationUrl: "/photo-diary/temple-garden-illustration.jpg", photoUrl: "/photo-diary/temple-garden-original.jpg", title: "Temple garden", position: 1 },
+  { id: "cat-under-the-tree", illustrationUrl: "/photo-diary/cat-tree-illustration.jpg", photoUrl: "/photo-diary/cat-tree-original.jpg", title: "Cat under the tree", position: 2 },
+];
+
+const seedEntries: DiaryEntry[] = [...featuredEntries, ...Array.from({ length: 18 }, (_, index) => {
   const photo = defaultPhotos[index % defaultPhotos.length];
   return {
-    id: `sample-${index + 1}`,
+    id: `sample-${index + 3}`,
     illustrationUrl: photo.image,
     photoUrl: photo.image,
     title: photo.title,
-    position: index + 1,
+    position: index + 3,
   };
-});
+})];
 
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const maxSourceFileSize = 50 * 1024 * 1024;
@@ -93,8 +98,9 @@ export function PhotoDiary() {
       .then(async (response) => response.ok ? response.json() : Promise.reject())
       .then((data: { entries?: DiaryEntry[] }) => {
         if (data.entries?.length) {
-          setEntries(data.entries);
-          setSelectedId(data.entries[0].id);
+          const catalog = [...featuredEntries, ...data.entries];
+          setEntries(catalog);
+          setSelectedId(catalog[0].id);
         }
       })
       .catch(() => { /* The archive stays browseable with the editorial samples before storage is configured. */ });
@@ -142,7 +148,7 @@ export function PhotoDiary() {
         const result = await response.json().catch(() => null) as { entry?: DiaryEntry; error?: string } | null;
         if (!response.ok || !result?.entry) throw new Error(result?.error || (response.status === 413 ? "图片仍超过上传通道限制，请重试。" : "上传未完成，请稍后再试。"));
         archived.push(result.entry);
-        setEntries((items) => [...items.filter((item) => item.persistent), result.entry!]);
+        setEntries((items) => [...featuredEntries, ...items.filter((item) => item.persistent), result.entry!]);
         setSelectedId(result.entry.id);
       }
       setSelectedId(archived.at(-1)?.id ?? selectedId);
@@ -178,7 +184,7 @@ export function PhotoDiary() {
         throw new Error(result?.error || "删除未完成，请稍后再试。");
       }
       const remaining = entries.filter((item) => item.id !== entry.id);
-      const nextEntries = remaining.length ? remaining : seedEntries;
+      const nextEntries = remaining.length ? [...featuredEntries, ...remaining] : seedEntries;
       setEntries(nextEntries);
       setSelectedId(nextEntries[0].id);
       setStatus("已删除当前照片组。");
