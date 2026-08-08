@@ -49,15 +49,17 @@ test("renders the isolated construction homepage", async () => {
   assert.match(html, /href="\/work-log\?frame=1"/);
 });
 
-test("renders the 3D archive as the Photo Diary page", async () => {
+test("renders the Photo Diary contact sheet", async () => {
   const response = await render("/photo-diary");
   assert.equal(response.status, 200);
 
   const html = await response.text();
   assert.match(html, /<title>Photo Diary · The Morii Edition<\/title>/i);
-  assert.match(html, /THE MORII ARCHIVE · 3D EDITION/);
-  assert.match(html, /href="\/"[^>]*>← BACK TO FRONT PAGE<\/a>/);
-  assert.match(html, /▶ AUTOPLAY/);
+  assert.match(html, /PHOTO DIARY/);
+  assert.match(html, /COLLECTION OF MOMENTS/);
+  assert.match(html, /UPLOAD PAIR/);
+  assert.match(html, /diary-feature__photo/);
+  assert.doesNotMatch(html, /ORIGINAL PHOTO/);
 });
 
 test("renders Life Notes as an interactive object collection", async () => {
