@@ -27,7 +27,7 @@ const seedEntries: DiaryEntry[] = Array.from({ length: 20 }, (_, index) => {
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const maxSourceFileSize = 50 * 1024 * 1024;
 const maxEntries = 20;
-const uploadTargetBytes = 1150 * 1024;
+const uploadTargetBytes = 400 * 1024;
 
 function displayName(file: File) {
   return file.name.replace(/\.[^.]+$/, "");
@@ -40,7 +40,7 @@ async function optimiseForArchive(file: File) {
   let scale = Math.min(1, 3200 / longestEdge);
 
   try {
-    for (const quality of [.92, .84, .76, .68]) {
+    for (const quality of [.92, .84, .76, .68, .6, .52]) {
       const width = Math.max(1, Math.round(source.width * scale));
       const height = Math.max(1, Math.round(source.height * scale));
       const canvas = document.createElement("canvas");
@@ -140,7 +140,7 @@ export function PhotoDiary() {
         data.append("title", displayName(photos[index]));
         const response = await fetch("/api/photo-diary", { method: "POST", headers: accessToken ? { "x-photo-diary-token": accessToken } : {}, body: data });
         const result = await response.json().catch(() => null) as { entry?: DiaryEntry; error?: string } | null;
-        if (!response.ok || !result?.entry) throw new Error(result?.error || "上传未完成，请稍后再试。");
+        if (!response.ok || !result?.entry) throw new Error(result?.error || (response.status === 413 ? "图片仍超过上传通道限制，请重试。" : "上传未完成，请稍后再试。"));
         archived.push(result.entry);
         setEntries((items) => [...items.filter((item) => item.persistent), result.entry!]);
         setSelectedId(result.entry.id);
