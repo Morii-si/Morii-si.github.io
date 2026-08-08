@@ -1,5 +1,5 @@
-import { StoryPage } from "../story-page";
+import { LifeNotesExperience } from "./life-notes-experience";
 
 export default function LifeNotesPage() {
-  return <StoryPage kind="life" />;
+  return <LifeNotesExperience />;
 }

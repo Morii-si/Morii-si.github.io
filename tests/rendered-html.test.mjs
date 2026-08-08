@@ -43,3 +43,19 @@ test("renders the 3D archive as the Photo Diary page", async () => {
   assert.match(html, /href="\/"[^>]*>← BACK TO FRONT PAGE<\/a>/);
   assert.match(html, /▶ AUTOPLAY/);
 });
+
+test("renders Life Notes as an interactive object collection", async () => {
+  const response = await render("/life-notes");
+  assert.equal(response.status, 200);
+
+  const html = await response.text();
+  assert.match(html, /<title>Life, Off the Clock · The Morii Edition<\/title>/i);
+  assert.match(html, /LIFE, OFF THE CLOCK/);
+  assert.match(html, /生活物件收藏/);
+  assert.match(html, /life-object--football/);
+  assert.match(html, /life-object--record/);
+  assert.match(html, /life-object--ticket/);
+  assert.match(html, /life-object--cibao/);
+  assert.match(html, /aria-controls="life-note-football"/);
+  assert.match(html, /og-life-notes\.png/);
+});
