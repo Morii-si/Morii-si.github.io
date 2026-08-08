@@ -188,7 +188,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
               <section className="gallery paper-card story-entry story-entry--photo">
                 <StoryWindow character="photo" label="PHOTO DIARY →" href="/photo-diary" ariaLabel="进入 Photo Diary 3D 照片墙" />
                 <header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3></header>
-                <div className="polaroid-grid">{displayPhotos.map((photo) => <figure key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }}><i aria-hidden="true" style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><figcaption><strong>{photo.title}</strong></figcaption></figure>)}</div>
+                <div className="polaroid-grid">{displayPhotos.map((photo) => <figure key={photo.id} className="polaroid" style={{ "--polaroid-rotation": `${photo.rotation}deg` } as React.CSSProperties}><i aria-hidden="true" style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><figcaption><strong>{photo.title}</strong></figcaption></figure>)}</div>
                 <i className="botanical-sprig gallery-sprig" aria-hidden="true"><b /><b /><b /></i>
               </section>
             </div>
