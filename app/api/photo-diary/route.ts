@@ -24,7 +24,7 @@ function extension(file: File) {
 }
 
 function publicEntry(row: { id: string; title: string; position: number }) {
-  return { ...row, illustrationUrl: `/api/photo-diary/media/${row.id}/illustration`, photoUrl: `/api/photo-diary/media/${row.id}/photo` };
+  return { ...row, persistent: true, illustrationUrl: `/api/photo-diary/media/${row.id}/illustration`, photoUrl: `/api/photo-diary/media/${row.id}/photo` };
 }
 
 export async function GET() {

@@ -10,6 +10,7 @@ type DiaryEntry = {
   photoUrl: string;
   title: string;
   position: number;
+  persistent?: boolean;
 };
 
 const seedEntries: DiaryEntry[] = Array.from({ length: 20 }, (_, index) => {
@@ -111,6 +112,36 @@ export function PhotoDiary() {
     } finally { setIsSaving(false); }
   };
 
+  const deleteSelectedPair = async () => {
+    const entry = selected;
+    if (!entry?.persistent) return;
+    if (!accessToken) {
+      setStatus("请先输入上传口令，再删除当前照片组。");
+      return;
+    }
+    if (!window.confirm(`确定删除「${entry.title}」这组插画和原片吗？此操作无法撤销。`)) return;
+
+    setIsSaving(true);
+    setStatus("正在删除这一组照片…");
+    try {
+      const response = await fetch(`/api/photo-diary?id=${encodeURIComponent(entry.id)}`, {
+        method: "DELETE",
+        headers: { "x-photo-diary-token": accessToken },
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(result?.error || "删除未完成，请稍后再试。");
+      }
+      const remaining = entries.filter((item) => item.id !== entry.id);
+      const nextEntries = remaining.length ? remaining : seedEntries;
+      setEntries(nextEntries);
+      setSelectedId(nextEntries[0].id);
+      setStatus("已删除当前照片组。");
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : "删除未完成，请稍后再试。");
+    } finally { setIsSaving(false); }
+  };
+
   return (
     <div className="morii-root layout-wide-column-one photo-diary-root">
       <div className="reading-canvas">
@@ -158,6 +189,10 @@ export function PhotoDiary() {
           <small>支持 JPG / PNG / WebP / AVIF，单张最大 12MB。</small>
           <p className="diary-upload-status" aria-live="polite">{status}</p>
           <button className="diary-upload-submit" type="submit" disabled={isSaving}>{isSaving ? "ARCHIVING…" : "SAVE PAIR →"}</button>
+          {selected?.persistent && <div className="diary-delete-pair">
+            <span>CURRENT PAIR · {String(entries.findIndex((entry) => entry.id === selected.id) + 1).padStart(3, "0")}</span>
+            <button className="diary-delete-pair__button" type="button" onClick={deleteSelectedPair} disabled={isSaving}>DELETE CURRENT PAIR</button>
+          </div>}
         </form>
       </div>}
     </div>
