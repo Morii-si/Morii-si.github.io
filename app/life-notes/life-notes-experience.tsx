@@ -95,12 +95,16 @@ export function LifeNotesExperience() {
       stage.style.setProperty("--stage-rx", `${orbit ? currentY * -8 : currentY * -3.2}deg`);
       stage.style.setProperty("--stage-ry", `${orbit ? currentX * 10 : currentX * 4.5}deg`);
       if (stageRect) {
+        const stageWidth = Math.max(stage.clientWidth, 1);
+        const stageHeight = Math.max(stage.clientHeight, 1);
         for (const [index, note] of lifeNotes.entries()) {
           const object = objectRefs.current[note.id];
           if (!object) continue;
-          const rect = object.getBoundingClientRect();
-          const centerX = (rect.left + rect.width / 2 - stageRect.left) / stageRect.width * 2 - 1;
-          const centerY = (rect.top + rect.height / 2 - stageRect.top) / stageRect.height * 2 - 1;
+          // Measure from the untransformed layout anchor. Reading the animated
+          // screen rectangle here creates a feedback loop: each magnetic move
+          // changes the next frame's input and makes the hover boundary wobble.
+          const centerX = (object.offsetLeft + object.offsetWidth / 2) / stageWidth * 2 - 1;
+          const centerY = (object.offsetTop + object.offsetHeight / 2) / stageHeight * 2 - 1;
           const dx = targetX - centerX;
           const dy = targetY - centerY;
           const distance = Math.hypot(dx, dy);
