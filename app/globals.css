@@ -521,26 +521,46 @@ img { display: block; max-width: 100%; }
 
 .story-entry--work .story-window { top: -96px; left: 9px; width: 168px; height: 140px; }
 .story-entry--work .story-window__arch { inset: 14px 7px 8px; }
-.story-entry--work .story-window__character { width: 145px; height: 145px; }
-.story-entry--work .story-window__character--foreground { clip-path: inset(79% 0 0); }
+.story-entry--work .story-window__character { top: 0; width: 132px; height: 132px; }
+.story-entry--work .story-window__character--foreground { clip-path: inset(79% 0 6px); }
 .story-entry--work .story-window__sill { bottom: 5px; }
 .story-entry--work .story-window__label { top: 62px; right: auto; bottom: auto; left: 158px; width: 202px; color: #51352f; background: linear-gradient(174deg,#fff9f5,#f5e4dc); }
 .story-entry--work .story-window__sparkles { display: block; top: 20px; right: -51px; color: #dc9272; }
 
 .story-entry--life .story-window { top: -70px; right: 9px; width: 168px; height: 140px; }
 .story-entry--life .story-window__arch { inset: 14px 7px 8px; }
-.story-entry--life .story-window__character { top: -24px; width: 145px; height: 145px; }
-.story-entry--life .story-window__character--foreground { clip-path: inset(79% 0 0); }
+.story-entry--life .story-window__character { top: 0; width: 132px; height: 132px; }
+.story-entry--life .story-window__character--foreground { clip-path: inset(79% 0 6px); }
 .story-entry--life .story-window__sill { bottom: 5px; }
 .story-entry--life .story-window__label { right: -1px; bottom: -19px; width: 170px; color: #314f69; background: linear-gradient(174deg,#eef8fd,#d7e9f4); }
 
 .story-entry--photo .story-window { top: -88px; right: 14px; width: 168px; height: 140px; }
 .story-entry--photo .story-window__arch { inset: 14px 7px 8px; }
-.story-entry--photo .story-window__character { top: 0; width: 145px; height: 145px; object-position: center bottom; }
-.story-entry--photo .story-window__character--foreground { clip-path: inset(79% 0 0); }
+.story-entry--photo .story-window__character { top: 0; width: 132px; height: 132px; object-fit: cover; object-position: center bottom; }
+.story-entry--photo .story-window__character--foreground { clip-path: inset(79% 0 6px); }
 .story-entry--photo .story-window__sill { bottom: 5px; }
 .story-entry--photo .story-window__label { right: 142px; bottom: 25px; width: 155px; height: 34px; color: #674231; background: linear-gradient(174deg,#fff3e9,#f4d6c7); font-size: 14.5px; transform: rotate(.7deg); }
 .story-entry--photo .story-window__sparkles { display: block; top: 70px; left: -13px; color: #e2a635; filter: drop-shadow(0 0 5px #fff2b0); }
+
+/* Official homepage: one portal anatomy for all three destinations.  The image
+   boxes are deliberately square and identical; Photo Diary crops only its
+   transparent side canvas, never its aspect ratio. */
+.layout-wide-column-one .story-window__character {
+  width: 132px;
+  height: 132px;
+  object-fit: contain;
+  object-position: center bottom;
+}
+.layout-wide-column-one .story-entry--photo .story-window__character { object-fit: cover; }
+.layout-wide-column-one .story-window__character--foreground { clip-path: inset(79% 0 6px); }
+
+/* Keep the original paper tone, then add the same crisp black outer keyline
+   used by the editorial cards so each destination reads as an entry point. */
+.layout-wide-column-one .story-window > .story-window__label {
+  border-color: #2c2723;
+  outline: 1.25px solid #201c19;
+  outline-offset: 3px;
+}
 
 @keyframes story-idle { from { transform: translateX(-50%) translateY(0) rotate(-.35deg); } to { transform: translateX(-50%) translateY(-3px) rotate(.35deg); } }
 
