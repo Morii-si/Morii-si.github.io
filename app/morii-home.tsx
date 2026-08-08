@@ -1,8 +1,8 @@
 "use client";
 
-import { ChangeEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { defaultPhotos, type Photo } from "./photo-data";
+import { defaultPhotos } from "./photo-data";
 
 type Stop = {
   company: string;
@@ -42,17 +42,17 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
       <i className="story-window__sill" />
       <img className="story-window__character story-window__character--foreground" src={source} alt="" />
       <i className="story-window__sparkles" />
-      <span className="story-window__label">{label}</span>
+      {href ? (
+        <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel} prefetch>
+          {label}
+        </Link>
+      ) : <span className="story-window__label">{label}</span>}
     </>;
 
-  if (href) {
-    return <Link className={`story-window story-window--${character} story-window--link`} href={href} aria-label={ariaLabel} prefetch>{content}</Link>;
-  }
-  return <div className={`story-window story-window--${character}`} aria-hidden="true">{content}</div>;
+  return <div className={`story-window story-window--${character}`} aria-hidden={href ? undefined : true}>{content}</div>;
 }
 
 export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
-  const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
   const [annotating, setAnnotating] = useState(false);
   const [annotationPanel, setAnnotationPanel] = useState(false);
@@ -104,34 +104,6 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   }, [customPhotos, layoutVariant]);
 
   const displayPhotos = useMemo(() => defaultPhotos.map((photo) => ({ ...photo, image: customPhotos[photo.id] || photo.image })), [customPhotos]);
-
-  const replacePhoto = (event: ChangeEvent<HTMLInputElement>, id: string) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const image = new Image();
-      image.onload = () => {
-        const maxSide = 1400;
-        const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-        canvas.getContext("2d")?.drawImage(image, 0, 0, canvas.width, canvas.height);
-        const compressed = canvas.toDataURL("image/jpeg", .82);
-        const next = { ...customPhotos, [id]: compressed };
-        try {
-          localStorage.setItem("morii-custom-photos", JSON.stringify(next));
-          setCustomPhotos(next);
-          setSelectedPhoto((current) => current ? { ...current, image: compressed } : current);
-        } catch {
-          window.alert("图片容量超过浏览器本地存储限制，请换一张更小的图片后重试。");
-        }
-      };
-      image.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  };
 
   const placeAnnotation = (event: React.MouseEvent<HTMLElement>) => {
     if (!annotating || (event.target as HTMLElement).closest(".annotation-marker")) return;
@@ -202,7 +174,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
                 <StoryWindow character="work" label="OPEN WORK LOG →" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" />
                 <h3>FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>
                 <div className="timeline-list">
-                  {stops.map((stop, index) => <Link key={stop.company} href="/work-log" aria-label={`进入 Work Log：${stop.company}`}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
+                  {stops.map((stop, index) => <Link key={stop.company} href={`/work-log?frame=${index + 1}`} aria-label={`进入 Work Log，并翻到第 ${index + 1} 张胶卷：${stop.company}`}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
                 </div>
               </div>
             </article>
@@ -210,13 +182,13 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
             <div className="right-columns">
               <div className="upper-grid">
                 <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><i className="finance-bookmark" aria-hidden="true" /><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>本科做过投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
-                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><Link href="/life-notes" className="paper-card life story-entry story-entry--life" aria-label="进入 Life Notes 生活手记分页"><StoryWindow character="life" label="LIFE NOTES →" /><h3>◆ LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目 <svg className="life-wave" viewBox="0 0 136 24" aria-hidden="true"><path d="M1 13h13l3-7 5 15 5-19 5 17 4-8 4 4h8l3-7 5 12 5-17 6 18 5-10 5 5h11l4-8 5 13 5-17 5 16 4-7h14" /></svg></li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></Link></article>
+                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><section className="paper-card life story-entry story-entry--life"><StoryWindow character="life" label="LIFE NOTES →" href="/life-notes" ariaLabel="进入 Life Notes 生活手记分页" /><h3>◆ LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球,</strong> 好奇心永远炽热且不设限</li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目 <svg className="life-wave" viewBox="0 0 136 24" aria-hidden="true"><path d="M1 13h13l3-7 5 15 5-19 5 17 4-8 4 4h8l3-7 5 12 5-17 6 18 5-10 5 5h11l4-8 5 13 5-17 5 16 4-7h14" /></svg></li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></section></article>
               </div>
 
               <section className="gallery paper-card story-entry story-entry--photo">
                 <StoryWindow character="photo" label="PHOTO DIARY →" href="/photo-diary" ariaLabel="进入 Photo Diary 3D 照片墙" />
                 <header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3></header>
-                <div className="polaroid-grid">{displayPhotos.map((photo) => <button key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }} onClick={() => setSelectedPhoto(photo)}><i style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><strong>{photo.title}</strong></button>)}</div>
+                <div className="polaroid-grid">{displayPhotos.map((photo) => <figure key={photo.id} className="polaroid" style={{ transform: `rotate(${photo.rotation}deg)` }}><i aria-hidden="true" style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><figcaption><strong>{photo.title}</strong></figcaption></figure>)}</div>
                 <i className="botanical-sprig gallery-sprig" aria-hidden="true"><b /><b /><b /></i>
               </section>
             </div>
@@ -232,8 +204,6 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
         <div className="reading-paper" style={{ "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
       </div>
 
-
-      {selectedPhoto && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSelectedPhoto(null); }}><section className="modal photo-modal" role="dialog" aria-modal="true"><button className="modal-close" onClick={() => setSelectedPhoto(null)}>×</button><span className="modal-label">{selectedPhoto.tag}</span><h2>{selectedPhoto.title}</h2><img src={selectedPhoto.image} alt={selectedPhoto.title} /><blockquote>“{selectedPhoto.note}”</blockquote><footer><span>{selectedPhoto.location}</span><label>📷 替换照片<input hidden type="file" accept="image/*" onChange={(e) => replacePhoto(e, selectedPhoto.id)} /></label></footer></section></div>}
 
       {reviewMode && <div className="annotation-toolbar">
         <button className={annotating ? "active" : ""} onClick={() => { setAnnotating((value) => !value); setAnnotationPanel(true); }}>{annotating ? "退出批注" : "✎ 批注"}</button>

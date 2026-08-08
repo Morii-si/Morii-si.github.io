@@ -51,6 +51,14 @@ export default function WorkLogExperience() {
   }, []);
 
   useEffect(() => {
+    const requestedFrame = Number(new URLSearchParams(window.location.search).get('frame'));
+    if (!Number.isInteger(requestedFrame) || requestedFrame < 1 || requestedFrame > INITIAL_WORK_LOGS.length) return;
+
+    const frame = window.requestAnimationFrame(() => setActiveIndex(requestedFrame - 1));
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
     if (!storageReady) return;
     try {
       if (localStorage.getItem('ai_native_journey_content_version') !== CONTENT_VERSION) {

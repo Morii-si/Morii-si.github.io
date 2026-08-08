@@ -24,13 +24,29 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /AI-NATIVE PRODUCT BUILDER/);
   assert.match(html, /BUSINESS &amp; PRODUCT SENSE/);
   assert.match(html, /LIFE OUTSIDE THE DECK/);
-  assert.match(html, /<a href="\/work-log" class="story-window story-window--work story-window--link"/);
-  assert.match(html, /<a href="\/photo-diary" class="story-window story-window--photo story-window--link"/);
+  assert.match(html, /<a href="\/work-log" class="story-window__label story-window__label--link"/);
+  assert.match(html, /<a href="\/life-notes" class="story-window__label story-window__label--link"/);
+  assert.match(html, /<a href="\/photo-diary" class="story-window__label story-window__label--link"/);
+  for (const frame of [1, 2, 3, 4, 5]) {
+    assert.match(html, new RegExp(`href="/work-log\\?frame=${frame}"`));
+  }
+  assert.match(html, /<figure class="polaroid"/);
+  assert.doesNotMatch(html, /<button[^>]*class="polaroid"/);
   assert.doesNotMatch(html, /3D Space Carousel|Broadsheet Newspaper/);
   assert.doesNotMatch(html, /首页功能|Broadsheet Desk|Reading View|Guestbook|LEAVE A NOTE/);
   assert.doesNotMatch(html, /✎ 批注/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /intro-stage|CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
+});
+
+test("renders the isolated construction homepage", async () => {
+  const response = await render("/施工中");
+  assert.equal(response.status, 200);
+
+  const html = await response.text();
+  assert.match(html, /class="morii-construction-root"/);
+  assert.match(html, /THE MORII EDITION/);
+  assert.match(html, /href="\/work-log\?frame=1"/);
 });
 
 test("renders the 3D archive as the Photo Diary page", async () => {
