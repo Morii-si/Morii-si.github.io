@@ -67,11 +67,14 @@ test("renders Life Notes as an interactive object collection", async () => {
   const html = await response.text();
   assert.match(html, /<title>Life, Off the Clock · The Morii Edition<\/title>/i);
   assert.match(html, /LIFE, OFF THE CLOCK/);
-  assert.match(html, /生活物件收藏/);
+  assert.match(html, /四件私藏物件的互动舞台/);
   assert.match(html, /life-object--football/);
   assert.match(html, /life-object--record/);
   assert.match(html, /life-object--ticket/);
   assert.match(html, /life-object--cibao/);
-  assert.match(html, /aria-controls="life-note-football"/);
+  assert.match(html, /aria-pressed="false"/);
+  assert.doesNotMatch(html, /life-note-card/);
+  assert.doesNotMatch(html, /life-index/);
+  assert.doesNotMatch(html, /life-object__label/);
   assert.match(html, /og-life-notes\.png/);
 });

@@ -7,12 +7,6 @@ type LifeId = "football" | "record" | "ticket" | "cibao";
 
 type LifeNote = {
   id: LifeId;
-  index: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
-  body: string;
-  image: string;
   artwork: string;
   alt: string;
   glow: string;
@@ -20,24 +14,16 @@ type LifeNote = {
 
 const lifeNotes: LifeNote[] = [
   {
-    id: "football", index: "01", eyebrow: "MATCH NIGHT · MADRID", title: "足球", subtitle: "Hala Madrid, y nada más.",
-    body: "我喜欢足球里的速度、判断与默契。主队是皇家马德里——重要比赛值得认真熬夜，也值得为一次漂亮的配合反复回看。",
-    image: "/life-football.jpg", artwork: "/life-football-romantic-v2.png", alt: "手绘黑白足球", glow: "#d9c2d2",
+    id: "football", artwork: "/life-football-romantic-v2.png", alt: "手绘黑白足球", glow: "#d9c2d2",
   },
   {
-    id: "record", index: "02", eyebrow: "SIDE A · NOW PLAYING", title: "粤语歌", subtitle: "《火鸟》 / 《再见二丁目》",
-    body: "最喜欢杨千嬅。粤语歌像一条私人时间线，把城市、旧朋友和没说完的话，一起收进唱片的纹路里。",
-    image: "/life-music.jpg", artwork: "/life-record-romantic-v2.png", alt: "粉色唱片标签的手绘黑胶", glow: "#e3bcc6",
+    id: "record", artwork: "/life-record-romantic-v2.png", alt: "粉色唱片标签的手绘黑胶", glow: "#e3bcc6",
   },
   {
-    id: "ticket", index: "03", eyebrow: "GATE OPEN · KEEP LOOKING", title: "机票", subtitle: "Window seat, scenic route.",
-    body: "我喜欢旅行、摄影和绕远路。比起打卡，更想记住陌生城市的光、飞机落地前的云，以及计划之外遇见的小事。",
-    image: "/life-travel.jpg", artwork: "/life-ticket-romantic-v2.png", alt: "带粉色蝴蝶结的手绘机票", glow: "#c7d8e3",
+    id: "ticket", artwork: "/life-ticket-romantic-v2.png", alt: "带粉色蝴蝶结的手绘机票", glow: "#c7d8e3",
   },
   {
-    id: "cibao", index: "04", eyebrow: "EDITOR IN CHIEF · AGE 5", title: "瓷宝", subtitle: "Small dog, very big opinions.",
-    body: "五岁的小比熊，也是家里最柔软、最有原则的主编。她负责提醒我：再忙，也要散步、晒太阳，并且认真欢迎每个回家的人。",
-    image: "/life-cibao.png", artwork: "/life-cibao-romantic-v2.png", alt: "戴粉色蝴蝶结的手绘白色比熊", glow: "#f0c9cc",
+    id: "cibao", artwork: "/life-cibao-romantic-v2.png", alt: "戴粉色蝴蝶结的手绘白色比熊", glow: "#f0c9cc",
   },
 ];
 
@@ -47,7 +33,6 @@ function ObjectVisual({ note }: { note: LifeNote }) {
 
 export function LifeNotesExperience() {
   const [activeId, setActiveId] = useState<LifeId | null>(null);
-  const [pinnedId, setPinnedId] = useState<LifeId | null>(null);
   const [orbitId, setOrbitId] = useState<LifeId | null>(null);
   const [pressingId, setPressingId] = useState<LifeId | null>(null);
   const stageRef = useRef<HTMLElement>(null);
@@ -128,15 +113,15 @@ export function LifeNotesExperience() {
   }, []);
 
   const activate = (id: LifeId) => setActiveId(id);
-  const leave = () => setActiveId(pinnedId);
+  const leave = () => {
+    if (!orbitId) setActiveId(null);
+  };
   const toggle = (id: LifeId) => {
     if (heldId.current === id) {
       heldId.current = null;
       return;
     }
-    const next = pinnedId === id ? null : id;
-    setPinnedId(next);
-    setActiveId(next);
+    setActiveId((current) => current === id ? null : id);
   };
   const beginPress = (event: React.PointerEvent<HTMLButtonElement>, id: LifeId) => {
     if (event.button !== 0 || orbitId) return;
@@ -146,7 +131,6 @@ export function LifeNotesExperience() {
     pressTimer.current = window.setTimeout(() => {
       heldId.current = id;
       setOrbitId(id);
-      setPinnedId(id);
       setActiveId(id);
       setPressingId(null);
       pressTimer.current = null;
@@ -177,10 +161,8 @@ export function LifeNotesExperience() {
         <span aria-hidden="true">PRIVATE COLLECTION · 2026</span>
       </section>
 
-      <section ref={stageRef} className="life-object-stage" aria-label="生活物件收藏：悬停、聚焦或点击查看手记">
-        <div className="life-object-stage__legend">HOVER · FOCUS · HOLD TO ENTER FOCUS</div>
-        <div className="life-object-stage__axis" aria-hidden="true"><i /><i /><i /><i /></div>
-        {orbitId && <button type="button" className="life-orbit-exit" onClick={leaveOrbit}>× EXIT FOCUS</button>}
+      <section ref={stageRef} className="life-object-stage" aria-label="四件私藏物件的互动舞台">
+        {orbitId && <button type="button" className="life-orbit-exit" onClick={leaveOrbit} aria-label="退出物件聚焦模式">×</button>}
 
         {lifeNotes.map((note) => {
           const active = activeId === note.id;
@@ -193,24 +175,15 @@ export function LifeNotesExperience() {
               onMouseEnter={() => activate(note.id)}
               onMouseLeave={leave}
             >
-              <button type="button" className="life-object__trigger" aria-expanded={active} aria-controls={`life-note-${note.id}`} onFocus={() => activate(note.id)} onBlur={leave} onClick={() => toggle(note.id)} onPointerDown={(event) => beginPress(event, note.id)} onPointerUp={clearPress} onPointerCancel={clearPress} onPointerLeave={clearPress}>
-                <span className="life-object__number">NO.{note.index}</span>
+              <button type="button" className="life-object__trigger" aria-pressed={active} aria-label={`聚焦${note.alt}`} onFocus={() => activate(note.id)} onBlur={leave} onClick={() => toggle(note.id)} onPointerDown={(event) => beginPress(event, note.id)} onPointerUp={clearPress} onPointerCancel={clearPress} onPointerLeave={clearPress}>
                 <ObjectVisual note={note} />
                 {pressingId === note.id && <span className="life-press-ring" aria-hidden="true" />}
-                <span className="life-object__label">{note.title}<small>{note.eyebrow.split(" · ")[0]}</small></span>
               </button>
-              <aside id={`life-note-${note.id}`} className="life-note-card" aria-hidden={!active}>
-                <span>{note.eyebrow}</span><img src={note.image} alt={note.alt} />
-                <div><small>FIELD NOTE · {note.index}</small><h2>{note.title}</h2><em>{note.subtitle}</em><p>{note.body}</p></div>
-              </aside>
             </article>
           );
         })}
       </section>
 
-      <nav className="life-index" aria-label="生活手记物件索引">
-        {lifeNotes.map((note) => <button key={note.id} type="button" className={activeId === note.id ? "is-active" : ""} onMouseEnter={() => activate(note.id)} onMouseLeave={leave} onFocus={() => activate(note.id)} onClick={() => toggle(note.id)}><i>{note.index}</i><span>{note.title}</span><small>{note.eyebrow}</small></button>)}
-      </nav>
     </main>
   );
 }
