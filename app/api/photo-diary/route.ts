@@ -7,13 +7,6 @@ type Bindings = {
 const maxFileSize = 12 * 1024 * 1024;
 const maxTransferFileSize = 750 * 1024;
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
-const seedPhotoSources = [
-  { title: "Autumn Walk", image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=85" },
-  { title: "Match Night", image: "https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=900&q=85" },
-  { title: "Green Pause", image: "https://images.unsplash.com/photo-1501854140801-50d01698950b?auto=format&fit=crop&w=900&q=85" },
-  { title: "Scenic Route", image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=900&q=85" },
-  { title: "Cibao", image: "https://images.unsplash.com/photo-1586671267731-da2cf3ceeb80?auto=format&fit=crop&w=900&q=85" },
-];
 
 async function getBindings() {
   return (await import("cloudflare:workers")).env as unknown as Bindings;
@@ -47,26 +40,11 @@ function isStagedKey(key: unknown, kind: "illustration" | "photo"): key is strin
   return typeof key === "string" && new RegExp(`^photo-diary/staged/[0-9a-f-]+/${kind}\\.(jpg|png|webp|avif)$`).test(key);
 }
 
-async function ensureSeedArchive(bindings: Required<Pick<Bindings, "DB" | "PHOTO_DIARY">>) {
-  const count = await bindings.DB.prepare("SELECT COUNT(*) AS count FROM photo_diary_entries").first<{ count: number }>();
-  if ((count?.count ?? 0) > 0) return;
-  const fetchedSources = await Promise.all(seedPhotoSources.map(async (source) => {
-    const response = await fetch(source.image);
-    if (!response.ok) throw new Error("无法初始化照片档案示例内容。");
-    return { ...source, bytes: await response.arrayBuffer(), contentType: response.headers.get("content-type")?.split(";")[0] || "image/jpeg" };
-  }));
-  for (let index = 0; index < 18; index += 1) {
-    const source = fetchedSources[index % fetchedSources.length];
-    const id = `archive-${String(index + 3).padStart(3, "0")}`;
-    const illustrationKey = `photo-diary/archive/${id}/illustration.jpg`;
-    const photoKey = `photo-diary/archive/${id}/photo.jpg`;
-    await Promise.all([
-      bindings.PHOTO_DIARY.put(illustrationKey, source.bytes, { httpMetadata: { contentType: source.contentType } }),
-      bindings.PHOTO_DIARY.put(photoKey, source.bytes, { httpMetadata: { contentType: source.contentType } }),
-    ]);
-    await bindings.DB.prepare("INSERT OR IGNORE INTO photo_diary_entries (id, title, illustration_key, photo_key, position, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(id, source.title, illustrationKey, photoKey, index + 3, new Date().toISOString()).run();
-  }
+async function removeLegacySeedArchive(bindings: Required<Pick<Bindings, "DB" | "PHOTO_DIARY">>) {
+  const rows = await bindings.DB.prepare("SELECT id, illustration_key, photo_key FROM photo_diary_entries WHERE id LIKE 'archive-%'").all<{ id: string; illustration_key: string; photo_key: string }>();
+  if (!rows.results.length) return;
+  await bindings.DB.batch(rows.results.map((row) => bindings.DB.prepare("DELETE FROM photo_diary_entries WHERE id = ?").bind(row.id)));
+  await Promise.all(rows.results.flatMap((row) => [bindings.PHOTO_DIARY.delete(row.illustration_key), bindings.PHOTO_DIARY.delete(row.photo_key)]));
 }
 
 async function stageImage(request: Request, bindings: Required<Pick<Bindings, "PHOTO_DIARY">>) {
@@ -99,7 +77,7 @@ export async function GET() {
   const bindings = await getBindings();
   if (!bindings.DB || !bindings.PHOTO_DIARY) return Response.json({ entries: [] });
   try {
-    await ensureSeedArchive({ DB: bindings.DB, PHOTO_DIARY: bindings.PHOTO_DIARY });
+    await removeLegacySeedArchive({ DB: bindings.DB, PHOTO_DIARY: bindings.PHOTO_DIARY });
     const rows = await bindings.DB.prepare("SELECT id, title, position FROM photo_diary_entries ORDER BY position ASC, created_at ASC").all<{ id: string; title: string; position: number }>();
     return Response.json({ entries: rows.results.map(publicEntry) });
   } catch (error) {

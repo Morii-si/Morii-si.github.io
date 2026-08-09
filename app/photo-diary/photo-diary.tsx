@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { defaultPhotos } from "../photo-data";
 
 type DiaryEntry = {
   id: string;
@@ -24,16 +23,7 @@ function swapFirstAndFifteenth<T>(items: T[]) {
   return ordered;
 }
 
-const seedEntries: DiaryEntry[] = swapFirstAndFifteenth([...featuredEntries, ...Array.from({ length: 18 }, (_, index) => {
-  const photo = defaultPhotos[index % defaultPhotos.length];
-  return {
-    id: `sample-${index + 3}`,
-    illustrationUrl: photo.image,
-    photoUrl: photo.image,
-    title: photo.title,
-    position: index + 3,
-  };
-})]);
+const initialEntries: DiaryEntry[] = swapFirstAndFifteenth(featuredEntries);
 
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const maxSourceFileSize = 50 * 1024 * 1024;
@@ -98,8 +88,8 @@ async function commitArchivePair(illustrationKey: string, photoKey: string, titl
 }
 
 export function PhotoDiary() {
-  const [entries, setEntries] = useState<DiaryEntry[]>(seedEntries);
-  const [selectedId, setSelectedId] = useState(seedEntries[0].id);
+  const [entries, setEntries] = useState<DiaryEntry[]>(initialEntries);
+  const [selectedId, setSelectedId] = useState(initialEntries[0].id);
   const [fitScale, setFitScale] = useState(1);
   const [isManagerOpen, setIsManagerOpen] = useState(false);
   const [illustrations, setIllustrations] = useState<File[]>([]);
@@ -213,7 +203,7 @@ export function PhotoDiary() {
         throw new Error(result?.error || "删除未完成，请稍后再试。");
       }
       const remaining = entries.filter((item) => item.id !== entry.id);
-      const nextEntries = remaining.length ? swapFirstAndFifteenth([...featuredEntries, ...remaining]) : seedEntries;
+      const nextEntries = remaining.length ? swapFirstAndFifteenth([...featuredEntries, ...remaining]) : initialEntries;
       setEntries(nextEntries);
       setSelectedId(nextEntries[0].id);
       setStatus("已删除当前照片组。");
