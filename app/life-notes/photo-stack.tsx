@@ -7,11 +7,13 @@ export type StackPhoto = { src: string; alt: string };
 
 function StackCard({
   photo,
+  photoNumber,
   index,
   total,
   onSendToBack,
 }: {
   photo: StackPhoto;
+  photoNumber: number;
   index: number;
   total: number;
   onSendToBack: () => void;
@@ -47,7 +49,7 @@ function StackCard({
       tabIndex={isTop ? 0 : -1}
     >
       <img src={photo.src} alt={photo.alt} draggable={false} />
-      <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+      <span aria-hidden="true">{String(photoNumber).padStart(2, "0")}</span>
     </motion.button>
   );
 }
@@ -62,7 +64,14 @@ export function PhotoStack({ photos }: { photos: StackPhoto[] }) {
   return (
     <div className="life-photo-stack" aria-label="照片堆叠；拖走或点击最上方照片查看下一张">
       {ordered.map((photo, index) => (
-        <StackCard key={photo.src} photo={photo} index={index} total={ordered.length} onSendToBack={sendToBack} />
+        <StackCard
+          key={photo.src}
+          photo={photo}
+          photoNumber={photos.findIndex((candidate) => candidate.src === photo.src) + 1}
+          index={index}
+          total={ordered.length}
+          onSendToBack={sendToBack}
+        />
       ))}
     </div>
   );
