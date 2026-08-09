@@ -21,7 +21,7 @@ function ChapterNav({ mobile = false, activeId }: { mobile?: boolean; activeId: 
 
 function TurnPage({ chapter }: { chapter: (typeof chapters)[number] }) {
   if (!("folio" in chapter)) return null;
-  const typedSentence = `${chapter.lineOne}\n${chapter.lineTwo}`;
+  const typedSentence = `${chapter.lineOne} ${chapter.lineTwo}`;
 
   return (
     <div className={`${styles.turnPage} ${styles[`turnPage_${chapter.tone}`]}`} aria-label={`章节过渡：下一章 ${chapter.title}`}>
@@ -32,7 +32,7 @@ function TurnPage({ chapter }: { chapter: (typeof chapters)[number] }) {
       </div>
       <div className={styles.turnCopy}>
         <small>{chapter.label}</small>
-        <strong className={styles.typedHeadline} data-text-type="chapter-transition">
+        <div className={styles.typedHeadline} data-text-type="chapter-transition">
           <TextType
             text={[typedSentence]}
             typingSpeed={58}
@@ -45,8 +45,8 @@ function TurnPage({ chapter }: { chapter: (typeof chapters)[number] }) {
             loop={false}
             startOnVisible
           />
-        </strong>
-        <p>AN EDITORIAL PAUSE BETWEEN ONE STORY AND THE NEXT</p>
+        </div>
+        <p className={styles.turnNote}>AN EDITORIAL PAUSE BETWEEN ONE STORY AND THE NEXT</p>
       </div>
       <div className={styles.chapterCue}>
         <small>NEXT CHAPTER</small>
