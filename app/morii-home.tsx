@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { defaultPhotos } from "./photo-data";
 
 type Stop = {
@@ -62,6 +65,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   const [annotationPoint, setAnnotationPoint] = useState<{ x: number; y: number } | null>(null);
   const [annotationText, setAnnotationText] = useState("");
   const [fitScale, setFitScale] = useState(1);
+  const rootRef = useRef<HTMLDivElement>(null);
   const paperRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -104,6 +108,154 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   }, [customPhotos, layoutVariant]);
 
   const displayPhotos = useMemo(() => defaultPhotos.map((photo) => ({ ...photo, image: customPhotos[photo.id] || photo.image })), [customPhotos]);
+
+  useGSAP((_, contextSafe) => {
+    const root = rootRef.current;
+    const page = paperRef.current;
+    if (!root || !page) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const media = gsap.matchMedia();
+
+    media.add({
+      allowMotion: "(prefers-reduced-motion: no-preference)",
+      desktop: "(min-width: 900px) and (pointer: fine)",
+      mobile: "(max-width: 899px)",
+    }, (mediaContext) => {
+      const { allowMotion, desktop, mobile } = mediaContext.conditions as Record<string, boolean>;
+      if (!allowMotion) return;
+
+      const labels = gsap.utils.toArray<HTMLAnchorElement>(".story-window__label--link", root);
+      const entries = gsap.utils.toArray<HTMLElement>(".story-entry", root);
+      const lens = root.querySelector<HTMLElement>(".cinematic-lens");
+      const cleanups: Array<() => void> = [];
+      let travelling = false;
+
+      const focusEntry = contextSafe((label: HTMLAnchorElement) => {
+        if (travelling) return;
+        const entry = label.closest<HTMLElement>(".story-entry");
+        if (!entry) return;
+        const otherEntries = entries.filter((item) => item !== entry);
+        gsap.to(otherEntries, { scale: .985, filter: "saturate(.72) brightness(.9)", duration: .42, ease: "power2.out", overwrite: "auto" });
+        gsap.to(entry, { scale: 1.018, duration: .48, ease: "power3.out", overwrite: "auto" });
+        gsap.to(entry.querySelector(".story-window"), { scale: 1.1, y: -7, rotationY: 2, duration: .5, ease: "power3.out", overwrite: "auto" });
+      });
+
+      const clearFocus = contextSafe(() => {
+        if (travelling) return;
+        gsap.to(entries, { scale: 1, filter: "none", duration: .48, ease: "power3.out", clearProps: "zIndex", overwrite: "auto" });
+        gsap.to(".story-window", { scale: 1, x: 0, y: 0, rotationY: 0, duration: .48, ease: "power3.out", overwrite: "auto" });
+      });
+
+      const travelTo = contextSafe((event: MouseEvent, label: HTMLAnchorElement) => {
+        if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || travelling) return;
+        const href = label.getAttribute("href");
+        const entry = label.closest<HTMLElement>(".story-entry");
+        if (!href || !entry) return;
+
+        event.preventDefault();
+        travelling = true;
+        root.classList.add("is-camera-travelling");
+
+        const entryRect = entry.getBoundingClientRect();
+        const zoom = Math.max(fitScale, .52);
+        const destinationX = (window.innerWidth / 2 - (entryRect.left + entryRect.width / 2)) / zoom;
+        const destinationY = (window.innerHeight / 2 - (entryRect.top + entryRect.height / 2)) / zoom;
+        const others = gsap.utils.toArray<HTMLElement>(".topbar,.masthead,.column-heading,.paper-card", page).filter((item) => item !== entry && !entry.contains(item));
+        const portal = entry.querySelector<HTMLElement>(".story-window");
+
+        if (lens) {
+          lens.style.setProperty("--lens-x", `${entryRect.left + entryRect.width / 2}px`);
+          lens.style.setProperty("--lens-y", `${entryRect.top + entryRect.height / 2}px`);
+        }
+
+        gsap.timeline({
+          defaults: { ease: "power3.inOut" },
+          onComplete: () => window.location.assign(href),
+        })
+          .set(entry, { zIndex: 80, transformOrigin: "50% 50%" })
+          .to(others, { autoAlpha: 0, scale: .96, duration: .48, stagger: { amount: .12, from: "end" } }, 0)
+          .to(lens, { autoAlpha: 1, duration: .56 }, 0)
+          .to(entry, { x: destinationX, y: destinationY, scale: 1.36, duration: .72 }, .03)
+          .to(portal, { scale: 1.72, y: -24, rotationY: 0, duration: .72 }, .03)
+          .to(lens, { "--lens-radius": "4%", duration: .28, ease: "power2.in" }, .46);
+      });
+
+      labels.forEach((label) => {
+        const enter = () => focusEntry(label);
+        const leave = () => clearFocus();
+        const click = (event: MouseEvent) => travelTo(event, label);
+        label.addEventListener("pointerenter", enter);
+        label.addEventListener("pointerleave", leave);
+        label.addEventListener("focus", enter);
+        label.addEventListener("blur", leave);
+        label.addEventListener("click", click);
+        cleanups.push(() => {
+          label.removeEventListener("pointerenter", enter);
+          label.removeEventListener("pointerleave", leave);
+          label.removeEventListener("focus", enter);
+          label.removeEventListener("blur", leave);
+          label.removeEventListener("click", click);
+        });
+      });
+
+      if (desktop) {
+        const masthead = page.querySelectorAll<HTMLElement>(".masthead");
+        const headings = page.querySelectorAll<HTMLElement>(".column-heading");
+        const portals = page.querySelectorAll<HTMLElement>(".story-window");
+        const ornaments = page.querySelectorAll<HTMLElement>(".botanical-sprig,.finance-bookmark");
+        const glow = page.querySelector<HTMLElement>(".camera-glow");
+        let rect = page.getBoundingClientRect();
+
+        const movers = [
+          { targets: masthead, depth: 4 },
+          { targets: headings, depth: 7 },
+          { targets: portals, depth: 13 },
+          { targets: ornaments, depth: -8 },
+        ].map(({ targets, depth }) => ({
+          x: gsap.quickTo(targets, "x", { duration: .8, ease: "power3.out" }),
+          y: gsap.quickTo(targets, "y", { duration: .8, ease: "power3.out" }),
+          depth,
+        }));
+        const glowX = glow ? gsap.quickTo(glow, "x", { duration: .9, ease: "power3.out" }) : null;
+        const glowY = glow ? gsap.quickTo(glow, "y", { duration: .9, ease: "power3.out" }) : null;
+
+        const move = (event: PointerEvent) => {
+          const x = gsap.utils.clamp(-1, 1, ((event.clientX - rect.left) / rect.width - .5) * 2);
+          const y = gsap.utils.clamp(-1, 1, ((event.clientY - rect.top) / rect.height - .5) * 2);
+          movers.forEach((mover) => { mover.x(x * mover.depth); mover.y(y * mover.depth * .62); });
+          glowX?.(event.clientX - rect.left - 190);
+          glowY?.(event.clientY - rect.top - 190);
+        };
+        const refreshRect = () => { rect = page.getBoundingClientRect(); };
+        const leave = () => movers.forEach((mover) => { mover.x(0); mover.y(0); });
+        page.addEventListener("pointerenter", refreshRect);
+        page.addEventListener("pointermove", move, { passive: true });
+        page.addEventListener("pointerleave", leave);
+        window.addEventListener("resize", refreshRect);
+        cleanups.push(() => {
+          page.removeEventListener("pointerenter", refreshRect);
+          page.removeEventListener("pointermove", move);
+          page.removeEventListener("pointerleave", leave);
+          window.removeEventListener("resize", refreshRect);
+        });
+      }
+
+      if (mobile) {
+        gsap.utils.toArray<HTMLElement>(".story-window", root).forEach((portal) => {
+          gsap.fromTo(portal, { yPercent: 7 }, {
+            yPercent: -7,
+            ease: "none",
+            scrollTrigger: { trigger: portal.closest(".story-entry"), start: "top bottom", end: "bottom top", scrub: .7 },
+          });
+        });
+      }
+
+      return () => cleanups.forEach((cleanup) => cleanup());
+    }, root);
+
+    return () => media.revert();
+  }, { scope: rootRef, dependencies: [fitScale], revertOnUpdate: true });
 
   const placeAnnotation = (event: React.MouseEvent<HTMLElement>) => {
     if (!annotating || (event.target as HTMLElement).closest(".annotation-marker")) return;
@@ -156,6 +308,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
 
   const paper = (
     <main ref={paperRef} className={`newspaper ${annotating ? "annotation-target" : ""}`} aria-label="The Morii Edition personal portfolio" onClickCapture={placeAnnotation}>
+      <i className="camera-glow" aria-hidden="true" />
       <header className="topbar">
         <p>A DREAMER&apos;S AI NATIVE LOG</p>
       </header>
@@ -199,10 +352,11 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   );
 
   return (
-    <div className={`morii-root spirit-experience ${layoutVariant === "wide-column-one" ? "layout-wide-column-one" : ""}`} data-experience-variant="editorial">
+    <div ref={rootRef} className={`morii-root spirit-experience ${layoutVariant === "wide-column-one" ? "layout-wide-column-one" : ""}`} data-experience-variant="editorial">
       <div className="reading-canvas">
         <div className="reading-paper" style={{ "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
       </div>
+      <div className="cinematic-lens" aria-hidden="true" />
 
 
       {reviewMode && <div className="annotation-toolbar">
