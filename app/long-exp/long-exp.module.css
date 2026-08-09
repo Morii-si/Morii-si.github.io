@@ -34,7 +34,7 @@
 .lanyardCord { position: absolute; z-index: 0; top: -122px; left: 50%; width: 310px; height: 590px; overflow: visible; transform: translateX(-50%); }
 .lanyardCord path { fill: none; stroke: var(--exp-work); stroke-linecap: round; stroke-width: 15; filter: drop-shadow(4px 7px 2px rgba(89,48,43,.16)); }
 .lanyardCord .lanyardShadow { stroke: rgba(255,255,255,.7); stroke-width: 5; transform: translate(-3px,-1px); }
-.lanyardCard { position: absolute; z-index: 2; top: 66px; left: 50%; width: 348px; height: 556px; color: var(--exp-ink); cursor: grab; outline-offset: 8px; transform-origin: 50% 28px; translate: -50% 0; user-select: none; will-change: transform; }
+.lanyardCard { position: absolute; z-index: 2; top: 84px; left: 50%; width: 348px; height: 556px; color: var(--exp-ink); cursor: grab; outline-offset: 8px; transform-origin: 50% 28px; translate: -50% 0; user-select: none; will-change: transform; }
 .lanyardCard:active { cursor: grabbing; }
 .lanyardCard:focus-visible { outline: 3px solid #2d65b0; }
 .lanyardCard::before,.lanyardCard::after { position: absolute; content: ""; pointer-events: none; }
@@ -139,7 +139,7 @@
   .coverDek strong em::before { content: ""; }
   .lanyardStage { position: absolute; top: 205px; right: -18px; width: 285px; height: 475px; }
   .lanyardCord { top: -126px; width: 260px; height: 520px; }
-  .lanyardCard { top: 62px; width: 244px; height: 398px; }
+  .lanyardCard { top: 76px; width: 244px; height: 398px; }
   .lanyardCard::before { inset: -6px 10px 8px -7px; }
   .lanyardCard::after { inset: 8px -6px -5px 13px; }
   .passSheet { padding: 9px 10px 8px; clip-path: polygon(0 0,calc(100% - 26px) 0,100% 26px,100% 100%,0 100%); }
