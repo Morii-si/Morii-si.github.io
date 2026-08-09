@@ -8,8 +8,12 @@ type TextTypeProps = {
   typingSpeed?: number;
   deletingSpeed?: number;
   pauseDuration?: number;
+  initialDelay?: number;
   cursorCharacter?: string;
   ariaLabel: string;
+  className?: string;
+  loop?: boolean;
+  startOnVisible?: boolean;
 };
 
 export function TextType({
@@ -17,13 +21,19 @@ export function TextType({
   typingSpeed = 75,
   deletingSpeed = 38,
   pauseDuration = 1500,
+  initialDelay = 0,
   cursorCharacter = "_",
   ariaLabel,
+  className = "",
+  loop = true,
+  startOnVisible = false,
 }: TextTypeProps) {
   const [displayedText, setDisplayedText] = useState("");
   const [textIndex, setTextIndex] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isVisible, setIsVisible] = useState(!startOnVisible);
+  const containerRef = useRef<HTMLSpanElement>(null);
   const cursorRef = useRef<HTMLSpanElement>(null);
   const textArray = useMemo(() => text.filter(Boolean), [text]);
   const longestText = useMemo(
@@ -40,11 +50,23 @@ export function TextType({
   }, []);
 
   useEffect(() => {
+    if (!startOnVisible || !containerRef.current) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+        observer.disconnect();
+      }
+    }, { threshold: .2 });
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, [startOnVisible]);
+
+  useEffect(() => {
     const cursor = cursorRef.current;
     if (!cursor) return;
 
-    gsap.set(cursor, { opacity: 1 });
-    if (reducedMotion) return;
+    gsap.set(cursor, { opacity: isVisible || reducedMotion ? 1 : 0 });
+    if (reducedMotion || !isVisible) return;
 
     const blink = gsap.to(cursor, {
       opacity: 0,
@@ -53,20 +75,18 @@ export function TextType({
       yoyo: true,
       ease: "power2.inOut",
     });
-    return () => blink.kill();
-  }, [reducedMotion]);
+    return () => {
+      blink.kill();
+    };
+  }, [isVisible, reducedMotion]);
 
   useEffect(() => {
     if (!textArray.length) return;
-    if (reducedMotion) {
-      setDisplayedText(textArray[0]);
-      setTextIndex(0);
-      setIsDeleting(false);
-      return;
-    }
+    if (reducedMotion) return;
+    if (!isVisible) return;
 
     const currentText = textArray[textIndex];
-    let delay = typingSpeed;
+    let delay = displayedText === "" && !isDeleting ? initialDelay + typingSpeed : typingSpeed;
     let nextText = displayedText;
 
     if (isDeleting) {
@@ -75,6 +95,7 @@ export function TextType({
     } else if (displayedText.length < currentText.length) {
       nextText = currentText.slice(0, displayedText.length + 1);
     } else {
+      if (!loop && textIndex === textArray.length - 1) return;
       delay = pauseDuration;
     }
 
@@ -83,20 +104,22 @@ export function TextType({
         setIsDeleting(true);
       } else if (isDeleting && displayedText === "") {
         setIsDeleting(false);
-        setTextIndex((index) => (index + 1) % textArray.length);
+        setTextIndex((index) => loop ? (index + 1) % textArray.length : Math.min(index + 1, textArray.length - 1));
       } else {
         setDisplayedText(nextText);
       }
     }, delay);
 
     return () => window.clearTimeout(timeout);
-  }, [deletingSpeed, displayedText, isDeleting, pauseDuration, reducedMotion, textArray, textIndex, typingSpeed]);
+  }, [deletingSpeed, displayedText, initialDelay, isDeleting, isVisible, loop, pauseDuration, reducedMotion, textArray, textIndex, typingSpeed]);
+
+  const visibleText = reducedMotion ? textArray[0] ?? "" : displayedText;
 
   return (
-    <span className="text-type" role="text" aria-label={ariaLabel}>
+    <span ref={containerRef} className={`text-type ${className}`.trim()} role="text" aria-label={ariaLabel}>
       <span className="text-type__sizer" aria-hidden="true">{longestText}_</span>
       <span className="text-type__live" aria-hidden="true">
-        <span>{displayedText}</span>
+        <span>{visibleText}</span>
         <span ref={cursorRef} className="text-type__cursor">{cursorCharacter}</span>
       </span>
     </span>
