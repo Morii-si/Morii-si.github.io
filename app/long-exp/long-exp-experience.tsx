@@ -1,7 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import styles from "./long-exp.module.css";
+
+if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger);
 
 const chapters = [
   { id: "cover", number: "00", short: "COVER", title: "THE MORII EDITION", kicker: "THE COMPLETE FRONT PAGE", src: "/layout-study?long-exp=1", tone: "cover" },
@@ -19,12 +23,99 @@ function ChapterNav({ mobile = false }: { mobile?: boolean }) {
 }
 
 function TurnPage({ chapter }: { chapter: (typeof chapters)[number] }) {
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page || !("folio" in chapter)) return;
+
+    const words = gsap.utils.toArray<HTMLElement>(`.${styles.fallingWord}`, page);
+    if (!words.length) return;
+
+    const media = gsap.matchMedia();
+    media.add(
+      {
+        animate: "(prefers-reduced-motion: no-preference)",
+        compact: "(max-width: 900px)",
+      },
+      ({ conditions }) => {
+        if (!conditions?.animate) {
+          gsap.set(words, { clearProps: "all" });
+          return;
+        }
+
+        const pageRect = page.getBoundingClientRect();
+        const drops = words.map((word) => Math.max(18, pageRect.bottom - word.getBoundingClientRect().bottom - (conditions.compact ? 18 : 26)));
+        const driftUnit = conditions.compact ? 4 : 8;
+        const drifts = words.map((_, index) => (((index * 17 + chapter.number.charCodeAt(1)) % 9) - 4) * driftUnit);
+        const rotations = drifts.map((drift, index) => drift * .18 + (index % 2 ? 2.2 : -1.6));
+
+        const fall = gsap.timeline({ paused: true });
+        fall
+          .set(words, { x: 0, y: 0, rotation: 0, scale: 1, transformOrigin: "50% 85%", willChange: "transform" })
+          .addLabel("release", .34)
+          .to(words, {
+            y: -4,
+            rotation: (index) => index % 2 ? 1.2 : -1,
+            duration: .16,
+            ease: "power1.out",
+            stagger: { each: .018, from: "center" },
+          }, "release")
+          .to(words, {
+            x: (index) => drifts[index],
+            y: (index) => drops[index] - 6,
+            rotation: (index) => rotations[index],
+            scale: .99,
+            duration: .68,
+            ease: "power2.in",
+            stagger: { each: .04, from: "random" },
+          }, ">-.03")
+          .to(words, {
+            y: (index) => drops[index],
+            rotation: (index) => rotations[index] * .82,
+            duration: .18,
+            ease: "bounce.out",
+            stagger: { each: .025, from: "random" },
+          }, ">-.06")
+          .set(words, { willChange: "auto" });
+
+        const reset = () => fall.pause(0);
+        const replay = () => fall.restart();
+        const trigger = ScrollTrigger.create({
+          trigger: page,
+          start: "top 72%",
+          end: "bottom 18%",
+          onEnter: replay,
+          onEnterBack: replay,
+          onLeaveBack: reset,
+        });
+
+        return () => {
+          trigger.kill();
+          fall.kill();
+        };
+      },
+    );
+
+    return () => media.revert();
+  }, [chapter]);
+
   if (!("folio" in chapter)) return null;
+  const splitWords = (line: string) => line.split(" ").map((word, index) => <span key={`${word}-${index}`} className={styles.fallingWord}>{word}</span>);
+
   return (
-    <div className={`${styles.turnPage} ${styles[`turnPage_${chapter.tone}`]}`} aria-hidden="true">
+    <div ref={pageRef} className={`${styles.turnPage} ${styles[`turnPage_${chapter.tone}`]}`}>
       <span className={styles.folio}>{chapter.folio}<br />THE MORII EDITION</span>
-      <div className={styles.turnCopy}><small>{chapter.label}</small><strong>{chapter.lineOne}<br /><i>{chapter.lineTwo}</i></strong></div>
-      <i className={styles.register} />
+      <div className={styles.turnCopy}>
+        <small>{chapter.label}</small>
+        <strong className={styles.fallingHeadline} data-falling-text="newspaper-type">
+          <span className={styles.srOnly}>{chapter.lineOne} {chapter.lineTwo}</span>
+          <span className={styles.fallingLine} aria-hidden="true">{splitWords(chapter.lineOne)}</span>
+          <i className={styles.fallingLine} aria-hidden="true">{splitWords(chapter.lineTwo)}</i>
+        </strong>
+      </div>
+      <span className={styles.typeGutter} aria-hidden="true" />
+      <i className={styles.register} aria-hidden="true" />
     </div>
   );
 }

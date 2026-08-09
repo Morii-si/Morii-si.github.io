@@ -86,15 +86,21 @@
 .frameShell { position: relative; width: 100%; aspect-ratio: 1680/900; overflow: hidden; border: 5px solid var(--exp-ink); background: var(--exp-paper); box-shadow: 12px 14px 0 rgba(47,38,32,.15); }
 .frameShell iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e8e5df; }
 
-.turnPage { --turn: var(--exp-work); position: relative; display: grid; min-height: 250px; grid-template-columns: 220px 1fr; align-items: center; gap: 32px; margin: 8px 8px 26px; padding: 44px 48px 38px; overflow: hidden; border-block: 1px solid var(--exp-ink); background: #f4ede3; box-shadow: 0 18px 34px rgba(61,48,39,.12); clip-path: polygon(0 4%,7% 1%,13% 4%,21% 1%,30% 3%,40% 0,51% 3%,62% 1%,72% 4%,82% 1%,91% 3%,100% 0,100% 96%,92% 99%,84% 96%,74% 100%,64% 97%,54% 99%,44% 96%,34% 100%,23% 97%,12% 99%,0 96%); }
+.turnPage { --turn: var(--exp-work); position: relative; display: grid; min-height: 250px; grid-template-columns: 220px 1fr; align-items: center; gap: 32px; margin: 8px 8px 26px; padding: 44px 48px 38px; overflow: hidden; border-block: 1px solid var(--exp-ink); background: #f4ede3; box-shadow: 0 18px 34px rgba(61,48,39,.12); clip-path: polygon(0 4%,7% 1%,13% 4%,21% 1%,30% 3%,40% 0,51% 3%,62% 1%,72% 4%,82% 1%,91% 3%,100% 0,100% 96%,92% 99%,84% 96%,74% 100%,64% 97%,54% 99%,44% 96%,34% 100%,23% 97%,12% 99%,0 96%); contain: paint; }
 .turnPage::before { position: absolute; inset: 22px 0 auto; height: 9px; border-block: 1px solid var(--turn); background: linear-gradient(90deg,var(--turn) 0 19%,transparent 19% 21%,#20201d 21% 39%,transparent 39% 41%,#d9b652 41% 60%,transparent 60% 62%,#7d9b89 62% 81%,transparent 81%); content: ""; }
 .turnPage::after { position: absolute; right: -8px; bottom: -10px; width: 120px; height: 100px; border: 1px solid rgba(56,44,36,.25); background: linear-gradient(145deg,rgba(255,255,255,.86),rgba(202,190,175,.76)); box-shadow: -10px -10px 24px rgba(54,40,30,.08); content: ""; transform: skew(-10deg) rotate(-3deg); }
 .turnPage_life { --turn: var(--exp-life); background: #eef3f4; }
 .turnPage_photo { --turn: var(--exp-photo); background: #f7e9df; }
 .folio { align-self: stretch; padding: 30px 28px 0 0; border-right: 1px solid #776b61; font: 700 10px/1.8 var(--font-mono); letter-spacing: .12em; }
+.turnCopy { position: relative; z-index: 3; min-width: 0; align-self: stretch; padding-top: 29px; }
 .turnCopy small { display: block; margin-bottom: 12px; color: var(--turn); font: 700 10px var(--font-mono); letter-spacing: .15em; }
-.turnCopy strong { display: block; font: italic 900 clamp(40px,4.2vw,76px)/.82 Georgia,serif; letter-spacing: -.04em; }
-.turnCopy i { color: var(--turn); font-weight: 400; }
+.fallingHeadline { display: block; font: italic 900 clamp(40px,4.2vw,76px)/.82 Georgia,serif; letter-spacing: -.04em; }
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+.fallingLine { display: block; color: inherit; font: inherit; }
+.fallingLine:nth-child(2) { color: var(--turn); font-weight: 400; }
+.fallingWord { display: inline-block; margin-right: .18em; transform: translate3d(0,0,0); }
+.fallingWord:last-child { margin-right: 0; }
+.typeGutter { position: absolute; z-index: 1; right: 132px; bottom: 29px; left: 300px; height: 8px; border-top: 1px dashed color-mix(in srgb,var(--turn) 52%,transparent); border-bottom: 1px solid color-mix(in srgb,var(--exp-ink) 14%,transparent); opacity: .72; transform: rotate(-.12deg); }
 .register { position: absolute; top: 24px; right: 28px; width: 34px; height: 34px; border: 1px solid; border-radius: 50%; box-shadow: inset 0 0 0 7px #f4ede3,inset 0 0 0 8px var(--turn); }
 .register::before,.register::after { position: absolute; background: var(--exp-ink); content: ""; }
 .register::before { top: 16px; left: -8px; width: 48px; height: 1px; }
@@ -146,12 +152,15 @@
   .frameShell { height: min(780px,calc(100svh - 66px)); min-height: 620px; aspect-ratio: auto; border-width: 3px; box-shadow: 6px 7px 0 rgba(47,38,32,.15); }
   .turnPage { min-height: 180px; grid-template-columns: 1fr; gap: 0; margin: 4px 0 18px; padding: 35px 18px 26px; }
   .folio { align-self: auto; padding: 0; border: 0; color: var(--turn); font-size: 8px; }
+  .turnCopy { align-self: auto; padding-top: 0; }
   .turnCopy small { display: none; }
-  .turnCopy strong { margin-top: 18px; font-size: clamp(38px,12vw,54px); }
+  .fallingHeadline { margin-top: 18px; font-size: clamp(38px,12vw,54px); }
+  .typeGutter { right: 28px; bottom: 21px; left: 18px; }
   .register { top: 18px; right: 18px; transform: scale(.75); }
 }
 
 @media (prefers-reduced-motion:reduce) {
   .page { scroll-behavior: auto; }
   .lanyardCard { cursor: default; will-change: auto; }
+  .fallingWord { transform: none !important; }
 }

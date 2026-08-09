@@ -71,6 +71,7 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /Ambition,/);
   assert.match(html, /the world gets softer\./);
   assert.match(html, /leaves behind\./);
+  assert.equal((html.match(/data-falling-text="newspaper-type"/g) ?? []).length, 3);
   assert.match(html, /<iframe src="\/layout-study\?long-exp=1" title="THE MORII EDITION 完整页面"/);
   assert.match(html, /<iframe src="\/work-log" title="WORK LOG 完整页面"/);
   assert.match(html, /<iframe src="\/life-notes" title="LIFE NOTES 完整页面"/);
