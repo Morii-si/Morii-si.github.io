@@ -14,10 +14,10 @@ const chapters = [
   { id: "photo", number: "03", short: "PHOTO", title: "PHOTO DIARY", kicker: "COLLECTION OF MOMENTS", src: "/photo-diary?long-exp=1", tone: "photo", folio: "WEEKEND PICTURE PAPER · P.04", label: "A SMALL ARCHIVE OF LIGHT, WEATHER & MEMORY", lineOne: "What the day", lineTwo: "leaves behind." },
 ] as const;
 
-function ChapterNav({ mobile = false }: { mobile?: boolean }) {
+function ChapterNav({ mobile = false, activeId }: { mobile?: boolean; activeId: (typeof chapters)[number]["id"] }) {
   return (
     <nav className={mobile ? styles.mobileNav : styles.rail} aria-label="长页章节目录">
-      {chapters.map((chapter) => <a key={chapter.id} href={`#${chapter.id}`}><b>{chapter.number}</b><span>{chapter.short}</span></a>)}
+      {chapters.map((chapter) => <a key={chapter.id} href={`#${chapter.id}`} className={activeId === chapter.id ? styles.navActive : undefined} aria-current={activeId === chapter.id ? "page" : undefined}><b>{chapter.number}</b><span>{chapter.short}</span></a>)}
     </nav>
   );
 }
@@ -248,6 +248,7 @@ function LanyardCover() {
 
 export function LongExpExperience() {
   const [workFrame, setWorkFrame] = useState<number | null>(null);
+  const [activeChapter, setActiveChapter] = useState<(typeof chapters)[number]["id"]>("cover");
 
   useEffect(() => {
     const navigateFromCover = (event: MessageEvent) => {
@@ -261,9 +262,19 @@ export function LongExpExperience() {
     return () => window.removeEventListener("message", navigateFromCover);
   }, []);
 
+  useEffect(() => {
+    const sections = chapters.map((chapter) => document.getElementById(chapter.id)).filter(Boolean) as HTMLElement[];
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+      if (visible) setActiveChapter(visible.target.id as (typeof chapters)[number]["id"]);
+    }, { rootMargin: "-18% 0px -56%", threshold: [0, .12, .35, .6] });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <main className={styles.page}>
-      <ChapterNav mobile />
+      <ChapterNav mobile activeId={activeChapter} />
       <LanyardCover />
       <div className={styles.roll}>
         <div className={styles.chapters}>
@@ -283,7 +294,7 @@ export function LongExpExperience() {
             );
           })}
         </div>
-        <ChapterNav />
+        <ChapterNav activeId={activeChapter} />
       </div>
     </main>
   );

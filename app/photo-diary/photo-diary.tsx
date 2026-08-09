@@ -276,9 +276,14 @@ export function PhotoDiary() {
             </section>
 
             {selected && <section className="diary-feature" aria-live="polite">
-              <div className="diary-feature__index"><span>{String(entries.findIndex((entry) => entry.id === selected.id) + 1).padStart(3, "0")}</span><i> / {String(entries.length).padStart(3, "0")}</i></div>
-              <div className="diary-feature__photo"><img src={selected.photoUrl} alt={selected.title || "Photo diary original"} /></div>
-              <i className="diary-feature__balance" aria-hidden="true" />
+              <div className="diary-feature__backdrop" aria-hidden="true"><img src={selected.photoUrl} alt="" /></div>
+              <div className="diary-feature__index"><span>{String(entries.findIndex((entry) => entry.id === selected.id) + 1).padStart(3, "0")}</span><i> / {String(entries.length).padStart(3, "0")}</i><small>ORIGINAL FRAME</small></div>
+              <figure className="diary-feature__stage">
+                <i className="diary-feature__plate diary-feature__plate--back" aria-hidden="true" />
+                <i className="diary-feature__plate diary-feature__plate--front" aria-hidden="true" />
+                <div className="diary-feature__photo"><img src={selected.photoUrl} alt={selected.title || "Photo diary original"} /></div>
+              </figure>
+              <div className="diary-feature__caption"><span>LIGHT · WEATHER · MEMORY</span><strong>{selected.title}</strong><i>THE MORII EDITION / 03</i></div>
             </section>}
           </main>
         </div>

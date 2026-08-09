@@ -170,7 +170,7 @@ export function LifeNotesExperience() {
 
             <section className="life-remix__masthead" aria-labelledby="life-remix-title">
               <div><p>THE THINGS THAT KEEP ME CURIOUS</p><h1 id="life-remix-title">LIFE, OFF THE CLOCK</h1></div>
-              <blockquote>工作之外，我把喜欢的东西留在手边。<br /><i>Hover to read · Click to keep</i></blockquote>
+              <blockquote><i>Hover to read · Click to keep</i></blockquote>
               <span aria-hidden="true">PRIVATE COLLECTION · 2026</span>
             </section>
 

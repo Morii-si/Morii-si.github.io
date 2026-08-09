@@ -18,10 +18,7 @@ export const Header: React.FC = () => {
 
         {/* Right Subtitle Quote in Header */}
         <div className="hidden lg:block text-right max-w-[560px] pb-1">
-          <p className="font-chinese-serif text-[13px] font-bold text-[#1c1917] leading-snug">
-            五段经历，反复追问同一个问题：模型能力，如何成为人们愿意持续使用的产品体验？
-          </p>
-          <p className="mt-1 font-editorial italic text-[13px] text-[#4b443f] leading-snug">
+          <p className="font-editorial italic text-[13px] text-[#4b443f] leading-snug">
             Working across models, users and products—turning emerging capabilities into experiences people can understand, trust and keep using.
           </p>
           <span className="font-mono-tag text-[10px] text-[#D93829] font-bold mt-1 block">
