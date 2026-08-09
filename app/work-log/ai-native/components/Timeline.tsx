@@ -31,8 +31,8 @@ export const Timeline: React.FC<TimelineProps> = ({ items, activeIndex, onSelect
             <ellipse cx="50" cy="35" rx="18" ry="9" stroke="#7B4937" strokeWidth="0.8" strokeDasharray="2 2" />
             <line x1="4" y1="35" x2="101" y2="35" stroke="#7B4937" strokeWidth="0.7" strokeDasharray="2 2" />
             <line x1="50" y1="8" x2="50" y2="62" stroke="#7B4937" strokeWidth="0.7" strokeDasharray="2 2" />
-            <circle cx="50" cy="35" r="3.5" fill="#D93829" />
-            <circle cx="50" cy="35" r="7" stroke="#D93829" strokeWidth="1" />
+            <circle cx="50" cy="35" r="3.5" fill="#607A89" />
+            <circle cx="50" cy="35" r="7" stroke="#607A89" strokeWidth="1" />
             <path d="M50 35H104M98 31L105 35L98 39" stroke="#1c1917" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>
@@ -53,7 +53,7 @@ export const Timeline: React.FC<TimelineProps> = ({ items, activeIndex, onSelect
                 }}
                 aria-current={isActive ? 'step' : undefined}
                 aria-label={`${item.company}，${item.date}${isActive ? '，当前经历' : ''}`}
-                className="group flex min-h-[76px] min-w-0 flex-col items-center rounded-sm px-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D93829] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4EFE6]"
+                className="group flex min-h-[76px] min-w-0 flex-col items-center rounded-sm px-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#607A89] focus-visible:ring-offset-2 focus-visible:ring-offset-[#F4EFE6]"
               >
                 <motion.span
                   key={`${item.id}-${isActive}`}
@@ -75,17 +75,17 @@ export const Timeline: React.FC<TimelineProps> = ({ items, activeIndex, onSelect
                   className={`relative flex h-10 w-10 items-center justify-center rounded-full border-2 font-mono-tag text-xs font-black transition-colors duration-200 ${
                     isActive
                       ? 'border-[#FFD1A1] bg-[#E84A2A] text-white shadow-[0_0_14px_rgba(232,74,42,0.78)]'
-                      : 'border-[#1c1917] bg-[#1c1917] text-white group-hover:border-[#D93829] group-hover:bg-[#D93829]'
+                      : 'border-[#1c1917] bg-[#1c1917] text-white group-hover:border-[#607A89] group-hover:bg-[#607A89]'
                   }`}
                 >
                   {nodeNum}
                   {isActive && <i className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-[#FFE2BC] bg-[#FF4A36] shadow-[0_0_8px_#FF4A36]" aria-hidden="true" />}
                 </motion.span>
 
-                <span className={`company-name mt-2 max-w-full truncate text-xs font-extrabold sm:text-sm ${isActive ? 'text-[#D93829]' : 'text-[#1c1917]'}`}>
+                <span className={`company-name mt-2 max-w-full truncate text-xs font-extrabold sm:text-sm ${isActive ? 'text-[#607A89]' : 'text-[#1c1917]'}`}>
                   {companyName}
                 </span>
-                <span className={`mt-0.5 font-mono-tag text-[10px] font-bold tracking-wide ${isActive ? 'text-[#D93829]' : 'text-[#6B625B]'}`}>
+                <span className={`mt-0.5 font-mono-tag text-[10px] font-bold tracking-wide ${isActive ? 'text-[#607A89]' : 'text-[#6B625B]'}`}>
                   {item.date}
                 </span>
               </button>
@@ -93,8 +93,8 @@ export const Timeline: React.FC<TimelineProps> = ({ items, activeIndex, onSelect
           })}
 
           <div className="flex min-h-[76px] min-w-0 flex-col items-center px-1 text-center" aria-label="To be continued，未来时间节点">
-            <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-[#D93829] bg-[#FCFBF7] font-mono-tag text-xs font-black text-[#D93829] shadow-[0_0_8px_rgba(217,56,41,0.16)]">06</span>
-            <span className="mt-2 max-w-full truncate font-mono-tag text-[11px] font-black tracking-[0.06em] text-[#D93829] sm:text-xs">TO BE CONTINUED</span>
+            <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-[#607A89] bg-[#FCFBF7] font-mono-tag text-xs font-black text-[#607A89] shadow-[0_0_8px_rgba(217,56,41,0.16)]">06</span>
+            <span className="mt-2 max-w-full truncate font-mono-tag text-[11px] font-black tracking-[0.06em] text-[#607A89] sm:text-xs">TO BE CONTINUED</span>
             <span className="mt-0.5 font-mono-tag text-[10px] font-bold tracking-wide text-[#776D65]">NEXT CHAPTER</span>
           </div>
         </div>

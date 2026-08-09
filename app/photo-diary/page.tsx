@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   description: "The Morii Edition 3D photo archive.",
 };
 
-export default function PhotoDiaryPage() {
-  return <PhotoDiary />;
+export default async function PhotoDiaryPage({ searchParams }: { searchParams: Promise<{ longExp?: string }> }) {
+  const params = await searchParams;
+  return <PhotoDiary embedded={params.longExp === "1"} />;
 }

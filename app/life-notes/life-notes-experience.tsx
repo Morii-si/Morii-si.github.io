@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { ChapterTitleBar } from "../chapter-title-bar";
 import { LifeTypewriter } from "./life-typewriter";
 import { MusicPlayer } from "./music-player";
 import { PhotoStack, type StackPhoto } from "./photo-stack";
@@ -74,7 +75,7 @@ function ObjectVisual({ note }: { note: LifeNote }) {
   return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} /></span>;
 }
 
-export function LifeNotesExperience() {
+export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }) {
   const [hoveredId, setHoveredId] = useState<LifeId | null>(null);
   const [selectedId, setSelectedId] = useState<LifeId | null>(null);
   const [fitScale, setFitScale] = useState(1);
@@ -158,21 +159,26 @@ export function LifeNotesExperience() {
   const activeNote = lifeNotes.find((note) => note.id === previewId);
 
   return (
-    <div className="morii-root life-notes-root">
+    <div className={`morii-root life-notes-root${embedded ? " chapter-embedded chapter-embedded--life" : ""}`}>
       <div className="reading-canvas">
         <div className="reading-paper" style={{ "--fit-scale": fitScale } as React.CSSProperties}>
           <main ref={paperRef} className="life-remix" style={{ "--life-glow": activeNote?.glow ?? "#ead5d1" } as React.CSSProperties}>
-            <header className="life-remix__topbar">
+            {!embedded && <header className="life-remix__topbar">
               <Link href="/">← THE MORII EDITION</Link>
               <span>COLUMN III · LIFE NOTES</span>
               <span>ISSUE 01 · PERSONAL ARCHIVE</span>
-            </header>
+            </header>}
 
-            <section className="life-remix__masthead" aria-labelledby="life-remix-title">
-              <div><p>THE THINGS THAT KEEP ME CURIOUS</p><h1 id="life-remix-title">LIFE, OFF THE CLOCK</h1></div>
-              <blockquote><i>Hover to read · Click to keep</i></blockquote>
-              <span aria-hidden="true">PRIVATE COLLECTION · 2026</span>
-            </section>
+            <ChapterTitleBar
+              number="02"
+              tone="life"
+              eyebrow="LIFE NOTES"
+              folio="THE SUNDAY INSERT · P.03"
+              title="LIFE,"
+              accentTitle="OFF THE CLOCK"
+              titleId="life-remix-title"
+              description="The softer evidence of a life being lived—hover to read, click to keep."
+            />
 
             <section ref={stageRef} className="life-object-stage" aria-label="四件私藏物件的互动舞台">
               <div className="life-object-stage__objects">

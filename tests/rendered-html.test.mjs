@@ -61,23 +61,22 @@ test("renders the isolated long-form experiment", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>The Morii Edition · Long Experiment<\/title>/i);
-  assert.match(html, /MORII’S/);
-  assert.match(html, /AI PRODUCT BUILDER/);
-  assert.match(html, /ONE UNBROKEN ISSUE/);
+  assert.match(html, /aria-label="长页章节目录"/);
+  assert.match(html, /THE MORII EDITION/);
   assert.match(html, /id="cover"/);
   assert.match(html, /id="work"/);
   assert.match(html, /id="life"/);
   assert.match(html, /id="photo"/);
   assert.match(html, /Ambition,/);
-  assert.match(html, /the world gets softer\./);
-  assert.match(html, /leaves behind\./);
+  assert.match(html, /Life, in the margins\./);
+  assert.match(html, /Proof that we were here\./);
   assert.equal((html.match(/data-text-type="chapter-transition"/g) ?? []).length, 3);
-  assert.equal((html.match(/NEXT CHAPTER/g) ?? []).length, 3);
+  assert.equal((html.match(/NEXT CHAPTER/g) ?? []).length, 0);
   assert.doesNotMatch(html, /data-falling-text/);
   assert.match(html, /<iframe src="\/layout-study\?long-exp=1" title="THE MORII EDITION 完整页面"/);
-  assert.match(html, /<iframe src="\/work-log" title="WORK LOG 完整页面"/);
-  assert.match(html, /<iframe src="\/life-notes" title="LIFE NOTES 完整页面"/);
-  assert.match(html, /<iframe src="\/photo-diary\?long-exp=1" title="PHOTO DIARY 完整页面"/);
+  assert.match(html, /<iframe src="\/work-log\?longExp=1" title="WORK LOG 完整页面"/);
+  assert.match(html, /<iframe src="\/life-notes\?longExp=1" title="LIFE NOTES 完整页面"/);
+  assert.match(html, /<iframe src="\/photo-diary\?longExp=1" title="PHOTO DIARY 完整页面"/);
   assert.doesNotMatch(html, /ENTER TO INTERACT|BACK TO LONG SCROLL|COMPLETE ORIGINAL PAGE|OPEN STANDALONE/);
   assert.doesNotMatch(html, /冲洗成自己的底片|把喜欢的东西，留在身边|值得慢一点忘记/);
 });
@@ -94,8 +93,10 @@ test("renders the Photo Diary contact sheet", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>Photo Diary · The Morii Edition<\/title>/i);
-  assert.match(html, /PHOTO DIARY/);
-  assert.match(html, /COLLECTION OF MOMENTS/);
+  assert.match(html, /id="photo-diary-title"/);
+  assert.match(html, /<span>PHOTO<\/span>/);
+  assert.match(html, /<em>DIARY<\/em>/);
+  assert.match(html, /WEEKEND PICTURE PAPER/);
   assert.match(html, /UPLOAD PAIR/);
   assert.match(html, /diary-feature__photo/);
   assert.doesNotMatch(html, /ORIGINAL PHOTO/);
@@ -107,7 +108,9 @@ test("renders Life Notes as an interactive object collection", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>Life, Off the Clock · The Morii Edition<\/title>/i);
-  assert.match(html, /LIFE, OFF THE CLOCK/);
+  assert.match(html, /id="life-remix-title"/);
+  assert.match(html, /<span>LIFE,<\/span>/);
+  assert.match(html, /<em>OFF THE CLOCK<\/em>/);
   assert.match(html, /四件私藏物件的互动舞台/);
   assert.match(html, /life-object--football/);
   assert.match(html, /life-object--record/);

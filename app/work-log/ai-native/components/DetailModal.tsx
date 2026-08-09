@@ -39,7 +39,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               <span className="font-mono-tag text-xs font-bold bg-[#1c1917] text-white px-3 py-1 rounded-xs">
                 {item.era}
               </span>
-              <span className="font-mono-tag text-xs font-bold text-[#D93829] bg-[#FFFBEB] px-2.5 py-1 rounded-xs border border-[#1c1917]">
+              <span className="font-mono-tag text-xs font-bold text-[#607A89] bg-[#FFFBEB] px-2.5 py-1 rounded-xs border border-[#1c1917]">
                 {item.no}
               </span>
             </div>
@@ -71,7 +71,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               </div>
               {item.location && (
                 <div className="flex items-center gap-1.5 text-xs text-[#555] mt-2 font-mono-tag">
-                  <MapPin className="w-3.5 h-3.5 text-[#D93829]" />
+                  <MapPin className="w-3.5 h-3.5 text-[#607A89]" />
                   <span>{item.location}</span>
                 </div>
               )}
@@ -92,7 +92,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2 mt-2 text-sm font-semibold text-[#1c1917] bg-[#FFFBEB] border border-[#1c1917] px-3.5 py-1.5 rounded-xs w-fit shadow-[1.5px_1.5px_0px_#1c1917]">
-                  <Briefcase className="w-4 h-4 text-[#D93829]" />
+                  <Briefcase className="w-4 h-4 text-[#607A89]" />
                   <span>{item.role}</span>
                 </div>
 
@@ -101,15 +101,15 @@ export const DetailModal: React.FC<DetailModalProps> = ({
                   <span>{item.date}</span>
                 </div>
                 {item.tagline && (
-                  <p className="mt-3 border-t border-[#D93829]/30 pt-2 font-chinese-serif text-xs font-bold text-[#D93829]">
+                  <p className="mt-3 border-t border-[#607A89]/30 pt-2 font-chinese-serif text-xs font-bold text-[#607A89]">
                     AI NATIVE 成长线 · {item.tagline}
                   </p>
                 )}
               </div>
 
               {/* Quote Banner */}
-              <div className="mt-4 p-3.5 bg-[#FFFBEB] border-l-4 border-[#D93829] border-y border-r border-[#1c1917] rounded-xs relative shadow-xs">
-                <Quote className="w-4 h-4 text-[#D93829]/40 absolute top-2 right-2" />
+              <div className="mt-4 p-3.5 bg-[#FFFBEB] border-l-4 border-[#607A89] border-y border-r border-[#1c1917] rounded-xs relative shadow-xs">
+                <Quote className="w-4 h-4 text-[#607A89]/40 absolute top-2 right-2" />
                 <p className="text-xs sm:text-sm italic text-[#1c1917] whitespace-pre-line leading-relaxed">
                   {item.quote}
                 </p>
@@ -161,7 +161,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
           {/* Tech Stack / Capability Tags */}
           <div className="mt-6 pt-4 border-t border-[#1c1917]/20">
             <h3 className="text-xs font-bold text-[#1c1917] mb-2 flex items-center gap-1.5 font-mono-tag">
-              <Cpu className="w-3.5 h-3.5 text-[#D93829]" />
+              <Cpu className="w-3.5 h-3.5 text-[#607A89]" />
               CAPABILITIES & STACK
             </h3>
             <div className="flex flex-wrap gap-2">

@@ -18,7 +18,7 @@ import { EditModal } from './components/EditModal';
 import { ControlBar } from './components/ControlBar';
 import { soundFX } from './utils/sound';
 
-export default function WorkLogExperience() {
+export default function WorkLogExperience({ embedded = false }: { embedded?: boolean }) {
   const [workLogs, setWorkLogs] = useState<WorkLogItem[]>(INITIAL_WORK_LOGS);
   const [storageReady, setStorageReady] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(0);
@@ -152,13 +152,14 @@ export default function WorkLogExperience() {
   };
 
   return (
-    <main className="worklog-page min-h-screen w-full flex items-center justify-center p-2 bg-[#EFECE3] overflow-hidden selection:bg-[#1c1917] selection:text-white relative">
-      <Link className="worklog-back-link" href="/" aria-label="返回 The Morii Edition 首页">
+    <main className={`worklog-page${embedded ? ' chapter-embedded chapter-embedded--work' : ''} min-h-screen w-full flex items-center justify-center p-2 bg-[#EFECE3] overflow-hidden selection:bg-[#1c1917] selection:text-white relative`}>
+      {!embedded && <Link className="worklog-back-link" href="/" aria-label="返回 The Morii Edition 首页">
         <span aria-hidden="true">←</span><span className="worklog-back-label">THE MORII EDITION</span>
-      </Link>
+      </Link>}
 
       {/* Floating Control Bar */}
       <ControlBar
+        compact={embedded}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled((prev) => !prev)}
         onOpenEdit={() => setIsEditOpen(true)}

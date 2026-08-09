@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { ChapterTitleBar } from "../chapter-title-bar";
 
 type DiaryEntry = {
   id: string;
@@ -116,7 +117,7 @@ async function commitArchivePair(illustrationKey: string, photoKey: string, titl
   return result.entry;
 }
 
-export function PhotoDiary() {
+export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
   const [entries, setEntries] = useState<DiaryEntry[]>(initialEntries);
   const [selectedId, setSelectedId] = useState(initialEntries[0].id);
   const [fitScale, setFitScale] = useState(1);
@@ -248,22 +249,28 @@ export function PhotoDiary() {
   };
 
   return (
-    <div className="morii-root layout-wide-column-one photo-diary-root">
+    <div className={`morii-root layout-wide-column-one photo-diary-root${embedded ? " chapter-embedded chapter-embedded--photo" : ""}`}>
       <div className="reading-canvas">
         <div className="reading-paper" style={{ "--fit-scale": fitScale } as React.CSSProperties}>
           <main ref={paperRef} className="newspaper photo-diary-paper" aria-label="The Morii Edition Photo Diary">
-            <header className="topbar photo-diary-topbar">
+            {!embedded && <header className="topbar photo-diary-topbar">
               <p>THE MORII EDITION</p>
               <nav aria-label="Photo Diary navigation">
                 <Link className="topbar-link" href="/">← HOME</Link>
                 <button className="topbar-link" type="button" onClick={() => setIsManagerOpen(true)}>UPLOAD PAIR</button>
               </nav>
-            </header>
+            </header>}
 
-            <section className="diary-intro" aria-labelledby="photo-diary-title">
-              <div><span>COLLECTION OF MOMENTS</span><h1 id="photo-diary-title">PHOTO DIARY</h1><p>一些生活的片段，记录和收藏。</p></div>
-              <p className="diary-instruction">点击任意插画<br />查看原片 ↗</p>
-            </section>
+            <ChapterTitleBar
+              number="03"
+              tone="photo"
+              eyebrow="PHOTO DIARY"
+              folio="WEEKEND PICTURE PAPER · P.04"
+              title="PHOTO"
+              accentTitle="DIARY"
+              titleId="photo-diary-title"
+              description="A small archive of places, light and people. 点击任意插画查看原片。"
+            />
 
             <section className="diary-strip" aria-label="手绘照片目录">
               <button className="diary-strip__arrow" type="button" onClick={() => scrollStrip("previous")} aria-label="向前浏览插画">←</button>

@@ -1,8 +1,9 @@
 import React from 'react';
-import { Volume2, VolumeX, Edit3, RotateCcw, Share2, Check } from 'lucide-react';
+import { Volume2, VolumeX, Edit3, RotateCcw, Share2, Check, Settings2, X } from 'lucide-react';
 import { soundFX } from '../utils/sound';
 
 interface ControlBarProps {
+  compact?: boolean;
   soundEnabled: boolean;
   onToggleSound: () => void;
   onOpenEdit: () => void;
@@ -10,12 +11,14 @@ interface ControlBarProps {
 }
 
 export const ControlBar: React.FC<ControlBarProps> = ({
+  compact = false,
   soundEnabled,
   onToggleSound,
   onOpenEdit,
   onReset,
 }) => {
   const [copied, setCopied] = React.useState(false);
+  const [expanded, setExpanded] = React.useState(!compact);
 
   const handleShare = () => {
     soundFX.playClick();
@@ -27,7 +30,13 @@ export const ControlBar: React.FC<ControlBarProps> = ({
   };
 
   return (
-    <div className="worklog-controlbar fixed top-5 right-6 z-40 flex items-center gap-2 bg-[#FCFBF7]/90 backdrop-blur-md border border-[#1c1917] p-1.5 rounded-sm shadow-[3px_3px_0px_#1c1917] font-mono-tag text-xs" aria-label="Work Log 页面工具">
+    <div className={`worklog-controlbar fixed top-5 right-6 z-40 flex items-center gap-2 bg-[#FCFBF7]/90 backdrop-blur-md border border-[#1c1917] p-1.5 rounded-sm shadow-[3px_3px_0px_#1c1917] font-mono-tag text-xs${compact ? ' worklog-controlbar--compact' : ''}`} aria-label="Work Log 页面工具">
+      {compact && !expanded ? (
+        <button className="worklog-tools-toggle" type="button" onClick={() => setExpanded(true)} aria-expanded="false">
+          <Settings2 className="h-3.5 w-3.5" /><span>TOOLS</span>
+        </button>
+      ) : <>
+      {compact && <button className="worklog-tools-close" type="button" onClick={() => setExpanded(false)} aria-label="收起工具"><X className="h-4 w-4" /></button>}
       {/* Sound FX Toggle */}
       <button
         onClick={() => {
@@ -76,6 +85,7 @@ export const ControlBar: React.FC<ControlBarProps> = ({
         {copied ? <Check className="w-3.5 h-3.5 text-green-600" /> : <Share2 className="w-3.5 h-3.5" />}
         <span className="hidden sm:inline">{copied ? '已复制' : '分享'}</span>
       </button>
+      </>}
     </div>
   );
 };

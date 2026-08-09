@@ -119,15 +119,15 @@ export const EditModal: React.FC<EditModalProps> = ({
             上传后点击“保存改动”，刷新页面不会丢失。需要把网站交给其他设备或 agent 时，请再点击<strong>“导出可携带 HTML”</strong>，图片会被嵌入文件中。
           </p>
 
-          <div className="mb-6 border-2 border-dashed border-[#D93829]/60 bg-[#FFF7ED] p-4">
+          <div className="mb-6 border-2 border-dashed border-[#607A89]/60 bg-[#FFF7ED] p-4">
             <div className="mb-3 flex items-center justify-between">
-              <div><p className="font-mono-tag text-xs font-black text-[#D93829]">FRAME 06 · TO BE CONTINUED</p><p className="mt-1 text-[11px] text-[#655]">为胶片末尾预留的下一站图片，可稍后上传。</p></div>
+              <div><p className="font-mono-tag text-xs font-black text-[#607A89]">FRAME 06 · TO BE CONTINUED</p><p className="mt-1 text-[11px] text-[#655]">为胶片末尾预留的下一站图片，可稍后上传。</p></div>
               <div className="h-20 w-28 overflow-hidden border border-[#1c1917] bg-[#17100d]">
                 {editedFutureImage ? <img src={editedFutureImage} alt="未来胶片预览" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center font-mono-tag text-[9px] text-[#E8B06B]">IMAGE PENDING</div>}
               </div>
             </div>
             <label className="flex min-h-11 cursor-pointer items-center justify-center gap-2 border border-[#1c1917] bg-white text-xs font-bold hover:bg-[#F6F3EB]">
-              <Upload className="h-4 w-4 text-[#D93829]" />上传第 6 张预留图片
+              <Upload className="h-4 w-4 text-[#607A89]" />上传第 6 张预留图片
               <input type="file" accept="image/*" className="hidden" onChange={(event) => { const file = event.target.files?.[0]; if (file) handleFutureUpload(file); }} />
             </label>
           </div>
@@ -139,7 +139,7 @@ export const EditModal: React.FC<EditModalProps> = ({
                 key={item.id}
                 className="p-4 border border-[#1c1917]/40 rounded-xs bg-[#F6F3EB] space-y-3"
               >
-                <div className="flex items-center justify-between font-mono-tag text-xs font-bold text-[#D93829]">
+                <div className="flex items-center justify-between font-mono-tag text-xs font-bold text-[#607A89]">
                   <span>经历 {index + 1} ({item.no})</span>
                   <span>{item.era}</span>
                 </div>
@@ -177,11 +177,11 @@ export const EditModal: React.FC<EditModalProps> = ({
                         }}
                         className={`border-2 border-dashed rounded-xs p-3 flex items-center justify-center gap-2 cursor-pointer transition-colors ${
                           dragOverId === item.id
-                            ? 'border-[#D93829] bg-red-50'
+                            ? 'border-[#607A89] bg-[#E8EEF1]'
                             : 'border-[#1c1917]/40 bg-white hover:bg-amber-50/50'
                         }`}
                       >
-                        <Upload className="w-4 h-4 text-[#D93829]" />
+                        <Upload className="w-4 h-4 text-[#607A89]" />
                         <label className="cursor-pointer text-xs font-bold text-[#1c1917]">
                           <span>点击选择图片 或 拖拽照片到此处</span>
                           <input
@@ -274,7 +274,7 @@ export const EditModal: React.FC<EditModalProps> = ({
                 onReset();
                 onClose();
               }}
-              className="flex items-center gap-1.5 text-xs font-mono-tag font-bold border border-[#1c1917] px-3 py-1.5 rounded-xs hover:bg-red-50 text-red-600 transition-colors"
+              className="flex items-center gap-1.5 text-xs font-mono-tag font-bold border border-[#1c1917] px-3 py-1.5 rounded-xs hover:bg-[#E8EEF1] text-[#607A89] transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>重置为默认数据</span>

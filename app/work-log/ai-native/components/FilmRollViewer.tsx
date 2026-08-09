@@ -29,7 +29,7 @@ function FutureFilmFrame({ imageUrl }: { imageUrl: string }) {
       <div className="absolute -top-[14px] left-2 right-2 flex justify-between" aria-hidden="true">
         {Array.from({ length: 8 }, (_, hole) => <i key={hole} className="h-2.5 w-3.5 rounded-[1px] border border-black/80 bg-[#F6F3EB]" />)}
       </div>
-      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#E88A38]"><span>06</span><span>UNEXPOSED</span></div>
+      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#A0AEB7]"><span>06</span><span>UNEXPOSED</span></div>
       <div className="relative flex h-[220px] items-center justify-center overflow-hidden border border-[#4b1d13] bg-[#100d0b]">
         {imageUrl ? (
           <img src={imageUrl} alt="未来经历" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
@@ -43,7 +43,7 @@ function FutureFilmFrame({ imageUrl }: { imageUrl: string }) {
           <p className="mt-3 text-[8px] font-bold tracking-[0.2em] text-white/80">THE NEXT CHAPTER</p>
         </div>
       </div>
-      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#E88A38]"><span>→ 6A</span><span className="text-[8px] opacity-70">NEXT CHAPTER</span></div>
+      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#A0AEB7]"><span>→ 6A</span><span className="text-[8px] opacity-70">NEXT CHAPTER</span></div>
       <div className="absolute -bottom-[14px] left-2 right-2 flex justify-between" aria-hidden="true">
         {Array.from({ length: 8 }, (_, hole) => <i key={hole} className="h-2.5 w-3.5 rounded-[1px] border border-black/80 bg-[#F6F3EB]" />)}
       </div>
@@ -145,7 +145,7 @@ function FilmFrame({
       <div className="absolute -top-[14px] left-2 right-2 flex justify-between" aria-hidden="true">
         {Array.from({ length: 8 }, (_, hole) => <i key={hole} className="h-2.5 w-3.5 rounded-[1px] border border-black/80 bg-[#F6F3EB]" />)}
       </div>
-      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#E88A38]">
+      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#A0AEB7]">
         <span>{String(index + 1).padStart(2, '0')}</span><span>MORII 400</span>
       </div>
       <div className="relative h-[220px] overflow-hidden border border-[#4b1d13] bg-[#170b08]">
@@ -159,7 +159,7 @@ function FilmFrame({
         {!active && <div className="absolute inset-0 bg-[#C94524]/14 mix-blend-color" />}
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_52%,rgba(0,0,0,0.4)_100%)]" />
       </div>
-      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#E88A38]">
+      <div className="flex items-center justify-between px-3 py-1 font-mono-tag text-[9px] font-black text-[#A0AEB7]">
         <span>→ {index + 1}A</span><span className="text-[8px] opacity-70">SAFETY FILM</span>
       </div>
       <div className="absolute -bottom-[14px] left-2 right-2 flex justify-between" aria-hidden="true">
@@ -198,7 +198,7 @@ function CareerDetailCard({ item, onOpenDetail }: { item: WorkLogItem; onOpenDet
       onDoubleClick={onOpenDetail}
       className="relative z-30 -ml-8 min-h-[414px] w-[404px] shrink-0 rotate-[1.4deg] select-none border-2 border-[#1c1917] bg-[#FCFBF7] p-5 shadow-[10px_16px_28px_rgba(25,12,7,0.22)]"
     >
-      <span className="absolute -top-3 left-6 border border-[#1c1917] bg-[#D93829] px-3 py-0.5 font-mono-tag text-[10px] font-black text-white">{item.era}</span>
+      <span className="absolute -top-3 left-6 border border-[#1c1917] bg-[#607A89] px-3 py-0.5 font-mono-tag text-[10px] font-black text-white">{item.era}</span>
       <span className="absolute -top-3 right-8 border border-[#1c1917] bg-[#EFECE3] px-2.5 py-0.5 font-mono-tag text-[10px] font-black">{item.no}</span>
       <i className="absolute -right-3 top-14 h-10 w-3.5 border border-[#1c1917] bg-[#2563EB]" />
       <i className="absolute -bottom-2 left-1/2 h-3.5 w-16 -translate-x-1/2 border border-[#1c1917] bg-[#D97706]" />
@@ -208,19 +208,19 @@ function CareerDetailCard({ item, onOpenDetail }: { item: WorkLogItem; onOpenDet
           {item.company}
           {item.companyEn && <em className="font-editorial text-[17px] font-normal text-[#555]">| {item.companyEn}</em>}
         </h2>
-        <p className="mt-1 font-chinese-serif text-xs font-bold text-[#D93829]">{item.role}</p>
+        <p className="mt-1 font-chinese-serif text-xs font-bold text-[#607A89]">{item.role}</p>
       </header>
 
       <section className="my-3">
-        <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#D93829]">PROJECTS &amp; IMPACT</h3>
-        <blockquote className="border-l-2 border-[#D93829] bg-[#FFFBEB] p-2 font-chinese-serif text-xs italic leading-snug text-[#333]">“{item.quote.replace(/\n/g, '')}”</blockquote>
+        <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#607A89]">PROJECTS &amp; IMPACT</h3>
+        <blockquote className="border-l-2 border-[#607A89] bg-[#FFFBEB] p-2 font-chinese-serif text-xs italic leading-snug text-[#333]">“{item.quote.replace(/\n/g, '')}”</blockquote>
         <ul className="mt-2 space-y-2 font-chinese-serif text-xs leading-snug text-[#222]">
-          {(item.responsibilities || []).slice(0, 2).map((responsibility) => <li key={responsibility} className="flex gap-2"><b className="text-[#D93829]">•</b><span>{responsibility}</span></li>)}
+          {(item.responsibilities || []).slice(0, 2).map((responsibility) => <li key={responsibility} className="flex gap-2"><b className="text-[#607A89]">•</b><span>{responsibility}</span></li>)}
         </ul>
       </section>
 
       <section className="absolute inset-x-5 bottom-5 border-t border-[#1c1917]/15 pt-3">
-        <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#D93829]">SKILLS</h3>
+        <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#607A89]">SKILLS</h3>
         <div className="flex flex-wrap gap-1.5">
           {(item.techStack || []).slice(0, 4).map((skill) => <span key={skill} className="border border-[#777] px-2 py-1 font-mono-tag text-[9px] font-bold">{skill}</span>)}
         </div>
@@ -287,7 +287,7 @@ export const FilmRollViewer: React.FC<FilmRollViewerProps> = ({
   return (
     <section className="relative z-20 mx-auto my-1 flex w-full max-w-[1620px] flex-col justify-center px-2 sm:px-4" aria-label="35毫米职业经历显影浏览器">
       <div className="mb-1 flex items-center justify-between">
-        <p className="font-mono-tag text-xs font-bold uppercase tracking-widest text-[#D93829] sm:text-sm">ROLL 01 · 2025—2026</p>
+        <p className="font-mono-tag text-xs font-bold uppercase tracking-widest text-[#607A89] sm:text-sm">ROLL 01 · 2025—2026</p>
         <p className="font-mono-tag text-[10px] font-bold tracking-widest text-[#5f5750]">HOVER · HOLD · DRAG · RELEASE TO DEVELOP</p>
       </div>
 
@@ -311,7 +311,7 @@ export const FilmRollViewer: React.FC<FilmRollViewerProps> = ({
               initial={false}
               animate={prefersReducedMotion ? { opacity: 0.9 } : { x: [0, 22, 22], opacity: [0.35, 1, 0] }}
               transition={prefersReducedMotion ? undefined : { duration: 1.35, times: [0, 0.58, 1], ease: 'easeOut', repeat: Infinity, repeatDelay: 1.15 }}
-              className="pointer-events-none absolute right-8 top-12 z-50 flex items-center gap-2 rounded-full border border-[#E88A38]/55 bg-[#17100E]/78 px-4 py-2 font-mono-tag text-[10px] font-black tracking-[0.16em] text-[#FFD39A] shadow-[0_5px_18px_rgba(34,14,8,0.28)] backdrop-blur-[2px]"
+              className="pointer-events-none absolute right-8 top-12 z-50 flex items-center gap-2 rounded-full border border-[#A0AEB7]/55 bg-[#17100E]/78 px-4 py-2 font-mono-tag text-[10px] font-black tracking-[0.16em] text-[#FFD39A] shadow-[0_5px_18px_rgba(34,14,8,0.28)] backdrop-blur-[2px]"
               aria-hidden="true"
             >
               <span>向右浏览</span>
