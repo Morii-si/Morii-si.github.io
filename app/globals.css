@@ -774,55 +774,13 @@ img { display: block; max-width: 100%; }
     transform: translateY(-3px) rotate(0);
   }
 
-  /* Column headlines use the existing story palette as a printed marker stroke. */
-  .layout-wide-column-one .column-heading h2 {
-    position: relative;
-    display: inline;
-    padding: 0 3px 1px;
-    font-size: 25.5px;
-    line-height: 1.02;
-    letter-spacing: -.03em;
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-  }
-  .layout-wide-column-one .column-one .column-heading h2 { box-shadow: inset 0 -.42em 0 rgba(217,130,115,.38); }
-  .layout-wide-column-one .upper-grid > .column:first-child .column-heading h2 { box-shadow: inset 0 -.42em 0 rgba(126,159,187,.36); }
-  .layout-wide-column-one .upper-grid > .column:last-child .column-heading h2 { box-shadow: inset 0 -.42em 0 rgba(232,162,127,.38); }
-
-  /* The three internal section titles become editorial title plates. */
-  .layout-wide-column-one :is(.principle,.finance,.life) > h3 {
-    display: block;
-    width: max-content;
-    max-width: 100%;
-    box-sizing: border-box;
-    padding: 7px 10px 6px;
-    border: 1.75px solid #332b27;
-    color: #28211d;
-    font-size: 15.5px;
-    line-height: 1;
-    letter-spacing: .015em;
-    white-space: nowrap;
-  }
-  .layout-wide-column-one .principle > h3 {
-    background: #f5dcd3;
-    box-shadow: 3px 3px 0 rgba(217,130,115,.68);
-  }
-  .layout-wide-column-one .finance > h3 {
-    background: #dce9ee;
-    box-shadow: 3px 3px 0 rgba(106,132,151,.58);
-  }
-  .layout-wide-column-one .life > h3 {
-    background: #dbeaf3;
-    box-shadow: 3px 3px 0 rgba(91,139,177,.62);
-  }
-
   /* Timeline headline and rows use the full card height without adding copy. */
   .layout-wide-column-one .timeline h3 {
     max-width: none;
     padding-bottom: 8px;
-    font-size: 15.5px;
+    font-size: 18px;
     line-height: 1;
-    letter-spacing: -.018em;
+    letter-spacing: -.025em;
     white-space: nowrap;
   }
   .layout-wide-column-one .timeline-list {

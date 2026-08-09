@@ -28,9 +28,10 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /<a href="\/work-log" class="story-window__label story-window__label--link"/);
   assert.match(html, /<a href="\/life-notes" class="story-window__label story-window__label--link"/);
   assert.match(html, /<a href="\/photo-diary" class="story-window__label story-window__label--link"/);
-  assert.match(html, />OPEN WORK LOG →<\/a>/);
-  assert.match(html, />OPEN LIFE NOTES →<\/a>/);
-  assert.match(html, />OPEN PHOTO DIARY →<\/a>/);
+  assert.match(html, />OPEN WORK LOG<\/a>/);
+  assert.match(html, />OPEN LIFE NOTES<\/a>/);
+  assert.match(html, />OPEN PHOTO DIARY<\/a>/);
+  assert.doesNotMatch(html, /OPEN (?:WORK LOG|LIFE NOTES|PHOTO DIARY) →/);
   assert.doesNotMatch(html, /好奇心永远炽热且不设限/);
   for (const frame of [1, 2, 3, 4, 5]) {
     assert.match(html, new RegExp(`href="/work-log\\?frame=${frame}"`));
