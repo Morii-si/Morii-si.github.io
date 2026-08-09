@@ -55,6 +55,22 @@ test("renders the isolated construction homepage", async () => {
   assert.match(html, /href="\/work-log\?frame=1"/);
 });
 
+test("renders the isolated long-form experiment", async () => {
+  const response = await render("/long-exp");
+  assert.equal(response.status, 200);
+
+  const html = await response.text();
+  assert.match(html, /<title>The Morii Edition · Long Experiment<\/title>/i);
+  assert.match(html, /id="cover"/);
+  assert.match(html, /id="work"/);
+  assert.match(html, /id="life"/);
+  assert.match(html, /id="photo"/);
+  assert.match(html, /Ambition,/);
+  assert.match(html, /the world gets softer\./);
+  assert.match(html, /leaves behind\./);
+  assert.doesNotMatch(html, /冲洗成自己的底片|把喜欢的东西，留在身边|值得慢一点忘记/);
+});
+
 test("renders the Photo Diary contact sheet", async () => {
   const response = await render("/photo-diary");
   assert.equal(response.status, 200);
