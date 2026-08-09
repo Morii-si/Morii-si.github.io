@@ -62,6 +62,14 @@ export function MusicPlayer() {
     setCurrentIndex((current) => (current + direction + tracks.length) % tracks.length);
   };
 
+  const seekTo = (value: number) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(duration) || duration <= 0) return;
+    const nextTime = Math.max(0, Math.min(value, duration));
+    audio.currentTime = nextTime;
+    setCurrentTime(nextTime);
+  };
+
   return (
     <section className="life-player" aria-label="我的 Top 10 歌单播放器">
       <audio
@@ -70,6 +78,8 @@ export function MusicPlayer() {
         preload="metadata"
         onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
         onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+        onDurationChange={(event) => setDuration(event.currentTarget.duration)}
+        onSeeked={(event) => setCurrentTime(event.currentTarget.currentTime)}
         onPause={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
         onEnded={() => stepTrack(1)}
@@ -83,21 +93,32 @@ export function MusicPlayer() {
         <button type="button" className="life-player__play" onClick={togglePlayback} aria-label={playing ? "暂停" : "播放"}>{playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}</button>
         <button type="button" onClick={() => stepTrack(1)} aria-label="下一首"><SkipForward aria-hidden="true" /></button>
         <Volume2 className="life-player__volume" aria-hidden="true" />
-        <span>{formatTime(currentTime)}</span>
-        <input
-          type="range"
-          min="0"
-          max={duration || 0}
-          step=".1"
-          value={Math.min(currentTime, duration || 0)}
-          aria-label="播放进度"
-          onChange={(event) => {
-            const nextTime = Number(event.target.value);
-            if (audioRef.current) audioRef.current.currentTime = nextTime;
-            setCurrentTime(nextTime);
+        <span className="life-player__time">{formatTime(currentTime)}</span>
+        <label
+          className="life-player__seek"
+          onPointerDown={(event) => {
+            const input = event.currentTarget.querySelector("input");
+            if (!input || duration <= 0) return;
+            const rect = input.getBoundingClientRect();
+            seekTo((event.clientX - rect.left) / rect.width * duration);
+            input.focus();
           }}
-        />
-        <span>{formatTime(duration)}</span>
+        >
+          <span className="life-player__sr-only">播放进度</span>
+          <input
+            type="range"
+            min="0"
+            max={duration || 0}
+            step=".1"
+            value={Math.min(currentTime, duration || 0)}
+            aria-label="播放进度"
+            aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
+            style={{ "--seek-progress": `${duration > 0 ? currentTime / duration * 100 : 0}%` } as React.CSSProperties}
+            onInput={(event) => seekTo(Number(event.currentTarget.value))}
+            onChange={(event) => seekTo(Number(event.currentTarget.value))}
+          />
+        </label>
+        <span className="life-player__time">{formatTime(duration)}</span>
       </div>
       <ol className="life-player__playlist">
         {tracks.map((item, index) => (
