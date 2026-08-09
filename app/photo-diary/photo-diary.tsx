@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { defaultPhotos } from "../photo-data";
 
 type DiaryEntry = {
   id: string;
@@ -23,7 +24,15 @@ function swapFirstAndFifteenth<T>(items: T[]) {
   return ordered;
 }
 
-const initialEntries: DiaryEntry[] = swapFirstAndFifteenth(featuredEntries);
+const migratedCoverEntries: DiaryEntry[] = defaultPhotos.map((photo, index) => ({
+  id: `cover-${photo.id}`,
+  illustrationUrl: photo.image,
+  photoUrl: photo.image,
+  title: photo.title,
+  position: featuredEntries.length + index + 1,
+}));
+
+const initialEntries: DiaryEntry[] = swapFirstAndFifteenth([...featuredEntries, ...migratedCoverEntries]);
 
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const maxSourceFileSize = 50 * 1024 * 1024;
@@ -118,12 +127,11 @@ export function PhotoDiary() {
   }, []);
 
   useEffect(() => {
-    const source = new URLSearchParams(window.location.search).get("long-exp") === "1" ? "?source=original" : "";
-    fetch(`/api/photo-diary${source}`, { cache: "no-store" })
+    fetch("/api/photo-diary", { cache: "no-store" })
       .then(async (response) => response.ok ? response.json() : Promise.reject())
       .then((data: { entries?: DiaryEntry[] }) => {
         if (data.entries?.length) {
-          const catalog = swapFirstAndFifteenth([...featuredEntries, ...data.entries]);
+          const catalog = swapFirstAndFifteenth([...initialEntries, ...data.entries]);
           setEntries(catalog);
           setSelectedId(catalog[0].id);
         }
