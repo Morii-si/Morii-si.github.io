@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { defaultPhotos } from "../photo-data";
 
 type DiaryEntry = {
   id: string;
@@ -24,15 +23,36 @@ function swapFirstAndFifteenth<T>(items: T[]) {
   return ordered;
 }
 
-const migratedCoverEntries: DiaryEntry[] = defaultPhotos.map((photo, index) => ({
-  id: `cover-${photo.id}`,
-  illustrationUrl: photo.image,
-  photoUrl: photo.image,
-  title: photo.title,
+const originalArchive = "https://morii-edition-live.finches-breads4z.chatgpt.site/api/photo-diary/media";
+
+const migratedArchiveEntries: DiaryEntry[] = [
+  ["defd3bd3-587e-4faf-b77f-166190b59c67", "微信图片_20260808214354_1879_2"],
+  ["6cc81a32-a50a-4430-9157-94e40312ac07", "微信图片_20260808181940_1855_2"],
+  ["270c9d57-2a5c-4500-b88f-bb84e9d9fee8", "微信图片_20260808181943_1856_2"],
+  ["c631953f-8f0a-42dd-9f6c-7d1527b2c676", "微信图片_20260808181947_1857_2"],
+  ["e8d604d2-4e5f-4678-a0bb-cebc12d536cc", "微信图片_20260808182009_1858_2"],
+  ["779a4a64-ed90-482f-873e-f5819d56c41d", "微信图片_20260808182122_1863_2"],
+  ["230e6479-d4ec-4387-8f19-82e554a6cc4f", "微信图片_20260808182155_1864_2"],
+  ["ac167c55-a6a5-4667-89e7-09db12ddee9a", "微信图片_20260808182217_1865_2"],
+  ["141e3ec0-aac3-4d0d-bc06-ff028fc005de", "微信图片_20260808182237_1868_2"],
+  ["22c2e3cb-397f-40d0-9dc0-d1899db42b54", "微信图片_20260808182255_1869_2"],
+  ["00c81a4f-f442-4947-a1d0-451074bdb2aa", "微信图片_20260808182303_1870_2"],
+  ["d3289d41-158d-45a9-9b6b-f1ffe8078fb0", "微信图片_20260808182310_1871_2"],
+  ["23436661-7379-4fc4-9cfa-0f2214798818", "微信图片_20260808182428_1873_2"],
+  ["feea5ab0-1600-4005-a6b9-2df25288eaab", "微信图片_20260808182606_1878_2"],
+  ["0509d499-8746-47bf-bcc6-b5ff0de8fe55", "微信图片_20260808181920_124_60"],
+  ["33aa4e68-2755-401e-b637-be860885c7f0", "微信图片_20260808214503_1882_2"],
+  ["ed223125-275b-44ce-b60a-9df336ebd5af", "微信图片_20260808214510_1883_2"],
+  ["35b39c48-de73-47ca-8206-05b872ca974d", "微信图片_20260808214610_1884_2"],
+].map(([id, title], index) => ({
+  id: `migrated-${id}`,
+  illustrationUrl: `${originalArchive}/${id}/illustration`,
+  photoUrl: `${originalArchive}/${id}/photo`,
+  title,
   position: featuredEntries.length + index + 1,
 }));
 
-const initialEntries: DiaryEntry[] = swapFirstAndFifteenth([...featuredEntries, ...migratedCoverEntries]);
+const initialEntries: DiaryEntry[] = swapFirstAndFifteenth([...featuredEntries, ...migratedArchiveEntries]);
 
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const maxSourceFileSize = 50 * 1024 * 1024;
