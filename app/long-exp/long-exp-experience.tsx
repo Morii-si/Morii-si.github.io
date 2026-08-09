@@ -150,7 +150,7 @@ function EditionCover() {
           </svg>
           <div ref={cardRef} className={styles.lanyardCard} role="button" tabIndex={0} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={demonstrateMotion} aria-label="拖动整张 Morii 编辑证件；按空格键查看弹性摆动">
             <div className={styles.passSheet}>
-              <div className={styles.dragHandle} aria-hidden="true"><span /><small>THE MORII EDITION / FIELD PASS</small></div>
+              <div className={styles.dragHandle} aria-hidden="true"><span /></div>
               <div className={styles.portraitFrame}>
                 <img src="/morii-cover-photo-v1.jpg" alt="Morii Tang 肖像" draggable={false} />
                 <span>EDITORIAL PORTRAIT · 01</span>
@@ -159,15 +159,17 @@ function EditionCover() {
                 <p><small>EDITOR</small><strong>MORII<br />TANG</strong></p>
                 <p><small>NOTES ON</small><b>AI × PRODUCT<br />LIFE × MEMORY</b></p>
               </div>
-              <div className={styles.passFooter}><span>SHANGHAI · ISSUE 01</span><i>MT</i></div>
+              <div className={styles.passFooter}><span>SHANGHAI · ISSUE 01</span><i>AI</i></div>
             </div>
           </div>
           <p className={styles.dragNote}>GRAB ANYWHERE · PULL · LET GO</p>
         </div>
       </div>
       <div className={styles.bannerFooter}>
-        <p>FOUR COMPLETE PAGES<br />ONE UNBROKEN ISSUE</p>
-        <a href="#cover">OPEN THE EDITION <span aria-hidden="true">↓</span></a>
+        <div className={styles.coverOpen}>
+          <p>FOUR PAGES</p>
+          <a href="#cover">OPEN THE EDITION <span aria-hidden="true">↓</span></a>
+        </div>
         <span>00—03</span>
       </div>
     </header>

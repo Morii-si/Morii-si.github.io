@@ -320,6 +320,16 @@
 .passFooter i { background: #687d61; }
 .bannerFooter a:hover { background: var(--exp-life); }
 .bannerFooter > span { color: #687d61; }
+.lanyardCord { z-index: 0; }
+.lanyardCard { z-index: 10; isolation: isolate; }
+.passSheet { background: #fffaf3; }
+.portraitFrame { z-index: 5; }
+.portraitFrame img { position: relative; z-index: 2; width: 100%; height: 100%; }
+.portraitFrame span { z-index: 3; }
+.bannerFooter { grid-template-columns: 1fr 70px; }
+.coverOpen { display: flex; align-items: flex-start; flex-direction: column; gap: 9px; }
+.bannerFooter .coverOpen p { font-size: 12px; letter-spacing: .16em; }
+.bannerFooter .coverOpen a { width: fit-content; }
 
 .turnPage_life {
   background-color: color-mix(in srgb,var(--exp-life) 58%,#f8f3eb);
@@ -354,6 +364,9 @@
 .issueFooterColophon { padding-top: 13px; border-top: 4px double var(--exp-ink); }
 
 @media (max-width:900px) {
+  .bannerFooter { grid-template-columns: 1fr auto; }
+  .coverOpen { gap: 7px; }
+  .bannerFooter .coverOpen p { font-size: 9px; }
   .issueFooter { padding: 22px 16px 19px; border-bottom-width: 7px; }
   .issueFooterMeta span:last-child { display: none; }
   .issueFooterMain { display: block; padding: 24px 0 20px; }

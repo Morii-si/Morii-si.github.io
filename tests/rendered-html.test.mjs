@@ -65,6 +65,10 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /THE MORII EDITION/);
   assert.match(html, /MORII’S/);
   assert.match(html, /A PERSONAL EDITION · WRITTEN IN MOTION/);
+  assert.match(html, /FOUR PAGES/);
+  assert.match(html, />AI<\/i>/);
+  assert.doesNotMatch(html, /THE MORII EDITION \/ FIELD PASS/);
+  assert.doesNotMatch(html, /FOUR COMPLETE PAGES|ONE UNBROKEN ISSUE/);
   assert.match(html, /id="cover"/);
   assert.match(html, /id="work"/);
   assert.match(html, /id="life"/);
