@@ -63,7 +63,7 @@ export function StoryPage({ kind }: { kind: StoryKind }) {
           {workStops.map(([company, role, period, description]) => (
             <article key={company}>
               <time>{period}</time>
-              <div><small>{role}</small><h2>{company}</h2><p>{description}</p></div>
+              <div><small>{role}</small><h2 className="company-name">{company}</h2><p>{description}</p></div>
             </article>
           ))}
         </section>

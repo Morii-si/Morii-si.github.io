@@ -81,7 +81,7 @@ export const DetailModal: React.FC<DetailModalProps> = ({
             <div className="md:col-span-7 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline gap-2">
-                  <h2 className="text-2xl sm:text-3xl font-bold text-[#1c1917]">
+                  <h2 className="company-name text-2xl sm:text-3xl font-bold text-[#1c1917]">
                     {item.company}
                   </h2>
                   {item.companyEn && (

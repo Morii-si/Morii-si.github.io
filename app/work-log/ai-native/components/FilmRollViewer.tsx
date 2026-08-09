@@ -204,7 +204,7 @@ function CareerDetailCard({ item, onOpenDetail }: { item: WorkLogItem; onOpenDet
       <i className="absolute -bottom-2 left-1/2 h-3.5 w-16 -translate-x-1/2 border border-[#1c1917] bg-[#D97706]" />
 
       <header className="mt-2 border-b-2 border-[#1c1917] pb-2.5">
-        <h2 className="flex items-baseline gap-2 font-chinese-serif text-[29px] font-extrabold text-[#1c1917]">
+        <h2 className="company-name flex items-baseline gap-2 text-[29px] font-extrabold text-[#1c1917]">
           {item.company}
           {item.companyEn && <em className="font-editorial text-[17px] font-normal text-[#555]">| {item.companyEn}</em>}
         </h2>
