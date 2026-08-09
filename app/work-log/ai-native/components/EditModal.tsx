@@ -218,7 +218,7 @@ export const EditModal: React.FC<EditModalProps> = ({
                       type="text"
                       value={item.company}
                       onChange={(e) => handleChange(item.id, 'company', e.target.value)}
-                      className="w-full p-2 border border-[#1c1917] bg-white rounded-xs focus:outline-none focus:ring-1 focus:ring-[#1c1917]"
+                      className="company-name w-full p-2 border border-[#1c1917] bg-white rounded-xs focus:outline-none focus:ring-1 focus:ring-[#1c1917]"
                     />
                   </div>
 

@@ -183,7 +183,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
                     if (new URLSearchParams(window.location.search).get("long-exp") !== "1") return;
                     event.preventDefault();
                     window.parent.postMessage({ type: "morii-long-exp:navigate", chapter: "work", frame: index + 1 }, window.location.origin);
-                  }}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
+                  }}><i>{String(index + 1).padStart(2, "0")}</i><span><strong className="company-name">{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
                 </div>
               </div>
             </article>

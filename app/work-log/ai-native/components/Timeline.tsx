@@ -82,7 +82,7 @@ export const Timeline: React.FC<TimelineProps> = ({ items, activeIndex, onSelect
                   {isActive && <i className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-[#FFE2BC] bg-[#FF4A36] shadow-[0_0_8px_#FF4A36]" aria-hidden="true" />}
                 </motion.span>
 
-                <span className={`mt-2 max-w-full truncate font-chinese-serif text-xs font-extrabold sm:text-sm ${isActive ? 'text-[#D93829]' : 'text-[#1c1917]'}`}>
+                <span className={`company-name mt-2 max-w-full truncate text-xs font-extrabold sm:text-sm ${isActive ? 'text-[#D93829]' : 'text-[#1c1917]'}`}>
                   {companyName}
                 </span>
                 <span className={`mt-0.5 font-mono-tag text-[10px] font-bold tracking-wide ${isActive ? 'text-[#D93829]' : 'text-[#6B625B]'}`}>
