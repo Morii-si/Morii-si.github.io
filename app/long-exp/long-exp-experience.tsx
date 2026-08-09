@@ -42,7 +42,7 @@ function LanyardCover() {
     if (!stage || !card || !cord || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let frame = 0;
-    const tick = () => {
+    const tick = (time: number) => {
       const drag = dragRef.current;
       const spring = drag.active ? .15 : .085;
       const damping = drag.active ? .72 : .78;
@@ -50,16 +50,20 @@ function LanyardCover() {
       drag.vy = (drag.vy + (drag.targetY - drag.y) * spring) * damping;
       drag.x += drag.vx;
       drag.y += drag.vy;
-      const rotation = Math.max(-9, Math.min(9, drag.vx * .42 + drag.x * .018));
-      card.style.transform = `translate3d(${drag.x}px,${drag.y}px,0) rotate(${rotation}deg)`;
-      cord.setAttribute("d", `M 155 -12 C 155 62, ${155 + drag.x * .16} ${102 + drag.y * .18}, ${155 + drag.x} ${154 + drag.y}`);
+      const idleX = drag.active ? 0 : Math.sin(time * .00072) * 7;
+      const idleY = drag.active ? 0 : Math.cos(time * .00056) * 3;
+      const renderedX = drag.x + idleX;
+      const renderedY = drag.y + idleY;
+      const rotation = Math.max(-10, Math.min(10, drag.vx * .42 + drag.x * .018 + (drag.active ? 0 : Math.sin(time * .00066) * 1.6)));
+      card.style.transform = `translate3d(${renderedX}px,${renderedY}px,0) rotate(${rotation}deg)`;
+      cord.setAttribute("d", `M 155 -12 C 155 78, ${155 + renderedX * .16} ${148 + renderedY * .18}, ${155 + renderedX} ${210 + renderedY}`);
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
-  const beginDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const beginDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     const stage = stageRef.current;
     if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -72,7 +76,7 @@ function LanyardCover() {
     stage.dataset.dragging = "true";
   };
 
-  const moveDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag.active || drag.pointerId !== event.pointerId) return;
     const stage = stageRef.current;
@@ -82,7 +86,7 @@ function LanyardCover() {
     drag.targetY = Math.max(-45, Math.min(rect.height * .22, event.clientY - rect.top - rect.height * .51));
   };
 
-  const endDrag = (event: React.PointerEvent<HTMLButtonElement>) => {
+  const endDrag = (event: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (drag.pointerId !== event.pointerId) return;
     drag.active = false;
@@ -90,6 +94,18 @@ function LanyardCover() {
     drag.targetX = 0;
     drag.targetY = 0;
     if (stageRef.current) stageRef.current.dataset.dragging = "false";
+  };
+
+  const demonstrateMotion = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (!(event.key === "Enter" || event.key === " ")) return;
+    event.preventDefault();
+    const drag = dragRef.current;
+    drag.targetX = drag.targetX === 0 ? 72 : -drag.targetX;
+    drag.targetY = 22;
+    window.setTimeout(() => {
+      drag.targetX = 0;
+      drag.targetY = 0;
+    }, 320);
   };
 
   return (
@@ -100,33 +116,34 @@ function LanyardCover() {
       </div>
       <div className={styles.coverGrid}>
         <div className={styles.coverCopy}>
-          <p className={styles.bannerKicker}>A PERSONAL EDITION BY MORII TANG</p>
-          <h1>THE LONG<br /><i>EDITION</i></h1>
+          <p className={styles.bannerKicker}>A PERSONAL EDITION · WRITTEN IN MOTION</p>
+          <h1>MORII’S<br /><i>EDITION</i></h1>
           <div className={styles.coverDek}>
-            <strong>AI PRODUCT BUILDER<br />FINANCE MIND · LIFE COLLECTOR</strong>
-            <p>Model capabilities, business instinct, and all the small things worth keeping.</p>
+            <strong><span>AI PRODUCT BUILDER</span><span><i>FINANCE MIND</i><em>LIFE COLLECTOR</em></span></strong>
           </div>
         </div>
         <div ref={stageRef} className={styles.lanyardStage} data-dragging="false">
           <svg className={styles.lanyardCord} viewBox="0 0 310 590" aria-hidden="true">
-            <path className={styles.lanyardShadow} d="M 155 -12 C 155 62,155 102,155 154" />
-            <path ref={cordRef} d="M 155 -12 C 155 62,155 102,155 154" />
+            <path className={styles.lanyardShadow} d="M 155 -12 C 155 78,155 148,155 210" />
+            <path ref={cordRef} d="M 155 -12 C 155 78,155 148,155 210" />
           </svg>
-          <div ref={cardRef} className={styles.lanyardCard}>
-            <button className={styles.dragHandle} type="button" onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} aria-label="拖动 Morii 的编辑证件">
-              <span /><small>DRAG THE PASS</small>
-            </button>
-            <div className={styles.portraitFrame}>
-              <img src="/morii-cover-photo-v1.jpg" alt="Morii Tang 肖像" draggable={false} />
-              <span>EDITOR IN MOTION</span>
+          <div ref={cardRef} className={styles.lanyardCard} role="button" tabIndex={0} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={demonstrateMotion} aria-label="拖动整张 Morii 编辑证件；按空格键查看弹性摆动">
+            <div className={styles.passSheet}>
+              <div className={styles.dragHandle} aria-hidden="true">
+                <span /><small>THE MORII EDITION / FIELD PASS</small>
+              </div>
+              <div className={styles.portraitFrame}>
+                <img src="/morii-cover-photo-v1.jpg" alt="Morii Tang 肖像" draggable={false} />
+                <span>EDITORIAL PORTRAIT · 01</span>
+              </div>
+              <div className={styles.passIdentity}>
+                <p><small>EDITOR</small><strong>MORII<br />TANG</strong></p>
+                <p><small>NOTES ON</small><b>AI × PRODUCT<br />LIFE × MEMORY</b></p>
+              </div>
+              <div className={styles.passFooter}><span>SHANGHAI · ISSUE 01</span><i>MT</i></div>
             </div>
-            <div className={styles.passIdentity}>
-              <p><small>NAME</small><strong>MORII<br />TANG</strong></p>
-              <p><small>FIELD NOTES</small><b>AI × PRODUCT<br />× BUSINESS</b></p>
-            </div>
-            <div className={styles.passFooter}><span>ACCESS · ALL AREAS</span><i>MT</i></div>
           </div>
-          <p className={styles.dragNote}>GRAB · PULL · LET GO</p>
+          <p className={styles.dragNote}>GRAB ANYWHERE · PULL · LET GO</p>
         </div>
       </div>
       <div className={styles.bannerFooter}>

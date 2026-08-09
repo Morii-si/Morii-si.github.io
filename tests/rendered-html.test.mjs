@@ -61,7 +61,8 @@ test("renders the isolated long-form experiment", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>The Morii Edition · Long Experiment<\/title>/i);
-  assert.match(html, /THE LONG/);
+  assert.match(html, /MORII’S/);
+  assert.match(html, /AI PRODUCT BUILDER/);
   assert.match(html, /ONE UNBROKEN ISSUE/);
   assert.match(html, /id="cover"/);
   assert.match(html, /id="work"/);
