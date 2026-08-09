@@ -41,7 +41,7 @@ function TurnPage({ chapter }: { chapter: (typeof chapters)[number] }) {
             cursorCharacter="▍"
             ariaLabel={`${chapter.lineOne} ${chapter.lineTwo}`}
             className={styles.chapterType}
-            loop={false}
+            loop
             startOnVisible
           />
       </div>

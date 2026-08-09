@@ -2,6 +2,7 @@
 
 import { Pause, Play, SkipBack, SkipForward, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 
 const tracks = [
   { title: "火鸟", artist: "杨千嬅", src: "/life-notes/01-firebird.mp3" },
@@ -23,6 +24,8 @@ const formatTime = (seconds: number) => {
 
 export function MusicPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const scrubbingRef = useRef(false);
+  const pendingSeekRef = useRef<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -32,8 +35,11 @@ export function MusicPlayer() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
+    scrubbingRef.current = false;
+    pendingSeekRef.current = null;
     audio.load();
     setCurrentTime(0);
+    setDuration(0);
     if (playing) audio.play().catch(() => setPlaying(false));
   }, [currentIndex]);
 
@@ -64,10 +70,45 @@ export function MusicPlayer() {
 
   const seekTo = (value: number) => {
     const audio = audioRef.current;
-    if (!audio || !Number.isFinite(duration) || duration <= 0) return;
-    const nextTime = Math.max(0, Math.min(value, duration));
-    audio.currentTime = nextTime;
+    if (!audio) return;
+    const mediaDuration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : duration;
+    if (!Number.isFinite(mediaDuration) || mediaDuration <= 0) {
+      pendingSeekRef.current = Math.max(0, value);
+      return;
+    }
+    const nextTime = Math.max(0, Math.min(value, mediaDuration));
+    pendingSeekRef.current = nextTime;
     setCurrentTime(nextTime);
+    if (audio.readyState === HTMLMediaElement.HAVE_NOTHING) return;
+    try {
+      audio.currentTime = nextTime;
+      pendingSeekRef.current = null;
+    } catch {
+      // Metadata can arrive between the range event and this assignment.
+      // onLoadedMetadata retries the exact requested position.
+    }
+  };
+
+  const syncDuration = (audio: HTMLAudioElement) => {
+    const nextDuration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+    setDuration(nextDuration);
+    const pendingSeek = pendingSeekRef.current;
+    if (nextDuration > 0 && pendingSeek !== null) {
+      const nextTime = Math.max(0, Math.min(pendingSeek, nextDuration));
+      audio.currentTime = nextTime;
+      setCurrentTime(nextTime);
+      pendingSeekRef.current = null;
+    }
+  };
+
+  const seekFromPointer = (event: ReactPointerEvent<HTMLInputElement>) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const mediaDuration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : duration;
+    if (mediaDuration <= 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const progress = rect.width > 0 ? (event.clientX - rect.left) / rect.width : 0;
+    seekTo(Math.max(0, Math.min(1, progress)) * mediaDuration);
   };
 
   return (
@@ -76,9 +117,11 @@ export function MusicPlayer() {
         ref={audioRef}
         src={track.src}
         preload="metadata"
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-        onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
-        onDurationChange={(event) => setDuration(event.currentTarget.duration)}
+        onTimeUpdate={(event) => {
+          if (!scrubbingRef.current) setCurrentTime(event.currentTarget.currentTime);
+        }}
+        onLoadedMetadata={(event) => syncDuration(event.currentTarget)}
+        onDurationChange={(event) => syncDuration(event.currentTarget)}
         onSeeked={(event) => setCurrentTime(event.currentTarget.currentTime)}
         onPause={() => setPlaying(false)}
         onPlay={() => setPlaying(true)}
@@ -94,16 +137,7 @@ export function MusicPlayer() {
         <button type="button" onClick={() => stepTrack(1)} aria-label="下一首"><SkipForward aria-hidden="true" /></button>
         <Volume2 className="life-player__volume" aria-hidden="true" />
         <span className="life-player__time">{formatTime(currentTime)}</span>
-        <label
-          className="life-player__seek"
-          onPointerDown={(event) => {
-            const input = event.currentTarget.querySelector("input");
-            if (!input || duration <= 0) return;
-            const rect = input.getBoundingClientRect();
-            seekTo((event.clientX - rect.left) / rect.width * duration);
-            input.focus();
-          }}
-        >
+        <label className="life-player__seek">
           <span className="life-player__sr-only">播放进度</span>
           <input
             type="range"
@@ -114,6 +148,24 @@ export function MusicPlayer() {
             aria-label="播放进度"
             aria-valuetext={`${formatTime(currentTime)} / ${formatTime(duration)}`}
             style={{ "--seek-progress": `${duration > 0 ? currentTime / duration * 100 : 0}%` } as React.CSSProperties}
+            onPointerDown={(event) => {
+              event.preventDefault();
+              scrubbingRef.current = true;
+              event.currentTarget.setPointerCapture(event.pointerId);
+              seekFromPointer(event);
+            }}
+            onPointerMove={(event) => {
+              if (scrubbingRef.current) seekFromPointer(event);
+            }}
+            onPointerUp={(event) => {
+              seekFromPointer(event);
+              scrubbingRef.current = false;
+              if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                event.currentTarget.releasePointerCapture(event.pointerId);
+              }
+            }}
+            onPointerCancel={() => { scrubbingRef.current = false; }}
+            onBlur={() => { scrubbingRef.current = false; }}
             onInput={(event) => seekTo(Number(event.currentTarget.value))}
             onChange={(event) => seekTo(Number(event.currentTarget.value))}
           />
