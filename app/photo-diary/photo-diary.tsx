@@ -18,7 +18,13 @@ const featuredEntries: DiaryEntry[] = [
   { id: "cat-under-the-tree", illustrationUrl: "/photo-diary/cat-tree-illustration.jpg", photoUrl: "/photo-diary/cat-tree-original.jpg", title: "Cat under the tree", position: 2 },
 ];
 
-const seedEntries: DiaryEntry[] = [...featuredEntries, ...Array.from({ length: 18 }, (_, index) => {
+function swapFirstAndFifteenth<T>(items: T[]) {
+  const ordered = [...items];
+  if (ordered.length >= 15) [ordered[0], ordered[14]] = [ordered[14], ordered[0]];
+  return ordered;
+}
+
+const seedEntries: DiaryEntry[] = swapFirstAndFifteenth([...featuredEntries, ...Array.from({ length: 18 }, (_, index) => {
   const photo = defaultPhotos[index % defaultPhotos.length];
   return {
     id: `sample-${index + 3}`,
@@ -27,7 +33,7 @@ const seedEntries: DiaryEntry[] = [...featuredEntries, ...Array.from({ length: 1
     title: photo.title,
     position: index + 3,
   };
-})];
+})]);
 
 const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 const maxSourceFileSize = 50 * 1024 * 1024;
@@ -125,7 +131,7 @@ export function PhotoDiary() {
       .then(async (response) => response.ok ? response.json() : Promise.reject())
       .then((data: { entries?: DiaryEntry[] }) => {
         if (data.entries?.length) {
-          const catalog = [...featuredEntries, ...data.entries];
+          const catalog = swapFirstAndFifteenth([...featuredEntries, ...data.entries]);
           setEntries(catalog);
           setSelectedId(catalog[0].id);
         }
@@ -171,7 +177,7 @@ export function PhotoDiary() {
         const photoKey = await stageForArchive(photo, "photo", accessToken);
         const entry = await commitArchivePair(illustrationKey, photoKey, displayName(photos[index]), accessToken);
         archived.push(entry);
-        setEntries((items) => [...featuredEntries, ...items.filter((item) => item.persistent), entry]);
+        setEntries((items) => swapFirstAndFifteenth([...featuredEntries, ...items.filter((item) => item.persistent), entry]));
         setSelectedId(entry.id);
       }
       setSelectedId(archived.at(-1)?.id ?? selectedId);
@@ -207,7 +213,7 @@ export function PhotoDiary() {
         throw new Error(result?.error || "删除未完成，请稍后再试。");
       }
       const remaining = entries.filter((item) => item.id !== entry.id);
-      const nextEntries = remaining.length ? [...featuredEntries, ...remaining] : seedEntries;
+      const nextEntries = remaining.length ? swapFirstAndFifteenth([...featuredEntries, ...remaining]) : seedEntries;
       setEntries(nextEntries);
       setSelectedId(nextEntries[0].id);
       setStatus("已删除当前照片组。");
