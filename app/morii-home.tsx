@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { defaultPhotos } from "./photo-data";
-import { TextType } from "./text-type";
 
 type Stop = {
   company: string;
@@ -29,12 +28,6 @@ const stops: Stop[] = [
   { company: "商汤科技", role: "战投", period: "2026.1", description: "关注 AI 基础设施、机器人和生成式应用的战略投资机会。", highlights: ["搭建估值与单位经济模型", "撰写前沿技术投资备忘录", "分析竞争壁垒与收入质量"], stack: ["Valuation", "Strategy", "Unit Economics"] },
   { company: "字节跳动", role: "飞书AI产品", period: "2026.4", description: "设计企业协作 Copilot、智能文档与团队生产力工作流。", highlights: ["把 AI 嵌入文档工作流", "减少重复操作步骤", "兼顾企业权限与安全"], stack: ["B2B SaaS", "Copilot UX", "Workflow"] },
   { company: "阿里巴巴", role: "千问AI产品", period: "2026.6", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
-];
-
-const mastheadLines = [
-  "Building AI-native products from model capabilities to everyday utility.",
-  "Grounded in business thinking.",
-  "Shaped by real life.",
 ];
 
 function StoryWindow({ character, label, href, ariaLabel }: { character: "work" | "life" | "photo"; label: string; href?: string; ariaLabel?: string }) {
@@ -175,7 +168,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       <>
           <section className="masthead">
             <h1>THE MORII EDITION</h1>
-            <p><TextType text={mastheadLines} typingSpeed={75} pauseDuration={1500} cursorCharacter="_" ariaLabel={mastheadLines.join(" ")} /></p>
+            <p>Building AI-native products from model capabilities to everyday utility · Grounded in business thinking, shaped by real life.</p>
           </section>
 
           <section className="editorial-grid">
