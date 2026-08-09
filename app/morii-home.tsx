@@ -79,6 +79,19 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       try { setAnnotations(JSON.parse(savedAnnotations)); } catch { /* ignore malformed local data */ }
     }
     setAnnotationsReady(true);
+
+    if (new URLSearchParams(window.location.search).get("long-exp") === "1") {
+      fetch("/api/photo-diary?source=original", { cache: "no-store" })
+        .then(async (response) => response.ok ? response.json() : Promise.reject())
+        .then((data: { entries?: Array<{ photoUrl: string }> }) => {
+          const migrated = (data.entries ?? []).slice(0, defaultPhotos.length);
+          if (migrated.length) setCustomPhotos((current) => ({
+            ...Object.fromEntries(migrated.map((entry, index) => [defaultPhotos[index].id, entry.photoUrl])),
+            ...current,
+          }));
+        })
+        .catch(() => { /* Keep the locally saved cover photos when the original archive is unavailable. */ });
+    }
   }, []);
 
   useEffect(() => {

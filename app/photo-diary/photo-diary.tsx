@@ -118,7 +118,8 @@ export function PhotoDiary() {
   }, []);
 
   useEffect(() => {
-    fetch("/api/photo-diary", { cache: "no-store" })
+    const source = new URLSearchParams(window.location.search).get("long-exp") === "1" ? "?source=original" : "";
+    fetch(`/api/photo-diary${source}`, { cache: "no-store" })
       .then(async (response) => response.ok ? response.json() : Promise.reject())
       .then((data: { entries?: DiaryEntry[] }) => {
         if (data.entries?.length) {

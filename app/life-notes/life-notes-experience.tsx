@@ -35,6 +35,8 @@ export function LifeNotesExperience() {
   const [activeId, setActiveId] = useState<LifeId | null>(null);
   const [orbitId, setOrbitId] = useState<LifeId | null>(null);
   const [pressingId, setPressingId] = useState<LifeId | null>(null);
+  const [fitScale, setFitScale] = useState(1);
+  const paperRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const objectRefs = useRef<Partial<Record<LifeId, HTMLElement>>>({});
   const pressTimer = useRef<number | null>(null);
@@ -52,6 +54,24 @@ export function LifeNotesExperience() {
   }, [orbitId]);
 
   useEffect(() => () => clearPress(), [clearPress]);
+
+  useEffect(() => {
+    const fitToScreen = () => {
+      if (!paperRef.current || window.innerWidth < 900) {
+        setFitScale(1);
+        return;
+      }
+      const availableHeight = Math.max(620, window.innerHeight - 36);
+      const availableWidth = Math.max(900, window.innerWidth - 20);
+      setFitScale(Math.max(.52, Math.floor(Math.min(1, availableHeight / 900, availableWidth / 1680) * 1000) / 1000));
+    };
+    const frame = window.requestAnimationFrame(fitToScreen);
+    window.addEventListener("resize", fitToScreen);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", fitToScreen);
+    };
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -148,7 +168,10 @@ export function LifeNotesExperience() {
   const activeNote = lifeNotes.find((note) => note.id === activeId);
 
   return (
-    <main className={`life-remix${orbitId ? " is-orbit-mode" : ""}`} style={{ "--life-glow": activeNote?.glow ?? "#ead5d1" } as React.CSSProperties}>
+    <div className="morii-root life-notes-root">
+      <div className="reading-canvas">
+        <div className="reading-paper" style={{ "--fit-scale": fitScale } as React.CSSProperties}>
+    <main ref={paperRef} className={`life-remix${orbitId ? " is-orbit-mode" : ""}`} style={{ "--life-glow": activeNote?.glow ?? "#ead5d1" } as React.CSSProperties}>
       <header className="life-remix__topbar">
         <Link href="/">← THE MORII EDITION</Link>
         <span>COLUMN III · LIFE NOTES</span>
@@ -185,5 +208,8 @@ export function LifeNotesExperience() {
       </section>
 
     </main>
+        </div>
+      </div>
+    </div>
   );
 }

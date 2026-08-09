@@ -73,7 +73,7 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /<iframe src="\/layout-study\?long-exp=1" title="THE MORII EDITION 完整页面"/);
   assert.match(html, /<iframe src="\/work-log" title="WORK LOG 完整页面"/);
   assert.match(html, /<iframe src="\/life-notes" title="LIFE NOTES 完整页面"/);
-  assert.match(html, /<iframe src="\/photo-diary" title="PHOTO DIARY 完整页面"/);
+  assert.match(html, /<iframe src="\/photo-diary\?long-exp=1" title="PHOTO DIARY 完整页面"/);
   assert.doesNotMatch(html, /ENTER TO INTERACT|BACK TO LONG SCROLL|COMPLETE ORIGINAL PAGE/);
   assert.doesNotMatch(html, /冲洗成自己的底片|把喜欢的东西，留在身边|值得慢一点忘记/);
 });

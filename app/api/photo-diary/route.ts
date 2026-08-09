@@ -7,6 +7,7 @@ type Bindings = {
 const maxFileSize = 12 * 1024 * 1024;
 const maxTransferFileSize = 750 * 1024;
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
+const originalDiaryOrigin = "https://morii-edition-live.finches-breads4z.chatgpt.site";
 
 async function getBindings() {
   return (await import("cloudflare:workers")).env as unknown as Bindings;
@@ -73,7 +74,21 @@ async function commitStagedPair(request: Request, bindings: Required<Pick<Bindin
   return Response.json({ entry: publicEntry({ id, title, position }) }, { status: 201 });
 }
 
-export async function GET() {
+export async function GET(request: Request) {
+  if (new URL(request.url).searchParams.get("source") === "original") {
+    try {
+      const upstream = await fetch(`${originalDiaryOrigin}/api/photo-diary`, { headers: { accept: "application/json" } });
+      if (upstream.ok) {
+        const data = await upstream.json() as { entries?: Array<{ id: string; title: string; position: number }> };
+        return Response.json({ entries: (data.entries ?? []).map((entry) => ({
+          ...entry,
+          persistent: true,
+          illustrationUrl: `/api/photo-diary/media/${encodeURIComponent(entry.id)}/illustration?source=original`,
+          photoUrl: `/api/photo-diary/media/${encodeURIComponent(entry.id)}/photo?source=original`,
+        })) });
+      }
+    } catch { /* Fall back to the Long Exp archive when the original site is temporarily unavailable. */ }
+  }
   const bindings = await getBindings();
   if (!bindings.DB || !bindings.PHOTO_DIARY) return Response.json({ entries: [] });
   try {

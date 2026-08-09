@@ -379,7 +379,7 @@ img { display: block; max-width: 100%; }
 .story-page__footer a { display: inline-block; padding: 11px 15px; border: 2px solid var(--ink); color: #111; background: color-mix(in srgb,var(--story-accent) 42%,#fff); box-shadow: 4px 4px 0 var(--ink); font: 900 11px var(--font-mono); letter-spacing: .1em; text-decoration: none; }
 
 /* Life Notes — an illustrated collection with Cobloc-inspired pointer physics. */
-.life-remix { position: relative; isolation: isolate; width: min(1680px,calc(100% - 28px)); min-height: calc(100svh - 28px); margin: 14px auto; overflow: hidden; border: 4px solid var(--ink); color: #201c1d; background-color: #fff7ef; background-image: radial-gradient(rgba(106,77,79,.26) .75px,transparent .85px),linear-gradient(135deg,rgba(255,255,255,.72),rgba(249,226,227,.4)); background-size: 18px 18px,100% 100%; box-shadow: 12px 12px 0 rgba(76,42,47,.15); transition: background-color .3s ease; }
+.life-remix { position: relative; isolation: isolate; width: 100%; height: 900px; min-height: 900px; margin: 0; overflow: hidden; border: 4px solid var(--ink); color: #201c1d; background-color: #fff7ef; background-image: radial-gradient(rgba(106,77,79,.26) .75px,transparent .85px),linear-gradient(135deg,rgba(255,255,255,.72),rgba(249,226,227,.4)); background-size: 18px 18px,100% 100%; box-shadow: 12px 12px 0 rgba(76,42,47,.15); transition: background-color .3s ease; }
 .life-remix::before,.life-remix::after { position: absolute; z-index: -1; width: 32vw; max-width: 530px; height: 180px; border-radius: 50%; filter: blur(28px); opacity: .45; content: ""; pointer-events: none; transition: background .3s ease,transform .3s ease; }
 .life-remix::before { top: 130px; right: 8%; background: var(--life-glow); transform: rotate(-8deg); }.life-remix::after { top: 320px; left: 19%; background: color-mix(in srgb,var(--life-glow) 35%,#b9d5e8); transform: rotate(7deg); }
 .life-remix__topbar { position: relative; z-index: 8; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 52px; padding: 8px 12px; border-bottom: 2px solid var(--ink); font: 900 10px var(--font-mono); letter-spacing: .11em; }
@@ -396,9 +396,14 @@ img { display: block; max-width: 100%; }
 }
 
 @media (max-width: 760px) {
-  .life-remix { width: calc(100% - 12px); min-height: calc(100svh - 12px); margin: 6px auto; border-width: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,.14); overflow: visible; }
+  .life-remix { width: calc(100% - 12px); height: auto; min-height: calc(100svh - 12px); margin: 6px auto; border-width: 3px; box-shadow: 6px 6px 0 rgba(0,0,0,.14); overflow: visible; }
   .life-remix__topbar { grid-template-columns: 1fr auto; }.life-remix__topbar > span:last-child { display: none; }.life-remix__masthead { display: block; min-height: 230px; margin: 0 16px; padding-top: 30px; }.life-remix__masthead h1 { max-width: 330px; font-size: clamp(50px,15vw,70px); white-space: normal; }.life-remix__masthead blockquote { max-width: 330px; margin: 24px 0 0 auto; font-size: 13px; }.life-remix__masthead blockquote i { font-size: 13px; }
   .life-object-stage { display: grid; min-height: 680px; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: start; gap: 56px 6px; margin: 0 8px; padding-top: 48px; transform: none !important; }.life-object { position: relative; top: auto; right: auto; left: auto; width: 100%; height: 228px; scale: 1; }.life-object__visual { width: 108%; transform: scale(.82); }.life-object--ticket .life-object__visual { width: 124%; }.life-object--cibao .life-object__visual { width: 112%; }.life-object:is(:hover,.is-active) .life-object__visual,.life-object__trigger:focus-visible .life-object__visual { transform: translateY(-6px) rotate(-2deg) scale(.86); }
+}
+
+@media (min-width: 900px) {
+  /* The Photo Diary portal owns the overlap between the second and third rows. */
+  .layout-wide-column-one .gallery.story-entry--photo { z-index: 20; }
 }
 
 @media (prefers-reduced-motion: reduce) {
