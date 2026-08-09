@@ -43,7 +43,11 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
       <img className="story-window__character story-window__character--foreground" src={source} alt="" />
       <i className="story-window__sparkles" />
       {href ? (
-        <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel} prefetch>
+        <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel} prefetch onClick={(event) => {
+          if (new URLSearchParams(window.location.search).get("long-exp") !== "1") return;
+          event.preventDefault();
+          window.parent.postMessage({ type: "morii-long-exp:navigate", chapter: character }, window.location.origin);
+        }}>
           {label}
         </Link>
       ) : <span className="story-window__label">{label}</span>}
@@ -174,7 +178,11 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
                 <StoryWindow character="work" label="OPEN WORK LOG" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" />
                 <h3>FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>
                 <div className="timeline-list">
-                  {stops.map((stop, index) => <Link key={stop.company} href={`/work-log?frame=${index + 1}`} aria-label={`进入 Work Log，并翻到第 ${index + 1} 张胶卷：${stop.company}`}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
+                  {stops.map((stop, index) => <Link key={stop.company} href={`/work-log?frame=${index + 1}`} aria-label={`进入 Work Log，并翻到第 ${index + 1} 张胶卷：${stop.company}`} onClick={(event) => {
+                    if (new URLSearchParams(window.location.search).get("long-exp") !== "1") return;
+                    event.preventDefault();
+                    window.parent.postMessage({ type: "morii-long-exp:navigate", chapter: "work", frame: index + 1 }, window.location.origin);
+                  }}><i>{String(index + 1).padStart(2, "0")}</i><span><strong>{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
                 </div>
               </div>
             </article>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import styles from "./long-exp.module.css";
 
 const chapters = [
-  { id: "cover", number: "00", short: "COVER", title: "THE MORII EDITION", kicker: "THE COMPLETE FRONT PAGE", src: "/layout-study", standalone: "/layout-study", tone: "cover" },
+  { id: "cover", number: "00", short: "COVER", title: "THE MORII EDITION", kicker: "THE COMPLETE FRONT PAGE", src: "/layout-study?long-exp=1", standalone: "/layout-study", tone: "cover" },
   { id: "work", number: "01", short: "WORK", title: "WORK LOG", kicker: "THE PROFESSIONAL JOURNEY", src: "/work-log", standalone: "/work-log", tone: "work", folio: "SECOND EDITION · P.02", label: "CAREER SUPPLEMENT · FIVE EXPOSURES", lineOne: "Ambition,", lineTwo: "still developing." },
   { id: "life", number: "02", short: "LIFE", title: "LIFE NOTES", kicker: "THE THINGS THAT KEEP ME CURIOUS", src: "/life-notes", standalone: "/life-notes", tone: "life", folio: "THE SUNDAY INSERT · P.03", label: "AN INTERMISSION FOR THE THINGS WE LOVE", lineOne: "After hours,", lineTwo: "the world gets softer." },
   { id: "photo", number: "03", short: "PHOTO", title: "PHOTO DIARY", kicker: "COLLECTION OF MOMENTS", src: "/photo-diary", standalone: "/photo-diary", tone: "photo", folio: "WEEKEND PICTURE PAPER · P.04", label: "A SMALL ARCHIVE OF LIGHT, WEATHER & MEMORY", lineOne: "What the day", lineTwo: "leaves behind." },
@@ -31,14 +31,18 @@ function TurnPage({ chapter }: { chapter: (typeof chapters)[number] }) {
 }
 
 export function LongExpExperience() {
-  const [activeFrame, setActiveFrame] = useState<string | null>(null);
+  const [workFrame, setWorkFrame] = useState<number | null>(null);
 
   useEffect(() => {
-    const leaveFrame = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setActiveFrame(null);
+    const navigateFromCover = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.data?.type !== "morii-long-exp:navigate") return;
+      const chapter = event.data.chapter;
+      if (!(["work", "life", "photo"] as const).includes(chapter)) return;
+      if (chapter === "work" && Number.isInteger(event.data.frame)) setWorkFrame(event.data.frame);
+      document.getElementById(chapter)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     };
-    window.addEventListener("keydown", leaveFrame);
-    return () => window.removeEventListener("keydown", leaveFrame);
+    window.addEventListener("message", navigateFromCover);
+    return () => window.removeEventListener("message", navigateFromCover);
   }, []);
 
   return (
@@ -60,7 +64,7 @@ export function LongExpExperience() {
       <div className={styles.roll}>
         <div className={styles.chapters}>
           {chapters.map((chapter) => {
-            const interactive = activeFrame === chapter.id;
+            const src = chapter.id === "work" && workFrame ? `${chapter.src}?frame=${workFrame}` : chapter.src;
             return (
               <section id={chapter.id} key={chapter.id} className={`${styles.chapter} ${styles[`chapter_${chapter.tone}`]}`} aria-labelledby={`${chapter.id}-title`}>
                 <TurnPage chapter={chapter} />
@@ -69,10 +73,8 @@ export function LongExpExperience() {
                   <div><small>{chapter.kicker}</small><h1 id={`${chapter.id}-title`}>{chapter.title}</h1></div>
                   <Link href={chapter.standalone}>OPEN STANDALONE ↗</Link>
                 </header>
-                <div className={`${styles.frameShell} ${interactive ? styles.frameShell_active : ""}`}>
-                  <iframe src={chapter.src} title={`${chapter.title} 完整页面`} loading="eager" allow="fullscreen" />
-                  {!interactive && <button type="button" className={styles.activateFrame} onClick={() => setActiveFrame(chapter.id)} aria-label={`进入并操作完整的 ${chapter.title} 页面`}><span>COMPLETE ORIGINAL PAGE</span><b>ENTER TO INTERACT ↗</b><small>完整文本 · 图片与数据 · 动效 · 原始 UI</small></button>}
-                  {interactive && <button type="button" className={styles.leaveFrame} onClick={() => setActiveFrame(null)}>BACK TO LONG SCROLL ↑</button>}
+                <div className={styles.frameShell}>
+                  <iframe src={src} title={`${chapter.title} 完整页面`} loading="eager" allow="fullscreen" />
                 </div>
               </section>
             );
