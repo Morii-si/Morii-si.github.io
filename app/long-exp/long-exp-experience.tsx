@@ -77,7 +77,7 @@ function EditionCover() {
       const renderedY = drag.y + idleY;
       const rotation = Math.max(-10, Math.min(10, drag.vx * .42 + drag.x * .018 + (drag.active ? 0 : Math.sin(time * .00066) * 1.6)));
       card.style.transform = `translate3d(${renderedX}px,${renderedY}px,0) rotate(${rotation}deg)`;
-      cord.setAttribute("d", `M 155 -12 C 155 78, ${155 + renderedX * .16} ${148 + renderedY * .18}, ${155 + renderedX} ${210 + renderedY}`);
+      cord.setAttribute("d", `M 155 -12 C 155 34, ${155 + renderedX * .16} ${72 + renderedY * .12}, ${155 + renderedX} ${106 + renderedY}`);
       frame = window.requestAnimationFrame(tick);
     };
     frame = window.requestAnimationFrame(tick);
@@ -145,8 +145,8 @@ function EditionCover() {
         </div>
         <div ref={stageRef} className={styles.lanyardStage} data-dragging="false">
           <svg className={styles.lanyardCord} viewBox="0 0 310 590" aria-hidden="true">
-            <path className={styles.lanyardShadow} d="M 155 -12 C 155 78,155 148,155 210" />
-            <path ref={cordRef} d="M 155 -12 C 155 78,155 148,155 210" />
+            <path className={styles.lanyardShadow} d="M 155 -12 C 155 34,155 72,155 106" />
+            <path ref={cordRef} d="M 155 -12 C 155 34,155 72,155 106" />
           </svg>
           <div ref={cardRef} className={styles.lanyardCard} role="button" tabIndex={0} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onKeyDown={demonstrateMotion} aria-label="拖动整张 Morii 编辑证件；按空格键查看弹性摆动">
             <div className={styles.passSheet}>
