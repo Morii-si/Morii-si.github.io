@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-async function render(path = "/") {
+async function render(path = "/", host = "localhost") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
   workerUrl.searchParams.set("test", `${process.pid}-${Date.now()}`);
   const { default: worker } = await import(workerUrl.href);
 
   return worker.fetch(
-    new Request(`http://localhost${path}`, { headers: { accept: "text/html" } }),
+    new Request(`http://${host}${path}`, { headers: { accept: "text/html", host } }),
     { ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) } },
     { waitUntil() {}, passThroughOnException() {} },
   );
@@ -61,6 +61,8 @@ test("renders the isolated long-form experiment", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>The Morii Edition · Long Experiment<\/title>/i);
+  assert.match(html, /THE LONG/);
+  assert.match(html, /ONE UNBROKEN ISSUE/);
   assert.match(html, /id="cover"/);
   assert.match(html, /id="work"/);
   assert.match(html, /id="life"/);
@@ -68,12 +70,18 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /Ambition,/);
   assert.match(html, /the world gets softer\./);
   assert.match(html, /leaves behind\./);
-  assert.match(html, /<iframe src="\/" title="THE MORII EDITION 完整页面"/);
+  assert.match(html, /<iframe src="\/layout-study" title="THE MORII EDITION 完整页面"/);
   assert.match(html, /<iframe src="\/work-log" title="WORK LOG 完整页面"/);
   assert.match(html, /<iframe src="\/life-notes" title="LIFE NOTES 完整页面"/);
   assert.match(html, /<iframe src="\/photo-diary" title="PHOTO DIARY 完整页面"/);
   assert.match(html, /完整文本 · 图片与数据 · 动效 · 原始 UI/);
   assert.doesNotMatch(html, /冲洗成自己的底片|把喜欢的东西，留在身边|值得慢一点忘记/);
+});
+
+test("opens the long experiment from its dedicated public host", async () => {
+  const response = await render("/", "morii-edition-long-exp.finches-breads4z.chatgpt.site");
+  assert.ok([301, 302, 303, 307, 308].includes(response.status));
+  assert.equal(new URL(response.headers.get("location"), "http://localhost").pathname, "/long-exp");
 });
 
 test("renders the Photo Diary contact sheet", async () => {

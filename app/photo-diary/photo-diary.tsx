@@ -100,6 +100,7 @@ export function PhotoDiary() {
   const [fileInputKey, setFileInputKey] = useState(0);
   const paperRef = useRef<HTMLElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
+  const shouldScrollStripRef = useRef(false);
 
   useEffect(() => {
     const fitToScreen = () => {
@@ -133,6 +134,8 @@ export function PhotoDiary() {
   const persistentCount = useMemo(() => entries.filter((entry) => entry.persistent).length, [entries]);
 
   useEffect(() => {
+    if (!shouldScrollStripRef.current) return;
+    shouldScrollStripRef.current = false;
     const active = stripRef.current?.querySelector<HTMLButtonElement>(".diary-thumb.is-selected");
     active?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }, [selectedId]);
@@ -168,8 +171,10 @@ export function PhotoDiary() {
         const entry = await commitArchivePair(illustrationKey, photoKey, displayName(photos[index]), accessToken);
         archived.push(entry);
         setEntries((items) => swapFirstAndFifteenth([...featuredEntries, ...items.filter((item) => item.persistent), entry]));
+        shouldScrollStripRef.current = true;
         setSelectedId(entry.id);
       }
+      shouldScrollStripRef.current = true;
       setSelectedId(archived.at(-1)?.id ?? selectedId);
       setIllustrations([]);
       setPhotos([]);
@@ -205,6 +210,7 @@ export function PhotoDiary() {
       const remaining = entries.filter((item) => item.id !== entry.id);
       const nextEntries = remaining.length ? swapFirstAndFifteenth([...featuredEntries, ...remaining]) : initialEntries;
       setEntries(nextEntries);
+      shouldScrollStripRef.current = true;
       setSelectedId(nextEntries[0].id);
       setStatus("已删除当前照片组。");
     } catch (error) {
@@ -233,7 +239,7 @@ export function PhotoDiary() {
             <section className="diary-strip" aria-label="手绘照片目录">
               <button className="diary-strip__arrow" type="button" onClick={() => scrollStrip("previous")} aria-label="向前浏览插画">←</button>
               <div ref={stripRef} className="diary-contact-sheet" role="list">
-                {entries.map((entry, index) => <button key={entry.id} type="button" role="listitem" className={`diary-thumb ${entry.id === selected?.id ? "is-selected" : ""}`} onClick={() => setSelectedId(entry.id)} aria-pressed={entry.id === selected?.id} aria-label={`打开第 ${String(index + 1).padStart(3, "0")} 张照片：${entry.title}`}>
+                {entries.map((entry, index) => <button key={entry.id} type="button" role="listitem" className={`diary-thumb ${entry.id === selected?.id ? "is-selected" : ""}`} onClick={() => { shouldScrollStripRef.current = true; setSelectedId(entry.id); }} aria-pressed={entry.id === selected?.id} aria-label={`打开第 ${String(index + 1).padStart(3, "0")} 张照片：${entry.title}`}>
                   <span className="diary-thumb__paper"><img src={entry.illustrationUrl} alt="" /></span><b>{String(index + 1).padStart(3, "0")}</b>
                 </button>)}
               </div>
