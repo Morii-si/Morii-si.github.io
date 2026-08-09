@@ -1,5 +1,4 @@
 import type { CSSProperties, Metadata } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import styles from "./long-exp.module.css";
 
@@ -79,7 +78,7 @@ export default function LongExpPage() {
                   <div className={`${styles.coverCard} ${styles.gallery}`}>
                     <Link href="/photo-diary">OPEN PHOTO DIARY</Link><h3>▣ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM</h3>
                     <div className={styles.coverPhotos}>
-                      {["/photo-diary/temple-garden-original.jpg", "/life-travel.jpg", "/photo-diary/cat-tree-original.jpg"].map((src, index) => <figure key={src}><Image src={src} alt="" fill sizes="(max-width: 760px) 28vw, 18vw" /><figcaption>{["Golden Hour", "City Walk", "Quiet Garden"][index]}</figcaption></figure>)}
+                      {["/photo-diary/temple-garden-original.jpg", "/life-travel.jpg", "/photo-diary/cat-tree-original.jpg"].map((src, index) => <figure key={src}><img src={src} alt="" /><figcaption>{["Golden Hour", "City Walk", "Quiet Garden"][index]}</figcaption></figure>)}
                     </div>
                   </div>
                 </div>
@@ -112,7 +111,7 @@ export default function LongExpPage() {
                   ["/life-record-romantic-v2.png", "NOW PLAYING", "杨千嬅 · 火鸟"],
                   ["/life-ticket-romantic-v2.png", "WINDOW SEAT", "KEEP MOVING"],
                   ["/life-cibao-romantic-v2.png", "HOME COMPANION", "瓷宝 · FIVE YEARS OLD"],
-                ].map(([src, label, title], index) => <figure key={src} style={{ "--object-index": index } as CSSProperties}><div><Image src={src} alt={title} fill sizes="(max-width: 760px) 42vw, 18vw" /></div><figcaption><small>{label}</small><b>{title}</b></figcaption></figure>)}
+                ].map(([src, label, title], index) => <figure key={src} style={{ "--object-index": index } as CSSProperties}><div><img src={src} alt={title} /></div><figcaption><small>{label}</small><b>{title}</b></figcaption></figure>)}
               </div>
             </article>
           </section>
@@ -123,9 +122,9 @@ export default function LongExpPage() {
             <article className={`${styles.sheet} ${styles.photoSheet}`}>
               <header className={styles.sheetHeader}><div><small>THE MORII EDITION · ARCHIVE</small><h2 id="photo-title">PHOTO DIARY</h2><p>一些生活的片段，记录和收藏。</p></div><span>ILLUSTRATION / ORIGINAL<br />ONE MEMORY, TWO WAYS OF SEEING</span></header>
               <div className={styles.contactSheet}>
-                {["/photo-diary/temple-garden-illustration.jpg", "/photo-diary/cat-tree-illustration.jpg", "/life-travel.jpg", "/photo-diary/temple-garden-original.jpg", "/photo-diary/cat-tree-original.jpg"].map((src, index) => <figure key={`${src}-${index}`}><Image src={src} alt="" fill sizes="(max-width: 760px) 26vw, 13vw" /><figcaption>{String(index + 1).padStart(3, "0")}</figcaption></figure>)}
+                {["/photo-diary/temple-garden-illustration.jpg", "/photo-diary/cat-tree-illustration.jpg", "/life-travel.jpg", "/photo-diary/temple-garden-original.jpg", "/photo-diary/cat-tree-original.jpg"].map((src, index) => <figure key={`${src}-${index}`}><img src={src} alt="" /><figcaption>{String(index + 1).padStart(3, "0")}</figcaption></figure>)}
               </div>
-              <div className={styles.featurePhoto}><span>001 <i>/ 005</i></span><figure><Image src="/photo-diary/temple-garden-original.jpg" alt="Temple garden in afternoon light" fill sizes="(max-width: 760px) 90vw, 60vw" /><figcaption>Temple garden · afternoon light</figcaption></figure><small>ORIGINAL FRAME<br />ARCHIVED 2026</small></div>
+              <div className={styles.featurePhoto}><span>001 <i>/ 005</i></span><figure><img src="/photo-diary/temple-garden-original.jpg" alt="Temple garden in afternoon light" /><figcaption>Temple garden · afternoon light</figcaption></figure><small>ORIGINAL FRAME<br />ARCHIVED 2026</small></div>
             </article>
           </section>
         </div>
