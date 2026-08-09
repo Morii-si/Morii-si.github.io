@@ -301,3 +301,64 @@
   .typedHeadline .chapterType,.chapterType :global(.text-type__sizer),.chapterType :global(.text-type__live) { white-space: normal; }
   .folio { justify-self: center; font-size: 7px; text-align: center; }
 }
+
+/* Restored front page and explicit newspaper colophon. */
+.editionBanner {
+  background-color: color-mix(in srgb,var(--exp-work) 11%,#fbf6ef);
+  background-image: radial-gradient(color-mix(in srgb,var(--exp-life) 32%,transparent) .65px,transparent .75px);
+  box-shadow: 14px 17px 0 color-mix(in srgb,var(--exp-life) 24%,transparent);
+}
+.editionBanner::before { background: linear-gradient(90deg,var(--exp-work) 0 24%,transparent 24% 25%,#20201d 25% 49%,transparent 49% 50%,var(--exp-life) 50% 74%,transparent 74% 75%,var(--exp-photo) 75%); }
+.editionBanner::after { border-color: color-mix(in srgb,var(--exp-life) 72%,transparent); box-shadow: inset 0 0 0 48px #f7f3ed,inset 0 0 0 49px color-mix(in srgb,var(--exp-work) 55%,transparent),inset 0 0 0 96px #f7f3ed,inset 0 0 0 97px color-mix(in srgb,var(--exp-photo) 55%,transparent); }
+.bannerKicker,.editionBanner h1 i { color: #607a89; }
+.coverDek::before { background: var(--exp-work); }
+.coverDek strong i { color: #8b665f; }
+.coverDek strong em { color: #687d61; }
+.lanyardCord path { stroke: var(--exp-work); }
+.lanyardCard::before { border-color: #607a89; background: var(--exp-work); }
+.lanyardCard::after { border-color: #8b665f; background: var(--exp-life); }
+.passFooter i { background: #687d61; }
+.bannerFooter a:hover { background: var(--exp-life); }
+.bannerFooter > span { color: #687d61; }
+
+.turnPage_life {
+  background-color: color-mix(in srgb,var(--exp-life) 58%,#f8f3eb);
+  box-shadow: 0 13px 28px color-mix(in srgb,#8b665f 20%,transparent);
+}
+.turnPage_life .typedHeadline,.turnPage_life .chapterType :global(.text-type__cursor) { color: #684b46; }
+
+.issueFooter {
+  position: relative;
+  margin-top: 4px;
+  padding: 30px 42px 28px;
+  overflow: hidden;
+  border: 1px solid var(--exp-ink);
+  border-bottom-width: 9px;
+  background: #eee9e0;
+  box-shadow: 0 16px 34px rgba(48,39,31,.14);
+}
+.issueFooter::after { position: absolute; right: -50px; bottom: -72px; width: 210px; aspect-ratio: 1; border: 1px solid var(--exp-photo); border-radius: 50%; box-shadow: inset 0 0 0 28px #eee9e0,inset 0 0 0 29px var(--exp-life),inset 0 0 0 56px #eee9e0,inset 0 0 0 57px var(--exp-work); content: ""; opacity: .72; }
+.issueFooterRule { display: grid; height: 8px; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 17px; }
+.issueFooterRule i:nth-child(1) { background: var(--exp-work); }
+.issueFooterRule i:nth-child(2) { background: var(--exp-life); }
+.issueFooterRule i:nth-child(3) { background: var(--exp-photo); }
+.issueFooterMeta,.issueFooterColophon { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 20px; font: 500 8px/1.35 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+.issueFooterMeta { padding-bottom: 12px; border-bottom: 1px solid var(--exp-ink); }
+.issueFooterMain { position: relative; z-index: 2; display: grid; grid-template-columns: 170px minmax(0,1fr) auto; align-items: end; gap: 34px; padding: 32px 0 28px; }
+.issueFooterMain p { margin: 0; color: #607a89; font: 500 9px/1.45 var(--font-mono); letter-spacing: .16em; }
+.issueFooterMain h2 { margin: 0; font: 400 clamp(38px,4.3vw,72px)/.9 Georgia,serif; letter-spacing: -.05em; }
+.issueFooterMain h2 em { color: #8b665f; font-weight: 400; }
+.issueFooterMain a { display: inline-flex; min-height: 44px; align-items: center; gap: 22px; padding: 11px 14px; border: 1px solid var(--exp-ink); color: #fffaf3; background: var(--exp-ink); font: 500 8px/1 var(--font-mono); letter-spacing: .12em; text-decoration: none; }
+.issueFooterMain a:hover,.issueFooterMain a:focus-visible { color: var(--exp-ink); background: var(--exp-photo); }
+.issueFooterMain a span { font-size: 16px; }
+.issueFooterColophon { padding-top: 13px; border-top: 4px double var(--exp-ink); }
+
+@media (max-width:900px) {
+  .issueFooter { padding: 22px 16px 19px; border-bottom-width: 7px; }
+  .issueFooterMeta span:last-child { display: none; }
+  .issueFooterMain { display: block; padding: 24px 0 20px; }
+  .issueFooterMain p { margin-bottom: 13px; }
+  .issueFooterMain h2 { font-size: clamp(36px,10.5vw,54px); line-height: .92; }
+  .issueFooterMain a { width: fit-content; margin-top: 23px; }
+  .issueFooterColophon { align-items: flex-start; flex-direction: column; gap: 5px; padding-right: 80px; font-size: 6px; }
+}

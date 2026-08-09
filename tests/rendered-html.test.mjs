@@ -63,6 +63,8 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /<title>The Morii Edition · Long Experiment<\/title>/i);
   assert.match(html, /aria-label="长页章节目录"/);
   assert.match(html, /THE MORII EDITION/);
+  assert.match(html, /MORII’S/);
+  assert.match(html, /A PERSONAL EDITION · WRITTEN IN MOTION/);
   assert.match(html, /id="cover"/);
   assert.match(html, /id="work"/);
   assert.match(html, /id="life"/);
@@ -70,6 +72,9 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /Ambition,/);
   assert.match(html, /Life, in the margins\./);
   assert.match(html, /Proof that we were here\./);
+  assert.match(html, /END OF/);
+  assert.match(html, /Some things are built\./);
+  assert.match(html, /THANK YOU FOR READING/);
   assert.equal((html.match(/data-text-type="chapter-transition"/g) ?? []).length, 3);
   assert.equal((html.match(/NEXT CHAPTER/g) ?? []).length, 0);
   assert.doesNotMatch(html, /data-falling-text/);
