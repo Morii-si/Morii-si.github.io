@@ -101,6 +101,15 @@ export function LifeNotesExperience() {
   }, []);
 
   useEffect(() => {
+    for (const note of lifeNotes) {
+      const firstPhoto = note.photos?.[0];
+      if (!firstPhoto) continue;
+      const image = new Image();
+      image.src = firstPhoto.src;
+    }
+  }, []);
+
+  useEffect(() => {
     const stage = stageRef.current;
     if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
