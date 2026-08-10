@@ -49,10 +49,10 @@ function CibaoWalk() {
       route
         .addLabel("walk-right", 0)
         .set(walker, { x: edgeLeft, scaleX: 1 }, "walk-right")
-        .to(walker, { x: edgeRight, duration: 5.88, ease: "none" }, "walk-right")
+        .to(walker, { x: edgeRight, duration: 14, ease: "none" }, "walk-right")
         .addLabel("walk-left", ">+=.35")
         .set(walker, { x: edgeRight, scaleX: -1 }, "walk-left")
-        .to(walker, { x: edgeLeft, duration: 5.88, ease: "none" }, "walk-left");
+        .to(walker, { x: edgeLeft, duration: 14, ease: "none" }, "walk-left");
 
       return () => route.kill();
     }, track);
@@ -61,7 +61,7 @@ function CibaoWalk() {
   }, []);
 
   return (
-    <div ref={trackRef} className={styles.cibaoTrack} aria-hidden="true" data-cibao-walk="true">
+    <div ref={trackRef} className={styles.cibaoTrack} aria-hidden="true" data-cibao-walk="true" data-cibao-track="viewport-inner" data-walk-duration="14">
       <div ref={walkerRef} className={styles.cibaoWalker}>
         <img className={styles.cibaoMotion} src="/design-assets/cibao-walk-v1/cibao-walk-cycle.webp" alt="" draggable={false} />
         <img className={styles.cibaoStill} src="/design-assets/cibao-walk-v1/frame-01.png" alt="" draggable={false} />
