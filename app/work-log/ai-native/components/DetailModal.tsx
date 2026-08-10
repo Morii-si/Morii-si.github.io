@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, ChevronLeft, ChevronRight, MapPin, Calendar, Briefcase, Award, Cpu, Quote } from 'lucide-react';
+import { X, ChevronLeft, ChevronRight, MapPin, Calendar, Briefcase, Cpu, Quote } from 'lucide-react';
 import { WorkLogItem } from '../types';
 import { soundFX } from '../utils/sound';
 
@@ -120,19 +120,19 @@ export const DetailModal: React.FC<DetailModalProps> = ({
           {/* Description */}
           <div className="mt-6 pt-4 border-t border-[#1c1917]/20">
             <h3 className="text-sm font-bold text-[#1c1917] mb-2 flex items-center gap-1.5">
-              <span>📌</span> 经历概述
+              <span>◆</span> FIELD NOTE
             </h3>
             <p className="text-xs sm:text-sm text-[#222] leading-relaxed whitespace-pre-line">
               {item.description}
             </p>
           </div>
 
-          {/* Core Responsibilities & Key Achievements */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+          {/* Core Responsibilities */}
+          <div className="mt-6">
             <div className="bg-[#FFFBEB] p-3.5 rounded-xs border border-[#1c1917]">
               <h3 className="text-sm font-bold text-[#1c1917] mb-2 flex items-center gap-1.5">
                 <Briefcase className="w-4 h-4 text-[#2563EB]" />
-                关键镜头
+                PROJECTS &amp; IMPACT
               </h3>
               <ul className="space-y-1.5 text-xs sm:text-sm text-[#333] list-disc list-inside">
                 {item.responsibilities.map((resp, idx) => (
@@ -143,26 +143,13 @@ export const DetailModal: React.FC<DetailModalProps> = ({
               </ul>
             </div>
 
-            <div className="bg-[#FFFBEB] p-3.5 rounded-xs border border-[#1c1917]">
-              <h3 className="text-sm font-bold text-[#1c1917] mb-2 flex items-center gap-1.5">
-                <Award className="w-4 h-4 text-[#D97706]" />
-                这一站，我带走了
-              </h3>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-[#333] list-disc list-inside">
-                {item.keyAchievements.map((achieve, idx) => (
-                  <li key={idx} className="leading-snug">
-                    {achieve}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
 
           {/* Tech Stack / Capability Tags */}
           <div className="mt-6 pt-4 border-t border-[#1c1917]/20">
             <h3 className="text-xs font-bold text-[#1c1917] mb-2 flex items-center gap-1.5 font-mono-tag">
               <Cpu className="w-3.5 h-3.5 text-[#607A89]" />
-              CAPABILITIES & STACK
+              INSIGHTS
             </h3>
             <div className="flex flex-wrap gap-2">
               {item.techStack.map((tech, idx) => (

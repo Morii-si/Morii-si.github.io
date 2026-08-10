@@ -220,7 +220,7 @@ function CareerDetailCard({ item, onOpenDetail }: { item: WorkLogItem; onOpenDet
       </section>
 
       <section className="absolute inset-x-5 bottom-5 border-t border-[#1c1917]/15 pt-3">
-        <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#607A89]">SKILLS</h3>
+        <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#607A89]">INSIGHTS</h3>
         <div className="flex flex-wrap gap-1.5">
           {(item.techStack || []).slice(0, 4).map((skill) => <span key={skill} className="border border-[#777] px-2 py-1 font-mono-tag text-[9px] font-bold">{skill}</span>)}
         </div>
