@@ -485,10 +485,11 @@ export function LongExpExperience() {
       .set(cursorTwo, { autoAlpha: 1 }, cursor + .2);
     cursor += .46;
     typeLine(INTRO_LINES[1], lineTwo);
+    timeline.to(carriage, { x: 0, duration: .36, ease: "power3.inOut" }, cursor + .04);
     timeline.call(() => {
       typewriterSound?.dispose();
       setOpeningStage("ready");
-    }, undefined, cursor + .18);
+    }, undefined, cursor + .44);
 
     return () => {
       timeline.kill();
