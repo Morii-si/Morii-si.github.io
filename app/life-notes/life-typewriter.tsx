@@ -25,7 +25,7 @@ export function LifeTypewriter({ text, instant = false }: { text: string; instan
 
   return (
     <p className="life-typewriter">
-      <span>{visibleText}</span>
+      <span className="life-typewriter__text">{visibleText}</span>
       <span className="life-typewriter__cursor" aria-hidden="true">_</span>
     </p>
   );

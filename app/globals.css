@@ -492,12 +492,14 @@ img { display: block; max-width: 100%; }
 .life-detail__copy { align-self: stretch; padding: 7px 0 0 10px; }
 .life-detail__kicker { margin: 0 0 9px; color: #b34c61; font: 900 9px var(--font-mono); letter-spacing: .15em; }
 .life-detail h2 { max-width: 570px; margin: 0; font: italic 900 clamp(27px,2.3vw,39px)/.96 var(--font-serif); letter-spacing: -.035em; }
-.life-typewriter { min-height: 72px; max-width: 720px; margin: 16px 0 0; font: 600 15px/1.62 var(--font-cjk-kai); letter-spacing: .025em; }
+.life-typewriter { min-height: 72px; max-width: 720px; margin: 12px 0 0; font: 600 14px/1.52 var(--font-cjk-kai); letter-spacing: .018em; }
+.life-typewriter__text { white-space: pre-line; }
 .life-typewriter__cursor { display: inline-block; margin-left: 2px; color: #b34c61; font-family: var(--font-mono); animation: life-cursor-blink .82s steps(1,end) infinite; }
 @keyframes life-cursor-blink { 50% { opacity: 0; } }
 .life-detail__prompt { display: flex; grid-column: 1 / -1; align-items: center; justify-content: center; gap: 22px; color: #705c5d; text-align: left; }
 .life-detail__prompt span { color: #c25c68; font: italic 900 48px/.9 var(--font-serif); }
 .life-detail__prompt p { margin: 0; font: 600 14px/1.6 var(--font-cjk-kai); }
+.life-detail__prompt p { max-width: 880px; }.life-detail__prompt strong { display: inline-block; margin-bottom: 4px; font-weight: 800; letter-spacing: .16em; }.life-detail__prompt em { display: inline-block; margin-top: 7px; color: var(--life-accent); font: 900 9px var(--font-mono); letter-spacing: .14em; }
 .life-detail__media { display: grid; min-width: 0; place-items: center; }
 .life-photo-stack { position: relative; width: 246px; height: 205px; perspective: 900px; }
 .life-detail--record .life-photo-stack { width: 205px; height: 180px; }

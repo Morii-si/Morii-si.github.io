@@ -14,6 +14,7 @@ type LifeNote = {
   artwork: string;
   alt: string;
   glow: string;
+  label?: string;
   title: string;
   copy: string;
   photos?: StackPhoto[];
@@ -25,8 +26,8 @@ const lifeNotes: LifeNote[] = [
     artwork: "/life-football-romantic-v2.png",
     alt: "手绘黑白足球",
     glow: "#d9c2d2",
-    title: "把期待留到终场哨",
-    copy: "主队是皇家马德里。喜欢足球，是因为终场哨响前，局面永远还没有被写死；那些补时、逆转和远征，把‘相信’变成一件很具体的事。",
+    title: "总还有下一场值得等",
+    copy: "本科毕业论文答辩版的致谢里，我很认真地写过：\n\n“谢谢皇家马德里。你们让我始终有期待，许愿我会在不久的将来踏足伯纳乌。”\n\n那时距离欧冠决赛还有66小时。现在回头看，喜欢皇马大概就是这样。见过补时、逆转，也见过0–4以后第二天照常生活（但还是会痛）。我喜欢的从来不只是赢球，是无论眼下怎样，总还有下一场值得等。",
     photos: [
       { src: "/life-notes/football-1.jpg", alt: "2024 年皇家马德里温布利巴士插画" },
       { src: "/life-notes/football-2.jpg", alt: "皇家马德里球员在球场庆祝" },
@@ -39,8 +40,9 @@ const lifeNotes: LifeNote[] = [
     artwork: "/life-record-romantic-v2.png",
     alt: "粉色唱片标签的手绘黑胶",
     glow: "#e3bcc6",
-    title: "粤语歌替时间留声",
-    copy: "粤语歌像一套私人时间坐标。杨千嬅的《火鸟》和《再见二丁目》总在歌单最前面，也把不同年份的心情重新送回耳边。",
+    label: "MUSIC",
+    title: "用歌记事情",
+    copy: "杨千嬅是我最喜欢的歌手。\n\n我很早就习惯用歌记事情。某一年的夏天、香港回机场的路、出租车里突然响起的粤语歌，后来都和旋律长在了一起。\n\n港乐很少把情绪讲得太满。一句词拐几个弯，真正介意的东西还藏在后面。听得久了，我好像也越来越能感受到那些没有直接说出口的部分。",
     photos: [
       { src: "/life-notes/record-1.jpg", alt: "杨千嬅演唱会的深蓝色舞台" },
       { src: "/life-notes/record-2.jpg", alt: "夜晚的芬梨道" },
@@ -52,16 +54,16 @@ const lifeNotes: LifeNote[] = [
     artwork: "/life-ticket-romantic-v2.png",
     alt: "带粉色蝴蝶结的手绘机票",
     glow: "#c7d8e3",
-    title: "下一程，写在登机牌背面",
-    copy: "喜欢旅行、摄影和记录。机票不是为了抵达一个更远的地方，而是提醒自己不断换一种视角，看天气、街道和陌生人的日常。",
+    title: "感受每座城市的呼吸",
+    copy: "我喜欢旅行，喜欢感受每座城市的呼吸。\n\n喜欢陌生的天气、街道和日常，也喜欢某一天突然发现，原来生活还可以这样展开。",
   },
   {
     id: "cibao",
     artwork: "/life-cibao-romantic-v2.png",
     alt: "戴粉色蝴蝶结的手绘白色比熊",
     glow: "#f0c9cc",
-    title: "瓷宝，五岁的生活主编",
-    copy: "瓷宝是一只五岁的小比熊。她负责把忙碌切成散步、摸摸头和突然大笑的短句，也让每一天都保留一点柔软的版面。",
+    title: "我很爱她，高山低谷",
+    copy: "瓷宝五岁了。和小狗生活很久，会发现她其实每天都在说很多话：今天想靠近一点，哪里不舒服，什么时候只需要安安静静陪着。\n\n我很爱她，高山低谷。",
     photos: [
       { src: "/life-notes/cibao-1.jpg", alt: "坐在粉色推车里的瓷宝" },
       { src: "/life-notes/cibao-2.jpg", alt: "在绿色椅子上被摸鼻子的瓷宝" },
@@ -177,7 +179,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
               title="LIFE,"
               accentTitle="OFF THE CLOCK"
               titleId="life-remix-title"
-              description="The softer evidence of a life being lived—hover to read, click to keep."
+              description="THE THINGS I LOVE HAVE QUIETLY SHAPED THE WAY I SEE."
             />
 
             <section ref={stageRef} className="life-object-stage" aria-label="四件私藏物件的互动舞台">
@@ -214,7 +216,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                 {activeNote ? (
                   <>
                     <div className="life-detail__copy">
-                      <p className="life-detail__kicker">{selectedId === activeNote.id ? "PINNED NOTE" : "FIELD NOTE"} · {activeNote.id.toUpperCase()}</p>
+                      <p className="life-detail__kicker">{selectedId === activeNote.id ? "PINNED NOTE" : "FIELD NOTE"} · {activeNote.label ?? activeNote.id.toUpperCase()}</p>
                       <h2>{activeNote.title}</h2>
                       <LifeTypewriter key={activeNote.id} text={activeNote.copy} instant={selectedId === activeNote.id} />
                     </div>
@@ -222,7 +224,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                     {activeNote.id === "record" && <MusicPlayer />}
                   </>
                 ) : (
-                  <div className="life-detail__prompt"><span>01—04</span><p>把鼠标停在一件物品上，读一段生活旁注。<br />点击后，故事和照片会留在版面上。</p></div>
+                  <div className="life-detail__prompt"><span>01—04</span><p><strong>球赛　港乐　旅行　小狗</strong><br />最开始只是喜欢。后来才发现，它们陪我走过很多年份，也慢慢变成了我理解世界的方式：怎样期待，怎样感受，怎样走进陌生的地方，又怎样把一份爱放进很长的时间里。<br /><em>HOVER TO READ · CLICK TO KEEP</em></p></div>
                 )}
               </section>
             </section>
