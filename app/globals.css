@@ -290,7 +290,7 @@ img { display: block; max-width: 100%; }
 .diary-feature__index { align-self: start; padding-top: 23px; font: 900 22px var(--font-mono); }
 .diary-feature__index span { color: var(--diary-red); }.diary-feature__index i { color: #696159; font-style: normal; }
 .diary-feature__photo { display: grid; place-items: center; min-width: 0; min-height: 0; height: 100%; overflow: clip; perspective: 900px; }
-.diary-feature__photo img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; backface-visibility: hidden; filter: drop-shadow(9px 13px 12px rgba(44,34,25,.26)); transform-style: preserve-3d; transition: filter .28s ease; }
+.diary-feature__photo img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; filter: drop-shadow(9px 13px 12px rgba(44,34,25,.26)); transition: filter .28s ease; }
 .diary-feature__photo:hover img { filter: drop-shadow(12px 17px 15px rgba(44,34,25,.24)); }
 .diary-feature__balance { display: block; }
 .diary-upload-backdrop { position: fixed; z-index: 120; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(26,20,16,.49); backdrop-filter: blur(4px); }
@@ -321,7 +321,6 @@ img { display: block; max-width: 100%; }
   .story-window__character { animation: story-idle 3.1s ease-in-out infinite alternate; }
   .story-entry--life .story-window__character { animation-duration: 3.45s; }
   .story-entry--photo .story-window__character { animation-duration: 3.8s; }
-  .diary-feature__photo img { will-change: transform; }
 }
 
 .annotation-target { cursor: crosshair; }

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { gsap } from "gsap";
 import { ChapterTitleBar } from "../chapter-title-bar";
 
 type DiaryEntry = {
@@ -131,7 +130,6 @@ export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
   const [fileInputKey, setFileInputKey] = useState(0);
   const paperRef = useRef<HTMLElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
-  const originalPhotoRef = useRef<HTMLImageElement>(null);
   const shouldScrollStripRef = useRef(false);
 
   useEffect(() => {
@@ -171,50 +169,6 @@ export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
     const active = stripRef.current?.querySelector<HTMLButtonElement>(".diary-thumb.is-selected");
     active?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   }, [selectedId]);
-
-  useEffect(() => {
-    const photo = originalPhotoRef.current;
-    if (!photo) return;
-
-    const motion = gsap.matchMedia();
-    motion.add("(prefers-reduced-motion: no-preference)", () => {
-      const breath = gsap.fromTo(photo, {
-        scale: .982,
-        yPercent: .18,
-        rotationX: .18,
-        rotationY: -.45,
-      }, {
-        scale: 1,
-        yPercent: -.18,
-        rotationX: -.18,
-        rotationY: .45,
-        duration: 4.6,
-        ease: "sine.inOut",
-        repeat: -1,
-        yoyo: true,
-        transformOrigin: "50% 50%",
-        force3D: true,
-      });
-      const frame = photo.parentElement;
-      let isInView = true;
-      const visibilityObserver = frame && "IntersectionObserver" in window
-        ? new IntersectionObserver(([entry]) => {
-          isInView = entry.isIntersecting;
-          isInView && !document.hidden ? breath.resume() : breath.pause();
-        }, { threshold: .05 })
-        : null;
-      if (frame) visibilityObserver?.observe(frame);
-      const syncWithPageVisibility = () => !document.hidden && isInView ? breath.resume() : breath.pause();
-      document.addEventListener("visibilitychange", syncWithPageVisibility);
-
-      return () => {
-        visibilityObserver?.disconnect();
-        document.removeEventListener("visibilitychange", syncWithPageVisibility);
-      };
-    });
-
-    return () => motion.revert();
-  }, []);
 
   const scrollStrip = (direction: "previous" | "next") => {
     stripRef.current?.scrollBy({ left: direction === "next" ? 520 : -520, behavior: "smooth" });
@@ -330,7 +284,7 @@ export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
 
             {selected && <section className="diary-feature" aria-live="polite">
               <div className="diary-feature__index"><span>{String(entries.findIndex((entry) => entry.id === selected.id) + 1).padStart(3, "0")}</span><i> / {String(entries.length).padStart(3, "0")}</i></div>
-              <div className="diary-feature__photo"><img ref={originalPhotoRef} src={selected.photoUrl} alt={selected.title || "Photo diary original"} /></div>
+              <div className="diary-feature__photo"><img src={selected.photoUrl} alt={selected.title || "Photo diary original"} /></div>
               <i className="diary-feature__balance" aria-hidden="true" />
             </section>}
           </main>
