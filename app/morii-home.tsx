@@ -174,7 +174,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
           <section className="editorial-grid">
             <article className="column column-one">
               <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning emerging model capabilities into experiences people can feel</p></div>
-              <div className="paper-card principle"><h3>✦ HOW I BUILD AI-NATIVE PRODUCTS</h3><blockquote>“Learn fast. Define the problem. Map the system. Test assumptions. Close the loop.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
+              <div className="paper-card principle"><h3><span aria-hidden="true">✦</span> HOW I BUILD AI-NATIVE PRODUCTS</h3><blockquote>“Learn fast. Define the problem. Map the system. Test assumptions. Close the loop.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
               <div className="paper-card timeline story-entry story-entry--work">
                 <StoryWindow character="work" label="OPEN WORK LOG" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" />
                 <h3>FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK</h3>
@@ -190,7 +190,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
 
             <div className="right-columns">
               <div className="upper-grid">
-                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; SYSTEMS THINKING</h2><p>→ finance-trained, framework-driven</p></div><div className="paper-card finance"><i className="finance-bookmark" aria-hidden="true" /><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>本科做过投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
+                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; SYSTEMS THINKING</h2><p>→ finance-trained, framework-driven</p></div><div className="paper-card finance"><i className="finance-bookmark" aria-hidden="true" /><h3>▤ &nbsp; HOW I LEARNED TO READ A BUSINESS</h3><ul><li><strong>金融是我理解商业的起点</strong><ul><li>上海交大安泰 × 高金金融本硕，也在投研实习里看过消费、大健康和科技</li></ul></li><li><strong>看得越多，越习惯把问题放回完整的系统里</strong><ul><li>从市场、用户、竞争到单位经济，一层层拆解一门生意</li></ul></li><li><strong>再把零散的观察慢慢整理成框架</strong><ul><li>判断产品机会、商业化路径能不能走得更远</li></ul></li></ul></div></article>
                 <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><section className="paper-card life story-entry story-entry--life"><StoryWindow character="life" label="OPEN LIFE NOTES" href="/life-notes" ariaLabel="进入 Life Notes 生活手记分页" /><h3>◆ LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球</strong></li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目 <svg className="life-wave" viewBox="0 0 136 24" aria-hidden="true"><path d="M1 13h13l3-7 5 15 5-19 5 17 4-8 4 4h8l3-7 5 12 5-17 6 18 5-10 5 5h11l4-8 5 13 5-17 5 16 4-7h14" /></svg></li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></section></article>
               </div>
 

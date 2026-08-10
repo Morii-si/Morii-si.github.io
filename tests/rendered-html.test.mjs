@@ -29,6 +29,10 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK/);
   assert.match(html, /BUSINESS &amp; SYSTEMS THINKING/);
   assert.match(html, /finance-trained, framework-driven/);
+  assert.match(html, /HOW I LEARNED TO READ A BUSINESS/);
+  assert.match(html, /金融是我理解商业的起点/);
+  assert.match(html, /看得越多，越习惯把问题放回完整的系统里/);
+  assert.match(html, /再把零散的观察慢慢整理成框架/);
   assert.match(html, /LIFE OUTSIDE THE DECK/);
   assert.match(html, /<a href="\/work-log" class="story-window__label story-window__label--link"/);
   assert.match(html, /<a href="\/life-notes" class="story-window__label story-window__label--link"/);
