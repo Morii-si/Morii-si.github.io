@@ -630,11 +630,7 @@ export function LongExpExperience() {
     const typingPaper = typingPaperRef.current;
     const frontPage = frontPageRef.current;
     const foldSheet = foldSheetRef.current;
-    const foldBase = foldBaseRef.current;
-    const foldLeft = foldLeftRef.current;
-    const foldRight = foldRightRef.current;
-    const foldBottom = foldBottomRef.current;
-    if (!overlay || !machine || !typingPaper || !frontPage || !foldSheet || !foldBase || !foldLeft || !foldRight || !foldBottom) return;
+    if (!overlay || !machine || !typingPaper || !frontPage || !foldSheet) return;
 
     window.scrollTo({ top: 0, behavior: "auto" });
     if (motionProfileRef.current.reduceMotion) {
@@ -644,19 +640,20 @@ export function LongExpExperience() {
 
     const mobile = motionProfileRef.current.mobile;
     let settleFrame = 0;
-    gsap.set(frontPage, { autoAlpha: 0, scale: mobile ? .992 : .985, y: mobile ? 4 : 10, force3D: true, willChange: "transform,opacity" });
-    gsap.set(foldSheet, { display: "block", autoAlpha: 0, scaleX: .12, scaleY: .08, rotationX: mobile ? -48 : -72, y: mobile ? 34 : 64, transformOrigin: "50% 50%", transformPerspective: 1700, force3D: true, willChange: "transform,opacity" });
-    gsap.set([foldBase, foldLeft, foldRight, foldBottom], { autoAlpha: 1, force3D: true, willChange: "transform,opacity" });
-    gsap.set(foldLeft, { rotationY: 0, transformOrigin: "100% 50%" });
-    gsap.set(foldRight, { rotationY: 0, transformOrigin: "0% 50%" });
-    gsap.set(foldBottom, { rotationX: 0, transformOrigin: "50% 0%" });
+    gsap.set(frontPage, {
+      autoAlpha: 0,
+      clipPath: mobile ? "inset(47% 8% 47% 8%)" : "inset(47% 22% 47% 22%)",
+      scale: mobile ? .992 : .985,
+      y: mobile ? 4 : 10,
+      force3D: true,
+      willChange: "clip-path,transform,opacity",
+    });
+    gsap.set(foldSheet, { display: "none" });
 
     const timeline = gsap.timeline({
       defaults: { ease: "power3.inOut" },
       onComplete: () => {
-        gsap.set(frontPage, { clearProps: "transform,opacity,visibility,willChange" });
-        gsap.set(foldSheet, { display: "none", clearProps: "transform,opacity,visibility,willChange" });
-        gsap.set([foldBase, foldLeft, foldRight, foldBottom], { clearProps: "transform,opacity,visibility,willChange" });
+        gsap.set(frontPage, { clearProps: "clipPath,transform,opacity,visibility,willChange" });
         settleFrame = window.requestAnimationFrame(() => setOpeningStage("settled"));
       },
     });
@@ -666,16 +663,10 @@ export function LongExpExperience() {
       .to(`.${styles.openingButton}`, { autoAlpha: 0, y: 12, duration: .16, ease: "power2.in" }, "release")
       .to(machine, { y: 180, scale: .91, rotationX: mobile ? 8 : 16, autoAlpha: 0, duration: .38, ease: "power3.in" }, "release+=.02")
       .to(typingPaper, { y: -160, scale: 1.15, rotationZ: -.7, autoAlpha: 0, duration: .4, ease: "power3.in" }, "release")
-      .to(overlay, { autoAlpha: 0, duration: .3, ease: "power2.out" }, .18)
-      .to(foldSheet, { autoAlpha: 1, scaleX: 1, scaleY: .18, rotationX: mobile ? -24 : -42, y: mobile ? 14 : 28, duration: .44, ease: "power4.inOut" }, .18)
-      .to(foldSheet, { scaleY: 1, rotationX: 0, y: 0, duration: .58, ease: "power4.out" }, .46)
-      .to(foldLeft, { rotationY: mobile ? -158 : -176, xPercent: -7, autoAlpha: 0, duration: .52 }, .66)
-      .to(foldRight, { rotationY: mobile ? 158 : 176, xPercent: 7, autoAlpha: 0, duration: .52 }, .66)
-      .to(frontPage, { autoAlpha: 1, scale: mobile ? 1.006 : 1.012, y: mobile ? -3 : -6, duration: .42, ease: "power2.out" }, .82)
-      .to(foldBottom, { rotationX: mobile ? 158 : 178, yPercent: 7, autoAlpha: 0, duration: .54 }, .9)
-      .to(foldBase, { autoAlpha: 0, duration: .32, ease: "power2.out" }, 1.02)
-      .to(foldSheet, { autoAlpha: 0, duration: .3, ease: "power2.out" }, 1.08)
-      .to(frontPage, { scale: 1, y: 0, duration: .44, ease: "back.out(1.55)" }, 1.08);
+      .to(frontPage, { autoAlpha: 1, duration: .16, ease: "power2.out" }, .14)
+      .to(frontPage, { clipPath: "inset(0% 0% 0% 0%)", scale: mobile ? 1.004 : 1.008, y: mobile ? -2 : -4, duration: .82, ease: "power4.inOut" }, .14)
+      .to(overlay, { autoAlpha: 0, duration: .58, ease: "power2.inOut" }, .18)
+      .to(frontPage, { scale: 1, y: 0, duration: .32, ease: "power2.out" }, .82);
 
     return () => {
       timeline.kill();
