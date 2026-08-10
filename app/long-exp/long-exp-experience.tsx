@@ -7,7 +7,7 @@ import styles from "./long-exp.module.css";
 
 const INTRO_LINES = ["I'm Morii — building with AI,", "collecting the rest of life.", "Open the edition — there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
-const TYPE_INTERVAL = .144;
+const TYPE_INTERVAL = .072;
 const KEY_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
   ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
