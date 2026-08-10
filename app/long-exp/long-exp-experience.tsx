@@ -642,18 +642,17 @@ export function LongExpExperience() {
     let settleFrame = 0;
     gsap.set(frontPage, {
       autoAlpha: 0,
-      clipPath: mobile ? "inset(47% 8% 47% 8%)" : "inset(47% 22% 47% 22%)",
       scale: mobile ? .992 : .985,
       y: mobile ? 4 : 10,
       force3D: true,
-      willChange: "clip-path,transform,opacity",
+      willChange: "transform,opacity",
     });
     gsap.set(foldSheet, { display: "none" });
 
     const timeline = gsap.timeline({
       defaults: { ease: "power3.inOut" },
       onComplete: () => {
-        gsap.set(frontPage, { clearProps: "clipPath,transform,opacity,visibility,willChange" });
+        gsap.set(frontPage, { clearProps: "transform,opacity,visibility,willChange" });
         settleFrame = window.requestAnimationFrame(() => setOpeningStage("settled"));
       },
     });
@@ -663,10 +662,8 @@ export function LongExpExperience() {
       .to(`.${styles.openingButton}`, { autoAlpha: 0, y: 12, duration: .16, ease: "power2.in" }, "release")
       .to(machine, { y: 180, scale: .91, rotationX: mobile ? 8 : 16, autoAlpha: 0, duration: .38, ease: "power3.in" }, "release+=.02")
       .to(typingPaper, { y: -160, scale: 1.15, rotationZ: -.7, autoAlpha: 0, duration: .4, ease: "power3.in" }, "release")
-      .to(frontPage, { autoAlpha: 1, duration: .16, ease: "power2.out" }, .14)
-      .to(frontPage, { clipPath: "inset(0% 0% 0% 0%)", scale: mobile ? 1.004 : 1.008, y: mobile ? -2 : -4, duration: .82, ease: "power4.inOut" }, .14)
-      .to(overlay, { autoAlpha: 0, duration: .58, ease: "power2.inOut" }, .18)
-      .to(frontPage, { scale: 1, y: 0, duration: .32, ease: "power2.out" }, .82);
+      .to(frontPage, { autoAlpha: 1, scale: 1, y: 0, duration: .68, ease: "power2.out" }, .12)
+      .to(overlay, { autoAlpha: 0, duration: .64, ease: "power2.inOut" }, .16);
 
     return () => {
       timeline.kill();
