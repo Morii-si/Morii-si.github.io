@@ -16,6 +16,42 @@ const KEY_ROWS = [
 
 type OpeningStage = "typing" | "ready" | "unfolding" | "settled";
 
+function createTypewriterSound() {
+  const AudioContextClass = window.AudioContext;
+  if (!AudioContextClass) return null;
+
+  const context = new AudioContextClass();
+  const unlock = () => { void context.resume(); };
+  window.addEventListener("pointerdown", unlock, { once: true });
+  window.addEventListener("keydown", unlock, { once: true });
+
+  const strike = (character: string) => {
+    if (context.state !== "running") void context.resume();
+    if (context.state !== "running") return;
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.type = "square";
+    oscillator.frequency.setValueAtTime(character === " " ? 92 : 128 + Math.random() * 22, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(character === " " ? 0.018 : 0.026, now + .004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + (character === " " ? .065 : .045));
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    oscillator.start(now);
+    oscillator.stop(now + .07);
+  };
+
+  return {
+    strike,
+    dispose: () => {
+      window.removeEventListener("pointerdown", unlock);
+      window.removeEventListener("keydown", unlock);
+      if (context.state !== "closed") void context.close();
+    },
+  };
+}
+
 function keyForCharacter(character: string) {
   if (character === "，" || character === ",") return ",";
   if (character === ".") return ".";
@@ -98,7 +134,7 @@ function TypewriterOpening({
   if (stage === "settled") return null;
 
   return (
-    <div ref={overlayRef} className={styles.opening} aria-label="Welcome to The Morii Edition">
+    <div ref={overlayRef} className={styles.opening} aria-label="Welcome to The Morii Edition" data-typewriter-sound="mechanical-soft">
       <div className={styles.openingGrain} aria-hidden="true" />
       <p className={styles.openingMeta}>THE MORII EDITION&nbsp;&nbsp;·&nbsp;&nbsp;LETTER NO. 01</p>
       <div ref={machineRef} className={styles.typewriterScene}>
@@ -410,6 +446,7 @@ export function LongExpExperience() {
 
     lineOne.textContent = "";
     lineTwo.textContent = "";
+    const typewriterSound = createTypewriterSound();
     const keys = Array.from(opening.querySelectorAll<HTMLElement>("[data-key]"));
     const setActiveKey = (key: string | null) => {
       keys.forEach((element) => { element.dataset.active = element.dataset.key === key ? "true" : "false"; });
@@ -431,6 +468,7 @@ export function LongExpExperience() {
           .call(() => {
             target.textContent += character;
             setActiveKey(key);
+            typewriterSound?.strike(character);
           }, undefined, at)
           .to(carriage, { x: Math.max(-56, 18 - (index + 1) * 3.2), duration: .075, ease: "power2.out", overwrite: "auto" }, at)
           .fromTo(typebar, { rotation: -18, y: 0 }, { rotation: 9, y: -5, duration: .046, repeat: 1, yoyo: true, ease: "power1.inOut", immediateRender: false }, at)
@@ -447,10 +485,14 @@ export function LongExpExperience() {
       .set(cursorTwo, { autoAlpha: 1 }, cursor + .2);
     cursor += .46;
     typeLine(INTRO_LINES[1], lineTwo);
-    timeline.call(() => setOpeningStage("ready"), undefined, cursor + .18);
+    timeline.call(() => {
+      typewriterSound?.dispose();
+      setOpeningStage("ready");
+    }, undefined, cursor + .18);
 
     return () => {
       timeline.kill();
+      typewriterSound?.dispose();
       setActiveKey(null);
     };
   }, []);

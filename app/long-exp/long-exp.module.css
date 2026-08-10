@@ -55,7 +55,7 @@
 
 .typewriterScene { position: absolute; top: 48%; left: 50%; width: min(760px,92vw); height: min(650px,76vh); transform: translate(-50%,-50%); transform-style: preserve-3d; }
 .deskShadow { position: absolute; right: 5%; bottom: 35px; left: 5%; height: 70px; border-radius: 50%; background: rgba(0,0,0,.72); filter: blur(24px); transform: scaleY(.42); }
-.typewriter { position: absolute; right: 0; bottom: 62px; left: 0; width: min(680px,100%); height: 342px; margin: auto; transform-style: preserve-3d; }
+.typewriter { position: absolute; right: 0; bottom: 62px; left: 0; width: min(680px,100%); height: 342px; margin: auto; transform: scale(.86); transform-origin: 50% 100%; transform-style: preserve-3d; }
 .typewriter::before {
   position: absolute;
   z-index: 2;
@@ -84,8 +84,8 @@
   z-index: 2;
   bottom: 31px;
   left: 50%;
-  width: 416px;
-  height: 200px;
+  width: 500px;
+  height: 260px;
   padding: 28px 31px;
   overflow: hidden;
   border: 1px solid #c9baa5;
@@ -262,8 +262,8 @@
   .openingMeta { top: 22px; left: 22px; font-size: 7px; }
   .openingFooter { right: 22px; bottom: 18px; font-size: 6px; }
   .typewriterScene { top: 47%; width: 100vw; height: 610px; }
-  .typewriter { right: auto; bottom: 96px; left: 50%; width: 680px; margin: 0; transform: translateX(-50%) scale(.76); transform-origin: 50% 100%; }
-  .typewriterPaper { height: 270px; }
+  .typewriter { right: auto; bottom: 96px; left: 50%; width: 680px; margin: 0; transform: translateX(-50%) scale(.70); transform-origin: 50% 100%; }
+  .typewriterPaper { width: 480px; height: 300px; }
   .cibaoTrack { bottom: -34px; width: calc(100vw - 18px); height: 92px; }
   .cibaoWalker,.cibaoWalker img { width: 96px; height: 92px; }
   .openingButton { bottom: 44px; min-width: 230px; min-height: 48px; }
@@ -334,7 +334,7 @@
 
 @media (max-width:620px) {
   .typewriterScene { top: 45%; height: 560px; }
-  .typewriter { bottom: 108px; transform: translateX(-50%) scale(.61); }
+  .typewriter { bottom: 108px; transform: translateX(-50%) scale(.56); }
   .cibaoTrack { bottom: -14px; width: calc(100vw - 18px); height: 82px; }
   .cibaoWalker,.cibaoWalker img { width: 86px; height: 82px; }
   .openingButton { bottom: 50px; }
@@ -342,7 +342,7 @@
 
 @media (max-width:420px) {
   .typewriterScene { height: 535px; }
-  .typewriter { bottom: 112px; transform: translateX(-50%) scale(.52); }
+  .typewriter { bottom: 112px; transform: translateX(-50%) scale(.48); }
   .openingButton { min-width: calc(100% - 64px); }
 }
 

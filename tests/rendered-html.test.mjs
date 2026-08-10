@@ -28,6 +28,7 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /data-cibao-walk="true"/);
   assert.match(html, /data-cibao-track="viewport-inner"/);
   assert.match(html, /data-walk-duration="14"/);
+  assert.match(html, /data-typewriter-sound="mechanical-soft"/);
   assert.match(html, /cibao-walk-cycle\.webp/);
   assert.match(html, /THE MORII EDITION/);
   assert.match(html, /MORII’S/);
