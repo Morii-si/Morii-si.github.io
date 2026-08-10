@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
 
-const INTRO_LINES = ["I'm Morii — building with AI,", "collecting the rest of life.", "Open the edition — there's more between the lines."] as const;
+const INTRO_LINES = ["I'm Morii.", "Open the edition —", "there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
 const TYPE_INTERVAL = .072;
 const KEY_ROWS = [
