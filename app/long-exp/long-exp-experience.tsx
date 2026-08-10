@@ -5,7 +5,7 @@ import { gsap } from "gsap";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
 
-const INTRO_LINES = ["Hi，I'm Morii.", "Welcome to my edition."] as const;
+const INTRO_LINES = ["I'm Morii — building with AI,", "collecting the rest of life.", "Open the edition — there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
 const TYPE_INTERVAL = .144;
 const KEY_ROWS = [
@@ -21,6 +21,9 @@ function createTypewriterSound() {
   if (!AudioContextClass) return null;
 
   const context = new AudioContextClass();
+  const master = context.createGain();
+  master.gain.value = .42;
+  master.connect(context.destination);
   const unlock = () => { void context.resume(); };
   window.addEventListener("pointerdown", unlock, { once: true });
   window.addEventListener("keydown", unlock, { once: true });
@@ -29,21 +32,51 @@ function createTypewriterSound() {
     if (context.state !== "running") void context.resume();
     if (context.state !== "running") return;
     const now = context.currentTime;
+    const duration = character === " " ? .085 : .055;
+    const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
+    const samples = buffer.getChannelData(0);
+    for (let index = 0; index < samples.length; index += 1) samples[index] = (Math.random() * 2 - 1) * Math.exp(-index / (context.sampleRate * .014));
+    const noise = context.createBufferSource();
+    const filter = context.createBiquadFilter();
+    const gain = context.createGain();
+    noise.buffer = buffer;
+    filter.type = "bandpass";
+    filter.frequency.value = character === " " ? 165 : 420 + Math.random() * 180;
+    filter.Q.value = 1.8;
+    gain.gain.setValueAtTime(character === " " ? .24 : .32, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + duration);
+    noise.connect(filter).connect(gain).connect(master);
+    noise.start(now);
+
+    const metal = context.createOscillator();
+    const metalGain = context.createGain();
+    metal.type = "triangle";
+    metal.frequency.value = character === " " ? 104 : 188 + Math.random() * 28;
+    metalGain.gain.setValueAtTime(.12, now);
+    metalGain.gain.exponentialRampToValueAtTime(.001, now + .05);
+    metal.connect(metalGain).connect(master);
+    metal.start(now);
+    metal.stop(now + .055);
+  };
+
+  const carriageReturn = () => {
+    if (context.state !== "running") return;
+    const now = context.currentTime;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    oscillator.type = "square";
-    oscillator.frequency.setValueAtTime(character === " " ? 92 : 128 + Math.random() * 22, now);
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(character === " " ? 0.018 : 0.026, now + .004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + (character === " " ? .065 : .045));
-    oscillator.connect(gain);
-    gain.connect(context.destination);
+    oscillator.type = "sine";
+    oscillator.frequency.setValueAtTime(1180, now);
+    oscillator.frequency.exponentialRampToValueAtTime(760, now + .18);
+    gain.gain.setValueAtTime(.12, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + .24);
+    oscillator.connect(gain).connect(master);
     oscillator.start(now);
-    oscillator.stop(now + .07);
+    oscillator.stop(now + .25);
   };
 
   return {
     strike,
+    carriageReturn,
     dispose: () => {
       window.removeEventListener("pointerdown", unlock);
       window.removeEventListener("keydown", unlock);
@@ -115,8 +148,10 @@ function TypewriterOpening({
   typebarRef,
   lineOneRef,
   lineTwoRef,
+  lineThreeRef,
   cursorOneRef,
   cursorTwoRef,
+  cursorThreeRef,
   onOpen,
 }: {
   stage: OpeningStage;
@@ -127,8 +162,10 @@ function TypewriterOpening({
   typebarRef: React.RefObject<HTMLElement | null>;
   lineOneRef: React.RefObject<HTMLSpanElement | null>;
   lineTwoRef: React.RefObject<HTMLSpanElement | null>;
+  lineThreeRef: React.RefObject<HTMLSpanElement | null>;
   cursorOneRef: React.RefObject<HTMLElement | null>;
   cursorTwoRef: React.RefObject<HTMLElement | null>;
+  cursorThreeRef: React.RefObject<HTMLElement | null>;
   onOpen: () => void;
 }) {
   if (stage === "settled") return null;
@@ -145,9 +182,10 @@ function TypewriterOpening({
             <i className={`${styles.carriageKnob} ${styles.carriageKnobRight}`} />
             <div ref={paperRef} className={styles.typewriterPaper}>
               <span className={styles.paperHeader}>THE MORII EDITION / PERSONAL COPY</span>
-              <div className={styles.typedCopy} data-line-one={INTRO_LINES[0]} data-line-two={INTRO_LINES[1]}>
+              <div className={styles.typedCopy} data-line-one={INTRO_LINES[0]} data-line-two={INTRO_LINES[1]} data-line-three={INTRO_LINES[2]}>
                 <p><span ref={lineOneRef} /><i ref={cursorOneRef} className={styles.typedCursor} /></p>
                 <p><span ref={lineTwoRef} /><i ref={cursorTwoRef} className={styles.typedCursor} /></p>
+                <p><span ref={lineThreeRef} /><i ref={cursorThreeRef} className={styles.typedCursor} /></p>
               </div>
             </div>
             <div className={styles.paperBail}><i /><i /></div>
@@ -170,7 +208,7 @@ function TypewriterOpening({
         </div>
         <CibaoWalk />
       </div>
-      <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open">
+      <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open" data-stamp-asset="open-stamp-v1">
         <span>OPEN</span>
       </button>
       <p className={styles.openingFooter}>TYPED IN SHANGHAI&nbsp;&nbsp;·&nbsp;&nbsp;EST. 2026</p>
@@ -386,8 +424,10 @@ export function LongExpExperience() {
   const typebarRef = useRef<HTMLElement>(null);
   const lineOneRef = useRef<HTMLSpanElement>(null);
   const lineTwoRef = useRef<HTMLSpanElement>(null);
+  const lineThreeRef = useRef<HTMLSpanElement>(null);
   const cursorOneRef = useRef<HTMLElement>(null);
   const cursorTwoRef = useRef<HTMLElement>(null);
+  const cursorThreeRef = useRef<HTMLElement>(null);
   const frontPageRef = useRef<HTMLDivElement>(null);
   const foldSheetRef = useRef<HTMLDivElement>(null);
   const foldBaseRef = useRef<HTMLElement>(null);
@@ -426,8 +466,10 @@ export function LongExpExperience() {
       const frame = window.requestAnimationFrame(() => {
         if (lineOneRef.current) lineOneRef.current.textContent = INTRO_LINES[0];
         if (lineTwoRef.current) lineTwoRef.current.textContent = INTRO_LINES[1];
+        if (lineThreeRef.current) lineThreeRef.current.textContent = INTRO_LINES[2];
         if (cursorOneRef.current) cursorOneRef.current.style.visibility = "hidden";
-        if (cursorTwoRef.current) cursorTwoRef.current.style.visibility = "visible";
+        if (cursorTwoRef.current) cursorTwoRef.current.style.visibility = "hidden";
+        if (cursorThreeRef.current) cursorThreeRef.current.style.visibility = "visible";
         setOpeningStage("ready");
       });
       return () => window.cancelAnimationFrame(frame);
@@ -440,12 +482,15 @@ export function LongExpExperience() {
     const opening = openingRef.current;
     const lineOne = lineOneRef.current;
     const lineTwo = lineTwoRef.current;
+    const lineThree = lineThreeRef.current;
     const cursorOne = cursorOneRef.current;
     const cursorTwo = cursorTwoRef.current;
-    if (!machine || !paper || !carriage || !typebar || !opening || !lineOne || !lineTwo || !cursorOne || !cursorTwo) return;
+    const cursorThree = cursorThreeRef.current;
+    if (!machine || !paper || !carriage || !typebar || !opening || !lineOne || !lineTwo || !lineThree || !cursorOne || !cursorTwo || !cursorThree) return;
 
     lineOne.textContent = "";
     lineTwo.textContent = "";
+    lineThree.textContent = "";
     const typewriterSound = createTypewriterSound();
     const keys = Array.from(opening.querySelectorAll<HTMLElement>("[data-key]"));
     const setActiveKey = (key: string | null) => {
@@ -455,6 +500,7 @@ export function LongExpExperience() {
     gsap.set(carriage, { x: 18 });
     gsap.set(cursorOne, { autoAlpha: 1 });
     gsap.set(cursorTwo, { autoAlpha: 0 });
+    gsap.set(cursorThree, { autoAlpha: 0 });
     timeline
       .from(machine, { autoAlpha: 0, y: 38, scale: .96, duration: .4 })
       .fromTo(paper, { y: 164 }, { y: 0, duration: .48, ease: "power4.out" }, "-=.16");
@@ -479,12 +525,21 @@ export function LongExpExperience() {
 
     typeLine(INTRO_LINES[0], lineOne);
     timeline
+      .call(() => typewriterSound?.carriageReturn(), undefined, cursor)
       .to(carriage, { x: 18, duration: .24, ease: "power4.inOut" }, cursor)
       .to(paper, { y: -32, duration: .22, ease: "power3.inOut" }, cursor)
       .set(cursorOne, { autoAlpha: 0 }, cursor + .2)
       .set(cursorTwo, { autoAlpha: 1 }, cursor + .2);
     cursor += .46;
     typeLine(INTRO_LINES[1], lineTwo);
+    timeline
+      .call(() => typewriterSound?.carriageReturn(), undefined, cursor)
+      .to(carriage, { x: 18, duration: .24, ease: "power4.inOut" }, cursor)
+      .to(paper, { y: -64, duration: .22, ease: "power3.inOut" }, cursor)
+      .set(cursorTwo, { autoAlpha: 0 }, cursor + .2)
+      .set(cursorThree, { autoAlpha: 1 }, cursor + .2);
+    cursor += .46;
+    typeLine(INTRO_LINES[2], lineThree);
     timeline.to(carriage, { x: 0, duration: .36, ease: "power3.inOut" }, cursor + .04);
     timeline.call(() => {
       typewriterSound?.dispose();
@@ -609,8 +664,10 @@ export function LongExpExperience() {
         typebarRef={typebarRef}
         lineOneRef={lineOneRef}
         lineTwoRef={lineTwoRef}
+        lineThreeRef={lineThreeRef}
         cursorOneRef={cursorOneRef}
         cursorTwoRef={cursorTwoRef}
+        cursorThreeRef={cursorThreeRef}
         onOpen={() => setOpeningStage("unfolding")}
       />
       <div ref={frontPageRef} className={styles.frontPageStage}>

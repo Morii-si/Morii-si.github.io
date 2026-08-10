@@ -22,8 +22,10 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /<title>The Morii Edition — Morii Tang<\/title>/i);
   assert.match(html, /Welcome to The Morii Edition/);
   assert.match(html, /THE MORII EDITION \/ PERSONAL COPY/);
-  assert.match(html, /data-line-one="Hi，I&#x27;m Morii\."/);
-  assert.match(html, /data-line-two="Welcome to my edition\."/);
+  assert.match(html, /data-line-one="I&#x27;m Morii — building with AI,"/);
+  assert.match(html, /data-line-two="collecting the rest of life\."/);
+  assert.match(html, /data-line-three="Open the edition — there&#x27;s more between the lines\."/);
+  assert.match(html, /data-stamp-asset="open-stamp-v1"/);
   assert.match(html, /data-opening-stamp="open"/);
   assert.match(html, /data-cibao-walk="true"/);
   assert.match(html, /data-cibao-track="viewport-inner"/);
