@@ -170,8 +170,8 @@ function TypewriterOpening({
         </div>
         <CibaoWalk />
       </div>
-      <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen}>
-        <span>OPEN MY EDITION</span><i aria-hidden="true">→</i>
+      <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open">
+        <span>OPEN</span>
       </button>
       <p className={styles.openingFooter}>TYPED IN SHANGHAI&nbsp;&nbsp;·&nbsp;&nbsp;EST. 2026</p>
       <span className={styles.srOnly} aria-live="polite">{stage === "typing" ? "Typing introduction" : INTRO_TEXT}</span>

@@ -55,7 +55,7 @@
 
 .typewriterScene { position: absolute; top: 48%; left: 50%; width: min(760px,92vw); height: min(650px,76vh); transform: translate(-50%,-50%); transform-style: preserve-3d; }
 .deskShadow { position: absolute; right: 5%; bottom: 35px; left: 5%; height: 70px; border-radius: 50%; background: rgba(0,0,0,.72); filter: blur(24px); transform: scaleY(.42); }
-.typewriter { position: absolute; right: 0; bottom: 62px; left: 0; width: min(680px,100%); height: 342px; margin: auto; transform: scale(.86); transform-origin: 50% 100%; transform-style: preserve-3d; }
+.typewriter { position: absolute; right: 0; bottom: 62px; left: 0; width: min(680px,100%); height: 342px; margin: auto; transform: scale(1.02); transform-origin: 50% 100%; transform-style: preserve-3d; }
 .typewriter::before {
   position: absolute;
   z-index: 2;
@@ -137,11 +137,10 @@
 .cibaoWalker img { position: absolute; inset: 0; display: block; width: 105px; height: 100px; object-fit: contain; user-select: none; }
 .cibaoStill { display: none !important; }
 
-.openingButton { position: absolute; z-index: 20; top: calc(48% - 125px); left: 50%; display: inline-flex; min-width: 244px; min-height: 52px; align-items: center; justify-content: space-between; gap: 28px; padding: 13px 16px 12px 18px; border: 3px double #5f3927; color: #f5ead7; background: rgba(70,38,25,.93); box-shadow: 0 3px 7px rgba(57,31,18,.2); font: 800 11px/1 var(--font-mono); letter-spacing: .14em; opacity: 0; visibility: hidden; transform: translate(-50%,10px) rotate(-.35deg); transition: color .17s ease,background .17s ease,box-shadow .17s ease; }
-.page_ready .openingButton { opacity: 1; visibility: visible; transform: translate(-50%,0); }
-.openingButton:not(:disabled):is(:hover,:focus-visible) { color: #3f2519; background: #ead9bd; box-shadow: 0 4px 9px rgba(57,31,18,.28); }
-.openingButton:focus-visible { outline: 2px solid #7e4b31; outline-offset: 3px; }
-.openingButton i { font-style: normal; font-size: 17px; }
+.openingButton { position: absolute; z-index: 20; top: calc(48% - 150px); left: 50%; display: grid; min-width: 142px; min-height: 58px; place-items: center; padding: 7px 20px 5px; border: 4px double #b32620; color: #b32620; background-color: rgba(246,232,210,.2); background-image: radial-gradient(rgba(179,38,32,.22) .55px,transparent .8px); background-size: 5px 5px; box-shadow: inset 0 0 0 2px rgba(179,38,32,.18),0 2px 3px rgba(57,31,18,.13); font: 900 27px/.9 Georgia,serif; letter-spacing: .055em; opacity: 0; visibility: hidden; transform: translate(-50%,10px) rotate(-6deg); transition: color .2s ease,background-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+.page_ready .openingButton { opacity: .9; visibility: visible; transform: translate(-50%,0) rotate(-6deg); }
+.openingButton:not(:disabled):is(:hover,:focus-visible) { color: #8f1c18; background-color: rgba(179,38,32,.09); box-shadow: inset 0 0 0 2px rgba(179,38,32,.26),0 3px 5px rgba(57,31,18,.2); transform: translate(-50%,-2px) rotate(-4deg); }
+.openingButton:focus-visible { outline: 2px solid #b32620; outline-offset: 4px; }
 .openingButton:disabled { cursor: default; }
 
 .foldSheet { position: absolute; z-index: 40; top: 24px; left: 50%; display: none; width: min(1680px,calc(100% - 48px)); height: min(900px,calc(100svh - 48px)); min-height: 720px; opacity: 0; pointer-events: none; transform: translateX(-50%); transform-style: preserve-3d; contain: layout paint; }
@@ -268,11 +267,11 @@
   .openingMeta { top: 22px; left: 22px; font-size: 7px; }
   .openingFooter { right: 22px; bottom: 18px; font-size: 6px; }
   .typewriterScene { top: 47%; width: 100vw; height: 610px; }
-  .typewriter { right: auto; bottom: 96px; left: 50%; width: 680px; margin: 0; transform: translateX(-50%) scale(.70); transform-origin: 50% 100%; }
+  .typewriter { right: auto; bottom: 96px; left: 50%; width: 680px; margin: 0; transform: translateX(-50%) scale(.80); transform-origin: 50% 100%; }
   .typewriterPaper { width: 480px; height: 300px; }
   .cibaoTrack { bottom: -34px; width: calc(100vw - 18px); height: 92px; }
   .cibaoWalker,.cibaoWalker img { width: 96px; height: 92px; }
-  .openingButton { top: calc(47% - 100px); min-width: 230px; min-height: 48px; }
+  .openingButton { top: calc(47% - 118px); min-width: 132px; min-height: 52px; font-size: 23px; }
   .foldSheet { top: 8px; width: calc(100% - 16px); height: max(760px,calc(100svh - 62px)); min-height: 0; }
   .editionBanner { width: calc(100% - 16px); height: auto; min-height: max(760px,calc(100svh - 62px)); margin: 8px auto 26px; padding: 24px 18px 22px; border-width: 3px; box-shadow: 6px 7px 0 rgba(47,38,32,.16); }
   .editionBanner::before { top: 12px; height: 6px; }
@@ -340,15 +339,15 @@
 
 @media (max-width:620px) {
   .typewriterScene { top: 45%; height: 560px; }
-  .typewriter { bottom: 108px; transform: translateX(-50%) scale(.56); }
+  .typewriter { bottom: 108px; transform: translateX(-50%) scale(.66); }
   .cibaoTrack { bottom: -14px; width: calc(100vw - 18px); height: 82px; }
   .cibaoWalker,.cibaoWalker img { width: 86px; height: 82px; }
-  .openingButton { top: calc(45% - 82px); }
+  .openingButton { top: calc(45% - 107px); }
 }
 
 @media (max-width:420px) {
   .typewriterScene { height: 535px; }
-  .typewriter { bottom: 112px; transform: translateX(-50%) scale(.48); }
+  .typewriter { bottom: 112px; transform: translateX(-50%) scale(.56); }
   .openingButton { min-width: calc(100% - 64px); }
 }
 
