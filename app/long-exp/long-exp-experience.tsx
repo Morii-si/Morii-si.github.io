@@ -402,7 +402,7 @@ function EditionCover() {
             <div className={styles.passSheet}>
               <div className={styles.dragHandle} aria-hidden="true"><span /></div>
               <div className={styles.portraitFrame}>
-                <img src="/morii-cover-photo-v1.jpg" alt="Morii Tang 肖像" draggable={false} />
+                <img src="/morii-id-photo.png" alt="Morii Tang 肖像" draggable={false} />
                 <span>EDITORIAL PORTRAIT · 01</span>
               </div>
               <div className={styles.passIdentity}>
