@@ -663,7 +663,7 @@ export function LongExpExperience() {
     const timeline = gsap.timeline({
       defaults: { ease: "power3.inOut" },
       onComplete: () => {
-        gsap.set(frontPage, { clearProps: "transform,opacity,visibility,willChange" });
+        gsap.set(frontPage, { clearProps: "transform,opacity,willChange" });
         settleFrame = window.requestAnimationFrame(() => setOpeningStage("settled"));
       },
     });

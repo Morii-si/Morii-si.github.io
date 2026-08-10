@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 async function render(path = "/", host = "localhost") {
@@ -47,6 +48,12 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /rel="preload"[^>]+ChillHuoKai-Condensed-Regular\.woff2/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
+});
+
+test("keeps the edition cover visible while the opening settles", async () => {
+  const source = await readFile(new URL("../app/long-exp/long-exp-experience.tsx", import.meta.url), "utf8");
+  assert.match(source, /clearProps: "transform,opacity,willChange"/);
+  assert.doesNotMatch(source, /clearProps: "transform,opacity,visibility,willChange"/);
 });
 
 test("renders the isolated construction homepage", async () => {
