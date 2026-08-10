@@ -168,16 +168,16 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       <>
           <section className="masthead">
             <h1>THE MORII EDITION</h1>
-            <p>Building AI-native products from model capabilities to everyday utility · Grounded in business thinking, shaped by real life.</p>
+            <p>An AI-native product builder — learning fast, thinking in systems, grounded in business, and shaped by real life.</p>
           </section>
 
           <section className="editorial-grid">
             <article className="column column-one">
-              <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning model capabilities into clear, useful product experiences</p></div>
-              <div className="paper-card principle"><h3>✦ AI PRODUCT PRINCIPLES</h3><blockquote>“Reduce interaction cost. Automate the right workflow. Design for the scenario—not the demo.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
+              <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning emerging model capabilities into experiences people can feel</p></div>
+              <div className="paper-card principle"><h3>✦ HOW I BUILD AI-NATIVE PRODUCTS</h3><blockquote>“Learn fast. Define the problem. Map the system. Test assumptions. Close the loop.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
               <div className="paper-card timeline story-entry story-entry--work">
                 <StoryWindow character="work" label="OPEN WORK LOG" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" />
-                <h3>FIVE STEPS ACROSS AI UNICORNS &amp; TECH GIANTS</h3>
+                <h3>FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK</h3>
                 <div className="timeline-list">
                   {stops.map((stop, index) => <Link key={stop.company} href={`/work-log?frame=${index + 1}`} aria-label={`进入 Work Log，并翻到第 ${index + 1} 张胶卷：${stop.company}`} onClick={(event) => {
                     if (new URLSearchParams(window.location.search).get("long-exp") !== "1") return;
@@ -190,7 +190,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
 
             <div className="right-columns">
               <div className="upper-grid">
-                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; PRODUCT SENSE</h2><p>→ finance-trained, product-minded</p></div><div className="paper-card finance"><i className="finance-bookmark" aria-hidden="true" /><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>本科做过投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
+                <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; SYSTEMS THINKING</h2><p>→ finance-trained, framework-driven</p></div><div className="paper-card finance"><i className="finance-bookmark" aria-hidden="true" /><h3>▤ &nbsp; SJTU FINANCE BACKGROUND</h3><ul><li><strong>上海交通大学金融本硕</strong><ul><li>安泰&amp;高金，数据分析能力强，有商业敏感度</li></ul></li><li><strong>本科做过投行/投资/商业分析实习</strong><ul><li>对各行各业的商业模式都很好奇</li><li>沟通表达能力强</li></ul></li></ul></div></article>
                 <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><section className="paper-card life story-entry story-entry--life"><StoryWindow character="life" label="OPEN LIFE NOTES" href="/life-notes" ariaLabel="进入 Life Notes 生活手记分页" /><h3>◆ LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球</strong></li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目 <svg className="life-wave" viewBox="0 0 136 24" aria-hidden="true"><path d="M1 13h13l3-7 5 15 5-19 5 17 4-8 4 4h8l3-7 5 12 5-17 6 18 5-10 5 5h11l4-8 5 13 5-17 5 16 4-7h14" /></svg></li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></section></article>
               </div>
 

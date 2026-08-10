@@ -23,7 +23,12 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /data-experience-variant="editorial"/);
   assert.match(html, /THE MORII EDITION/);
   assert.match(html, /AI-NATIVE PRODUCT BUILDER/);
-  assert.match(html, /BUSINESS &amp; PRODUCT SENSE/);
+  assert.match(html, /learning fast, thinking in systems/);
+  assert.match(html, /HOW I BUILD AI-NATIVE PRODUCTS/);
+  assert.match(html, /Learn fast\. Define the problem\. Map the system\. Test assumptions\. Close the loop\./);
+  assert.match(html, /FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK/);
+  assert.match(html, /BUSINESS &amp; SYSTEMS THINKING/);
+  assert.match(html, /finance-trained, framework-driven/);
   assert.match(html, /LIFE OUTSIDE THE DECK/);
   assert.match(html, /<a href="\/work-log" class="story-window__label story-window__label--link"/);
   assert.match(html, /<a href="\/life-notes" class="story-window__label story-window__label--link"/);
