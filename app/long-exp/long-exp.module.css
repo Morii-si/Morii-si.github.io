@@ -142,12 +142,19 @@
 .cibaoWalker:focus-visible { outline: 2px solid #d8c7af; outline-offset: 3px; border-radius: 48%; }
 .cibaoStill { display: none !important; }
 
-.openingButton { position: absolute; z-index: 20; top: calc(52% - 220px); left: calc(50% + 210px); display: grid; width: 122px; min-height: 122px; place-items: center; padding: 0; overflow: visible; border: 0; color: transparent; background: url("/design-assets/open-round-stamp-v1.png") center/contain no-repeat; filter: saturate(.82) contrast(1.09) drop-shadow(0 2px 1px rgba(57,31,18,.12)); opacity: 0; visibility: hidden; transform: translate(-50%,10px) rotate(-2deg); transition: filter .2s ease,transform .2s ease; }
+.openingButton { position: absolute; z-index: 20; top: calc(52% - 220px); left: calc(50% + 210px); display: grid; width: 122px; min-height: 122px; place-items: center; padding: 0; overflow: visible; border: 0; color: transparent; background: url("/design-assets/open-round-stamp-v1.png") center/contain no-repeat; filter: saturate(.82) contrast(1.09) drop-shadow(0 2px 1px rgba(57,31,18,.12)); opacity: 0; visibility: hidden; isolation: isolate; transform: translate(-50%,10px) rotate(-2deg); transition: filter .2s ease,transform .2s ease; }
+.openingButton::before { position: absolute; z-index: -1; inset: 18%; border-radius: 50%; background: rgba(181,45,35,.24); filter: blur(13px); content: ""; opacity: .28; pointer-events: none; transform: scale(.84); }
+.openingButton::after { position: absolute; z-index: 1; inset: 0; background: linear-gradient(108deg,transparent 33%,rgba(255,232,196,.05) 43%,rgba(255,239,211,.62) 49%,rgba(255,232,196,.08) 56%,transparent 66%); content: ""; opacity: 0; pointer-events: none; transform: translateX(-125%); -webkit-mask: url("/design-assets/open-round-stamp-v1.png") center/contain no-repeat; mask: url("/design-assets/open-round-stamp-v1.png") center/contain no-repeat; }
 .openingButton span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .page_ready .openingButton { opacity: .9; visibility: visible; transform: translate(-50%,0) rotate(-6deg); }
+.page_ready .openingButton::before { animation: stamp-glow-breathe 3.8s cubic-bezier(.45,0,.55,1) infinite; }
+.page_ready .openingButton::after { animation: stamp-ink-gleam 5.2s cubic-bezier(.16,1,.3,1) infinite 1.1s; }
 .openingButton:not(:disabled):is(:hover,:focus-visible) { filter: saturate(.95) contrast(1.12) drop-shadow(0 3px 2px rgba(57,31,18,.18)); transform: translate(-50%,-2px) rotate(-4deg) scale(1.035); }
+.openingButton:not(:disabled):is(:hover,:focus-visible)::before { opacity: .72; transform: scale(1.02); }
 .openingButton:focus-visible { outline: 2px solid #b32620; outline-offset: 4px; }
 .openingButton:disabled { cursor: default; }
+@keyframes stamp-glow-breathe { 0%,100% { opacity: .22; transform: scale(.84); } 50% { opacity: .56; transform: scale(1); } }
+@keyframes stamp-ink-gleam { 0%,68% { opacity: 0; transform: translateX(-125%); } 72% { opacity: .72; } 82% { opacity: .18; transform: translateX(125%); } 83%,100% { opacity: 0; transform: translateX(125%); } }
 
 .foldSheet { position: absolute; z-index: 40; top: 24px; left: 50%; display: none; width: min(1680px,calc(100% - 48px)); height: min(900px,calc(100svh - 48px)); min-height: 720px; opacity: 0; pointer-events: none; transform: translateX(-50%); transform-style: preserve-3d; contain: layout paint; }
 .foldPanel { position: absolute; display: block; border: 1px solid rgba(29,26,23,.65); background-color: #f4eee5; background-image: radial-gradient(rgba(112,93,76,.13) .65px,transparent .75px); background-size: 15px 15px; box-shadow: 0 15px 28px rgba(41,31,24,.18); backface-visibility: hidden; }
@@ -363,6 +370,7 @@
   .lanyardCard { cursor: default; will-change: auto; }
   .typedCursor { animation: none; }
   .openingButton { transition: none; }
+  .openingButton::before,.openingButton::after { animation: none !important; }
   .cibaoWalker { will-change: auto; }
   .cibaoMotion { display: none !important; }
   .cibaoStill { display: block !important; }
