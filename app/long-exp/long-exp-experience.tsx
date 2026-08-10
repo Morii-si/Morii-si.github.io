@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
@@ -623,7 +623,7 @@ export function LongExpExperience() {
     };
   }, [openingStage]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (openingStage !== "unfolding") return;
     const overlay = openingRef.current;
     const machine = machineRef.current;

@@ -15,7 +15,7 @@
 .page :where(a,button):focus-visible { outline: 3px solid #2d65b0; outline-offset: 4px; }
 
 .frontPageStage { position: relative; display: flow-root; transform-style: preserve-3d; }
-.page_typing .frontPageStage,.page_ready .frontPageStage { visibility: hidden; }
+.page_typing .frontPageStage,.page_ready .frontPageStage,.page_unfolding .frontPageStage { visibility: hidden; }
 .page_unfolding .frontPageStage { transform-style: preserve-3d; }
 .page_settled .foldSheet { display: none; }
 
