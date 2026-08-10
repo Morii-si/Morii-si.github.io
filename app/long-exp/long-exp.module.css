@@ -52,6 +52,9 @@
 .openingMeta,.openingFooter { position: absolute; z-index: 8; margin: 0; color: rgba(235,220,197,.68); font: 700 9px/1 var(--font-mono); letter-spacing: .2em; }
 .openingMeta { top: 34px; left: 42px; }
 .openingFooter { right: 42px; bottom: 32px; }
+.soundToggle { position: absolute; z-index: 30; top: 24px; right: 32px; min-width: 112px; min-height: 44px; padding: 0 13px; border: 1px solid rgba(235,220,197,.38); color: rgba(244,231,210,.82); background: rgba(20,11,7,.28); font: 700 8px/1 var(--font-mono); letter-spacing: .15em; cursor: pointer; backdrop-filter: blur(3px); }
+.soundToggle span { margin-right: 5px; color: #b65b49; }
+.soundToggle:hover { color: #fff6e8; border-color: rgba(235,220,197,.7); }
 
 .typewriterScene { position: absolute; top: 52%; left: 50%; width: min(760px,92vw); height: min(650px,76vh); transform: translate(-50%,-50%); transform-style: preserve-3d; }
 .deskShadow { position: absolute; right: 5%; bottom: 35px; left: 5%; height: 70px; border-radius: 50%; background: rgba(0,0,0,.72); filter: blur(24px); transform: scaleY(.42); }
@@ -133,7 +136,7 @@
 .spaceRow i[data-active="true"] { box-shadow: 0 1px 0 #020202; transform: translateY(4px); }
 .machineLip { position: absolute; z-index: 9; right: 72px; bottom: 15px; left: 72px; height: 14px; border-radius: 0 0 14px 14px; background: linear-gradient(#27231f,#050505); box-shadow: inset 0 1px rgba(255,255,255,.08); }
 
-.cibaoTrack { position: absolute; z-index: 15; bottom: -44px; left: 50%; width: calc(100vw - 36px); height: 119px; overflow: hidden; pointer-events: none; transform: translateX(-50%); }
+.cibaoTrack { position: absolute; z-index: 15; bottom: -44px; left: 50%; width: calc(100vw - 36px); height: 148px; overflow: hidden; pointer-events: none; transform: translateX(-50%); }
 .cibaoWalker { position: absolute; bottom: 0; left: 0; width: 125px; height: 119px; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; transform-origin: 50% 100%; will-change: transform; }
 .cibaoWalker img { position: absolute; inset: 0; display: block; width: 125px; height: 119px; object-fit: contain; user-select: none; }
 .cibaoWalker:focus-visible { outline: 2px solid #d8c7af; outline-offset: 3px; border-radius: 48%; }
@@ -269,10 +272,11 @@
   .opening::before { inset: 9px; }
   .openingMeta { top: 22px; left: 22px; font-size: 7px; }
   .openingFooter { right: 22px; bottom: 18px; font-size: 6px; }
+  .soundToggle { top: 13px; right: 16px; min-width: 104px; }
   .typewriterScene { top: 49%; width: 100vw; height: 610px; }
   .typewriter { right: auto; bottom: 96px; left: 50%; width: 680px; margin: 0; transform: translateX(-50%) scale(.88); transform-origin: 50% 100%; }
   .typewriterPaper { width: 480px; height: 300px; }
-  .cibaoTrack { bottom: -34px; width: calc(100vw - 18px); height: 108px; }
+  .cibaoTrack { bottom: -34px; width: calc(100vw - 18px); height: 134px; }
   .cibaoWalker,.cibaoWalker img { width: 113px; height: 108px; }
   .openingButton { top: calc(49% - 205px); left: calc(50% + 112px); width: 122px; min-width: 122px; min-height: 122px; }
   .foldSheet { top: 8px; width: calc(100% - 16px); height: max(760px,calc(100svh - 62px)); min-height: 0; }
@@ -343,7 +347,7 @@
 @media (max-width:620px) {
   .typewriterScene { top: 48%; height: 560px; }
   .typewriter { bottom: 108px; transform: translateX(-50%) scale(.70); }
-  .cibaoTrack { bottom: -14px; width: calc(100vw - 18px); height: 96px; }
+  .cibaoTrack { bottom: -14px; width: calc(100vw - 18px); height: 120px; }
   .cibaoWalker,.cibaoWalker img { width: 101px; height: 96px; }
   .openingButton { top: calc(48% - 188px); left: calc(50% + 88px); width: 110px; min-width: 110px; min-height: 110px; }
 }

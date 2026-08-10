@@ -22,15 +22,12 @@ function createTypewriterSound() {
 
   const context = new AudioContextClass();
   const master = context.createGain();
-  master.gain.value = .42;
+  master.gain.value = .18;
   master.connect(context.destination);
-  const unlock = () => { void context.resume(); };
-  window.addEventListener("pointerdown", unlock, { once: true });
-  window.addEventListener("keydown", unlock, { once: true });
+  let enabled = false;
 
   const strike = (character: string) => {
-    if (context.state !== "running") void context.resume();
-    if (context.state !== "running") return;
+    if (!enabled || context.state !== "running") return;
     const now = context.currentTime;
     const duration = character === " " ? .085 : .055;
     const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate);
@@ -41,9 +38,9 @@ function createTypewriterSound() {
     const gain = context.createGain();
     noise.buffer = buffer;
     filter.type = "bandpass";
-    filter.frequency.value = character === " " ? 165 : 420 + Math.random() * 180;
-    filter.Q.value = 1.8;
-    gain.gain.setValueAtTime(character === " " ? .24 : .32, now);
+    filter.frequency.value = character === " " ? 140 : 280 + Math.random() * 110;
+    filter.Q.value = 1.15;
+    gain.gain.setValueAtTime(character === " " ? .09 : .17, now);
     gain.gain.exponentialRampToValueAtTime(.001, now + duration);
     noise.connect(filter).connect(gain).connect(master);
     noise.start(now);
@@ -51,8 +48,8 @@ function createTypewriterSound() {
     const metal = context.createOscillator();
     const metalGain = context.createGain();
     metal.type = "triangle";
-    metal.frequency.value = character === " " ? 104 : 188 + Math.random() * 28;
-    metalGain.gain.setValueAtTime(.12, now);
+    metal.frequency.value = character === " " ? 92 : 148 + Math.random() * 22;
+    metalGain.gain.setValueAtTime(character === " " ? .012 : .035, now);
     metalGain.gain.exponentialRampToValueAtTime(.001, now + .05);
     metal.connect(metalGain).connect(master);
     metal.start(now);
@@ -60,14 +57,14 @@ function createTypewriterSound() {
   };
 
   const carriageReturn = () => {
-    if (context.state !== "running") return;
+    if (!enabled || context.state !== "running") return;
     const now = context.currentTime;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(1180, now);
-    oscillator.frequency.exponentialRampToValueAtTime(760, now + .18);
-    gain.gain.setValueAtTime(.12, now);
+    oscillator.frequency.setValueAtTime(820, now);
+    oscillator.frequency.exponentialRampToValueAtTime(560, now + .18);
+    gain.gain.setValueAtTime(.045, now);
     gain.gain.exponentialRampToValueAtTime(.001, now + .24);
     oscillator.connect(gain).connect(master);
     oscillator.start(now);
@@ -77,9 +74,14 @@ function createTypewriterSound() {
   return {
     strike,
     carriageReturn,
+    enable: async () => {
+      await context.resume();
+      enabled = context.state === "running";
+      return enabled;
+    },
+    disable: () => { enabled = false; },
     dispose: () => {
-      window.removeEventListener("pointerdown", unlock);
-      window.removeEventListener("keydown", unlock);
+      enabled = false;
       if (context.state !== "closed") void context.close();
     },
   };
@@ -97,6 +99,7 @@ function CibaoWalk() {
   const trackRef = useRef<HTMLDivElement>(null);
   const walkerRef = useRef<HTMLButtonElement>(null);
   const routeRef = useRef<gsap.core.Timeline | null>(null);
+  const reactionRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -126,6 +129,8 @@ function CibaoWalk() {
         .to(walker, { x: edgeLeft, duration: 14, ease: "none" }, "walk-left");
 
       return () => {
+        reactionRef.current?.kill();
+        reactionRef.current = null;
         routeRef.current = null;
         route.kill();
       };
@@ -137,23 +142,25 @@ function CibaoWalk() {
   const greetCibao = () => {
     const walker = walkerRef.current;
     const route = routeRef.current;
-    if (!walker || !route) return;
+    if (!walker || !route || reactionRef.current?.isActive()) return;
     route.pause();
     const facing = Number(gsap.getProperty(walker, "scaleX")) < 0 ? -1 : 1;
-    gsap.killTweensOf(walker);
-    gsap.timeline({
+    const reaction = gsap.timeline({
       onComplete: () => {
         gsap.set(walker, { y: 0, rotation: 0, scaleX: facing, scaleY: 1 });
+        reactionRef.current = null;
         route.resume();
       },
-    })
+    });
+    reactionRef.current = reaction;
+    reaction
       .to(walker, { y: -13, rotation: facing * -5, scaleX: facing * 1.08, scaleY: 1.08, duration: .2, ease: "back.out(2.4)" })
       .to(walker, { rotation: facing * 6, duration: .16, repeat: 3, yoyo: true, ease: "power1.inOut" })
       .to(walker, { y: 0, rotation: 0, scaleX: facing, scaleY: 1, duration: .28, ease: "bounce.out" });
   };
 
   return (
-    <div ref={trackRef} className={styles.cibaoTrack} aria-hidden="true" data-cibao-walk="true" data-cibao-track="viewport-inner" data-walk-duration="14">
+    <div ref={trackRef} className={styles.cibaoTrack} data-cibao-walk="true" data-cibao-track="viewport-inner" data-walk-duration="14">
       <button ref={walkerRef} className={styles.cibaoWalker} type="button" onClick={greetCibao} aria-label="和瓷宝打招呼" data-cibao-interactive="greet">
         <img className={styles.cibaoMotion} src="/design-assets/cibao-walk-v1/cibao-walk-cycle.webp" alt="" draggable={false} />
         <img className={styles.cibaoStill} src="/design-assets/cibao-walk-v1/frame-01.png" alt="" draggable={false} />
@@ -175,6 +182,8 @@ function TypewriterOpening({
   cursorOneRef,
   cursorTwoRef,
   cursorThreeRef,
+  soundEnabled,
+  onSoundToggle,
   onOpen,
 }: {
   stage: OpeningStage;
@@ -189,6 +198,8 @@ function TypewriterOpening({
   cursorOneRef: React.RefObject<HTMLElement | null>;
   cursorTwoRef: React.RefObject<HTMLElement | null>;
   cursorThreeRef: React.RefObject<HTMLElement | null>;
+  soundEnabled: boolean;
+  onSoundToggle: () => void;
   onOpen: () => void;
 }) {
   if (stage === "settled") return null;
@@ -197,6 +208,9 @@ function TypewriterOpening({
     <div ref={overlayRef} className={styles.opening} aria-label="Welcome to The Morii Edition" data-typewriter-sound="mechanical-soft">
       <div className={styles.openingGrain} aria-hidden="true" />
       <p className={styles.openingMeta}>THE MORII EDITION&nbsp;&nbsp;·&nbsp;&nbsp;LETTER NO. 01</p>
+      {stage === "typing" && <button className={styles.soundToggle} type="button" aria-pressed={soundEnabled} onClick={onSoundToggle} data-sound-toggle="explicit">
+        <span aria-hidden="true">{soundEnabled ? "●" : "○"}</span> SOUND {soundEnabled ? "ON" : "OFF"}
+      </button>}
       <div ref={machineRef} className={styles.typewriterScene}>
         <div className={styles.deskShadow} aria-hidden="true" />
         <div className={styles.typewriter} aria-hidden="true">
@@ -436,6 +450,7 @@ function IssueFooter() {
 
 export function LongExpExperience() {
   const [openingStage, setOpeningStage] = useState<OpeningStage>("typing");
+  const [soundEnabled, setSoundEnabled] = useState(false);
   const [frameSourcesReady, setFrameSourcesReady] = useState(false);
   const [workFrame, setWorkFrame] = useState<number | null>(null);
   const [activeChapter, setActiveChapter] = useState<(typeof chapters)[number]["id"]>("cover");
@@ -458,6 +473,18 @@ export function LongExpExperience() {
   const foldRightRef = useRef<HTMLElement>(null);
   const foldBottomRef = useRef<HTMLElement>(null);
   const motionProfileRef = useRef({ mobile: false, reduceMotion: false });
+  const typingSoundRef = useRef<ReturnType<typeof createTypewriterSound>>(null);
+
+  const toggleTypingSound = async () => {
+    const sound = typingSoundRef.current;
+    if (!sound) return;
+    if (soundEnabled) {
+      sound.disable();
+      setSoundEnabled(false);
+      return;
+    }
+    setSoundEnabled(await sound.enable());
+  };
 
   useEffect(() => {
     const media = gsap.matchMedia();
@@ -515,6 +542,7 @@ export function LongExpExperience() {
     lineTwo.textContent = "";
     lineThree.textContent = "";
     const typewriterSound = createTypewriterSound();
+    typingSoundRef.current = typewriterSound;
     const keys = Array.from(opening.querySelectorAll<HTMLElement>("[data-key]"));
     const setActiveKey = (key: string | null) => {
       keys.forEach((element) => { element.dataset.active = element.dataset.key === key ? "true" : "false"; });
@@ -564,11 +592,14 @@ export function LongExpExperience() {
     timeline.to(carriage, { x: 0, duration: .36, ease: "power3.inOut" }, cursor + .04);
     timeline.call(() => {
       typewriterSound?.dispose();
+      typingSoundRef.current = null;
+      setSoundEnabled(false);
       setOpeningStage("ready");
     }, undefined, cursor + .44);
 
     return () => {
       timeline.kill();
+      typingSoundRef.current = null;
       typewriterSound?.dispose();
       setActiveKey(null);
     };
@@ -689,6 +720,8 @@ export function LongExpExperience() {
         cursorOneRef={cursorOneRef}
         cursorTwoRef={cursorTwoRef}
         cursorThreeRef={cursorThreeRef}
+        soundEnabled={soundEnabled}
+        onSoundToggle={toggleTypingSound}
         onOpen={() => setOpeningStage("unfolding")}
       />
       <div ref={frontPageRef} className={styles.frontPageStage}>
