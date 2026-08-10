@@ -127,6 +127,11 @@
 .spaceRow i[data-active="true"] { box-shadow: 0 1px 0 #020202; transform: translateY(4px); }
 .machineLip { position: absolute; z-index: 9; right: 72px; bottom: 15px; left: 72px; height: 14px; border-radius: 0 0 14px 14px; background: linear-gradient(#27231f,#050505); box-shadow: inset 0 1px rgba(255,255,255,.08); }
 
+.cibaoTrack { position: absolute; z-index: 15; right: 12px; bottom: -44px; left: 12px; height: 100px; overflow: hidden; pointer-events: none; }
+.cibaoWalker { position: absolute; bottom: 0; left: 0; width: 105px; height: 100px; transform-origin: 50% 100%; will-change: transform; }
+.cibaoWalker img { position: absolute; inset: 0; display: block; width: 105px; height: 100px; object-fit: contain; user-select: none; }
+.cibaoStill { display: none !important; }
+
 .openingButton { position: absolute; z-index: 20; bottom: clamp(29px,4.2vh,48px); left: 50%; display: inline-flex; min-width: 244px; min-height: 50px; align-items: center; justify-content: space-between; gap: 28px; padding: 13px 16px 12px 18px; border: 1px solid #d8c7af; color: #f4e9da; background: rgba(19,13,9,.84); box-shadow: 5px 5px 0 #8b665f; font: 800 11px/1 var(--font-mono); letter-spacing: .14em; opacity: 0; visibility: hidden; transform: translate(-50%,10px); transition: color .17s ease,background .17s ease,box-shadow .17s ease; }
 .page_ready .openingButton { opacity: 1; visibility: visible; transform: translate(-50%,0); }
 .openingButton:not(:disabled):is(:hover,:focus-visible) { color: #21140e; background: #f2e4d0; box-shadow: 7px 7px 0 #8b665f; }
@@ -258,6 +263,8 @@
   .openingFooter { right: 22px; bottom: 18px; font-size: 6px; }
   .typewriterScene { top: 47%; width: 100vw; height: 610px; }
   .typewriter { right: auto; bottom: 96px; left: 50%; width: 680px; margin: 0; transform: translateX(-50%) scale(.76); transform-origin: 50% 100%; }
+  .cibaoTrack { right: 7vw; bottom: -34px; left: 7vw; height: 92px; }
+  .cibaoWalker,.cibaoWalker img { width: 96px; height: 92px; }
   .openingButton { bottom: 44px; min-width: 230px; min-height: 48px; }
   .foldSheet { top: 8px; width: calc(100% - 16px); height: max(760px,calc(100svh - 62px)); min-height: 0; }
   .editionBanner { width: calc(100% - 16px); height: auto; min-height: max(760px,calc(100svh - 62px)); margin: 8px auto 26px; padding: 24px 18px 22px; border-width: 3px; box-shadow: 6px 7px 0 rgba(47,38,32,.16); }
@@ -327,6 +334,8 @@
 @media (max-width:620px) {
   .typewriterScene { top: 45%; height: 560px; }
   .typewriter { bottom: 108px; transform: translateX(-50%) scale(.61); }
+  .cibaoTrack { right: 8vw; bottom: -14px; left: 8vw; height: 82px; }
+  .cibaoWalker,.cibaoWalker img { width: 86px; height: 82px; }
   .openingButton { bottom: 50px; }
 }
 
@@ -341,6 +350,9 @@
   .lanyardCard { cursor: default; will-change: auto; }
   .typedCursor { animation: none; }
   .openingButton { transition: none; }
+  .cibaoWalker { will-change: auto; }
+  .cibaoMotion { display: none !important; }
+  .cibaoStill { display: block !important; }
 }
 
 /* 2026 editorial hierarchy: one running header, one transition, one title per chapter. */

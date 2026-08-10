@@ -25,6 +25,8 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /data-line-one="Hi，I&#x27;m Morii\."/);
   assert.match(html, /data-line-two="Welcome to my edition\."/);
   assert.match(html, /OPEN MY EDITION/);
+  assert.match(html, /data-cibao-walk="true"/);
+  assert.match(html, /cibao-walk-cycle\.webp/);
   assert.match(html, /THE MORII EDITION/);
   assert.match(html, /MORII’S/);
   assert.match(html, /AI-NATIVE PRODUCT BUILDER/);

@@ -24,6 +24,52 @@ function keyForCharacter(character: string) {
   return character.toUpperCase();
 }
 
+function CibaoWalk() {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const walkerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const walker = walkerRef.current;
+    if (!track || !walker) return;
+
+    const media = gsap.matchMedia();
+    media.add({
+      reduceMotion: "(prefers-reduced-motion: reduce)",
+      allowMotion: "(prefers-reduced-motion: no-preference)",
+    }, (context) => {
+      if (context.conditions?.reduceMotion) {
+        gsap.set(walker, { x: () => (track.clientWidth - walker.offsetWidth) / 2, scaleX: 1 });
+        return;
+      }
+
+      const edgeLeft = () => -walker.offsetWidth;
+      const edgeRight = () => track.clientWidth;
+      const route = gsap.timeline({ repeat: -1, repeatDelay: .4, repeatRefresh: true });
+      route
+        .addLabel("walk-right", 0)
+        .set(walker, { x: edgeLeft, scaleX: 1 }, "walk-right")
+        .to(walker, { x: edgeRight, duration: 5.88, ease: "none" }, "walk-right")
+        .addLabel("walk-left", ">+=.35")
+        .set(walker, { x: edgeRight, scaleX: -1 }, "walk-left")
+        .to(walker, { x: edgeLeft, duration: 5.88, ease: "none" }, "walk-left");
+
+      return () => route.kill();
+    }, track);
+
+    return () => media.revert();
+  }, []);
+
+  return (
+    <div ref={trackRef} className={styles.cibaoTrack} aria-hidden="true" data-cibao-walk="true">
+      <div ref={walkerRef} className={styles.cibaoWalker}>
+        <img className={styles.cibaoMotion} src="/design-assets/cibao-walk-v1/cibao-walk-cycle.webp" alt="" draggable={false} />
+        <img className={styles.cibaoStill} src="/design-assets/cibao-walk-v1/frame-01.png" alt="" draggable={false} />
+      </div>
+    </div>
+  );
+}
+
 function TypewriterOpening({
   stage,
   overlayRef,
@@ -86,6 +132,7 @@ function TypewriterOpening({
           </div>
           <div className={styles.machineLip} />
         </div>
+        <CibaoWalk />
       </div>
       <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen}>
         <span>OPEN MY EDITION</span><i aria-hidden="true">→</i>
