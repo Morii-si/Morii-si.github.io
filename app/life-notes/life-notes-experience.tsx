@@ -102,21 +102,10 @@ function PixelCursor() {
 export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }) {
   const [hoveredId, setHoveredId] = useState<LifeId | null>(null);
   const [selectedId, setSelectedId] = useState<LifeId | null>(null);
-  const [guideState, setGuideState] = useState<"ready" | "hidden">("ready");
   const [fitScale, setFitScale] = useState(1);
   const paperRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const objectRefs = useRef<Partial<Record<LifeId, HTMLElement>>>({});
-
-  useEffect(() => {
-    if (localStorage.getItem("morii-life-hover-guide-v2") === "seen") setGuideState("hidden");
-  }, []);
-
-  const confirmGuide = () => {
-    if (guideState !== "ready") return;
-    localStorage.setItem("morii-life-hover-guide-v2", "seen");
-    setGuideState("hidden");
-  };
 
   useEffect(() => {
     const fitToScreen = () => {
@@ -216,7 +205,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
             />
 
             <section ref={stageRef} className="life-object-stage" aria-label="四件私藏物件的互动舞台">
-              {guideState !== "hidden" && (
+              {!previewId && (
                 <aside className="life-interaction-guide" aria-label="Hover it">
                   <span className="life-interaction-guide__icon" aria-hidden="true">
                     <PixelCursor />
@@ -238,7 +227,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                       key={note.id}
                       ref={(node) => { if (node) objectRefs.current[note.id] = node; }}
                       className={`life-object life-object--${note.id}${active ? " is-active" : ""}${selected ? " is-selected" : ""}${dimmed ? " is-dimmed" : ""}`}
-                      onMouseEnter={() => { setHoveredId(note.id); confirmGuide(); }}
+                      onMouseEnter={() => setHoveredId(note.id)}
                       onMouseLeave={() => setHoveredId(null)}
                     >
                       <button
@@ -246,9 +235,9 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                         className="life-object__trigger"
                         aria-pressed={selected}
                         aria-label={`查看${note.alt}的故事`}
-                        onFocus={() => { setHoveredId(note.id); confirmGuide(); }}
+                        onFocus={() => setHoveredId(note.id)}
                         onBlur={() => setHoveredId(null)}
-                        onClick={() => { setSelectedId(note.id); confirmGuide(); }}
+                        onClick={() => setSelectedId(note.id)}
                       >
                         <ObjectVisual note={note} />
                       </button>
