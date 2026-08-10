@@ -77,13 +77,46 @@ function ObjectVisual({ note }: { note: LifeNote }) {
   return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} /></span>;
 }
 
+const pixelCursorFill = [
+  [1,1],[1,2],[2,2],[1,3],[2,3],[3,3],[1,4],[2,4],[3,4],[4,4],
+  [1,5],[2,5],[3,5],[4,5],[5,5],[1,6],[2,6],[3,6],[4,6],[5,6],[6,6],
+  [1,7],[2,7],[3,7],[4,7],[5,7],[6,7],[7,7],[1,8],[2,8],[3,8],[4,8],[5,8],[6,8],[7,8],[8,8],
+  [1,9],[2,9],[3,9],[4,9],[5,9],[1,10],[2,10],[4,10],[5,10],[1,11],[5,11],[6,11],[6,12],[7,12],[7,13],
+];
+
+const pixelCursorOutline = [
+  [0,0],[0,1],[2,1],[0,2],[3,2],[0,3],[4,3],[0,4],[5,4],[0,5],[6,5],[0,6],[7,6],[0,7],[8,7],[0,8],[9,8],
+  [0,9],[6,9],[7,9],[8,9],[9,9],[0,10],[3,10],[6,10],[0,11],[2,11],[4,11],[7,11],[0,12],[1,12],[5,12],[8,12],
+  [6,13],[8,13],[7,14],[8,14],
+];
+
+function PixelCursor() {
+  return (
+    <svg className="life-pixel-cursor" viewBox="0 0 40 60" shapeRendering="crispEdges" aria-hidden="true">
+      {pixelCursorFill.map(([x,y]) => <rect key={`f-${x}-${y}`} x={x * 4} y={y * 4} width="4" height="4" className="life-pixel-cursor__fill" />)}
+      {pixelCursorOutline.map(([x,y]) => <rect key={`o-${x}-${y}`} x={x * 4} y={y * 4} width="4" height="4" className="life-pixel-cursor__outline" />)}
+    </svg>
+  );
+}
+
 export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }) {
   const [hoveredId, setHoveredId] = useState<LifeId | null>(null);
   const [selectedId, setSelectedId] = useState<LifeId | null>(null);
+  const [guideState, setGuideState] = useState<"ready" | "hidden">("ready");
   const [fitScale, setFitScale] = useState(1);
   const paperRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const objectRefs = useRef<Partial<Record<LifeId, HTMLElement>>>({});
+
+  useEffect(() => {
+    if (localStorage.getItem("morii-life-hover-guide-v2") === "seen") setGuideState("hidden");
+  }, []);
+
+  const confirmGuide = () => {
+    if (guideState !== "ready") return;
+    localStorage.setItem("morii-life-hover-guide-v2", "seen");
+    setGuideState("hidden");
+  };
 
   useEffect(() => {
     const fitToScreen = () => {
@@ -157,7 +190,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
     };
   }, []);
 
-  const previewId = hoveredId ?? selectedId;
+  const previewId = selectedId ?? hoveredId;
   const activeNote = lifeNotes.find((note) => note.id === previewId);
 
   return (
@@ -183,6 +216,18 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
             />
 
             <section ref={stageRef} className="life-object-stage" aria-label="四件私藏物件的互动舞台">
+              {guideState !== "hidden" && (
+                <aside className="life-interaction-guide" aria-label="Hover it">
+                  <span className="life-interaction-guide__icon" aria-hidden="true">
+                    <PixelCursor />
+                  </span>
+                  <span className="life-interaction-guide__copy">
+                    <strong aria-hidden="true">
+                      {"HOVER IT".split("").map((character, index) => <i key={`${character}-${index}`}>{character === " " ? "\u00a0" : character}</i>)}
+                    </strong>
+                  </span>
+                </aside>
+              )}
               <div className="life-object-stage__objects">
                 {lifeNotes.map((note) => {
                   const active = previewId === note.id;
@@ -193,7 +238,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                       key={note.id}
                       ref={(node) => { if (node) objectRefs.current[note.id] = node; }}
                       className={`life-object life-object--${note.id}${active ? " is-active" : ""}${selected ? " is-selected" : ""}${dimmed ? " is-dimmed" : ""}`}
-                      onMouseEnter={() => setHoveredId(note.id)}
+                      onMouseEnter={() => { setHoveredId(note.id); confirmGuide(); }}
                       onMouseLeave={() => setHoveredId(null)}
                     >
                       <button
@@ -201,9 +246,9 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                         className="life-object__trigger"
                         aria-pressed={selected}
                         aria-label={`查看${note.alt}的故事`}
-                        onFocus={() => setHoveredId(note.id)}
+                        onFocus={() => { setHoveredId(note.id); confirmGuide(); }}
                         onBlur={() => setHoveredId(null)}
-                        onClick={() => setSelectedId(note.id)}
+                        onClick={() => { setSelectedId(note.id); confirmGuide(); }}
                       >
                         <ObjectVisual note={note} />
                       </button>
@@ -212,8 +257,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                 })}
               </div>
 
-              <section className={`life-detail${activeNote ? ` life-detail--${activeNote.id}` : " is-empty"}`} aria-live="polite">
-                {activeNote ? (
+              {activeNote && <section className={`life-detail life-detail--${activeNote.id}`} aria-live="polite">
                   <>
                     <div className="life-detail__copy">
                       <p className="life-detail__kicker">{selectedId === activeNote.id ? "PINNED NOTE" : "FIELD NOTE"} · {activeNote.label ?? activeNote.id.toUpperCase()}</p>
@@ -223,10 +267,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
                     {activeNote.photos && <div className="life-detail__media"><PhotoStack key={activeNote.id} photos={activeNote.photos} /></div>}
                     {activeNote.id === "record" && <MusicPlayer />}
                   </>
-                ) : (
-                  <div className="life-detail__prompt"><span>01—04</span><p><strong>球赛　港乐　旅行　小狗</strong><br />最开始只是喜欢。后来才发现，它们陪我走过很多年份，也慢慢变成了我理解世界的方式：怎样期待，怎样感受，怎样走进陌生的地方，又怎样把一份爱放进很长的时间里。<br /><em>HOVER TO READ · CLICK TO KEEP</em></p></div>
-                )}
-              </section>
+              </section>}
             </section>
           </main>
         </div>

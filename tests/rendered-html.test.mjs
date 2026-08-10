@@ -141,6 +141,11 @@ test("renders Life Notes as an interactive object collection", async () => {
   assert.match(html, /life-object--ticket/);
   assert.match(html, /life-object--cibao/);
   assert.match(html, /aria-pressed="false"/);
+  assert.match(html, /life-object__trigger/);
+  assert.match(html, /aria-label="Hover it"/);
+  assert.doesNotMatch(html, /移到任意一件私藏上/);
+  assert.doesNotMatch(html, /HOVER TO READ · CLICK TO KEEP/);
+  assert.doesNotMatch(html, /01—04/);
   assert.doesNotMatch(html, /life-note-card/);
   assert.doesNotMatch(html, /life-index/);
   assert.doesNotMatch(html, /life-object__label/);
