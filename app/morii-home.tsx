@@ -8,6 +8,7 @@ type Stop = {
   company: string;
   role: string;
   period: string;
+  location: string;
   description: string;
   highlights: string[];
   stack: string[];
@@ -23,11 +24,11 @@ type Annotation = {
 };
 
 const stops: Stop[] = [
-  { company: "元象科技", role: "AI战略", period: "2025.6", description: "研究空间智能、多模态模型与企业生成式 AI 的场景适配。", highlights: ["构建场景适配评估框架", "研究 3D 多模态模型应用", "连接技术能力与用户价值"], stack: ["Spatial AI", "Multimodal", "Product Strategy"] },
-  { company: "阶跃星辰", role: "Chatbot AI产品", period: "2025.9", description: "围绕大模型推理能力、长上下文与 Agent 工作流进行产品研究。", highlights: ["设计多步推理评测", "迭代 Agent 执行逻辑", "协同研究团队优化体验"], stack: ["LLM", "Agent", "Evaluation"] },
-  { company: "商汤科技", role: "战投", period: "2026.1", description: "关注 AI 基础设施、机器人和生成式应用的战略投资机会。", highlights: ["搭建估值与单位经济模型", "撰写前沿技术投资备忘录", "分析竞争壁垒与收入质量"], stack: ["Valuation", "Strategy", "Unit Economics"] },
-  { company: "字节跳动", role: "飞书AI产品", period: "2026.4", description: "设计企业协作 Copilot、智能文档与团队生产力工作流。", highlights: ["把 AI 嵌入文档工作流", "减少重复操作步骤", "兼顾企业权限与安全"], stack: ["B2B SaaS", "Copilot UX", "Workflow"] },
-  { company: "阿里巴巴", role: "千问AI产品", period: "2026.6", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
+  { company: "元象科技", role: "AI战略", period: "2025.6", location: "深圳", description: "研究空间智能、多模态模型与企业生成式 AI 的场景适配。", highlights: ["构建场景适配评估框架", "研究 3D 多模态模型应用", "连接技术能力与用户价值"], stack: ["Spatial AI", "Multimodal", "Product Strategy"] },
+  { company: "阶跃星辰", role: "Chatbot AI产品", period: "2025.9", location: "上海", description: "围绕大模型推理能力、长上下文与 Agent 工作流进行产品研究。", highlights: ["设计多步推理评测", "迭代 Agent 执行逻辑", "协同研究团队优化体验"], stack: ["LLM", "Agent", "Evaluation"] },
+  { company: "商汤科技", role: "战投", period: "2026.1", location: "上海", description: "关注 AI 基础设施、机器人和生成式应用的战略投资机会。", highlights: ["搭建估值与单位经济模型", "撰写前沿技术投资备忘录", "分析竞争壁垒与收入质量"], stack: ["Valuation", "Strategy", "Unit Economics"] },
+  { company: "字节跳动", role: "飞书AI产品", period: "2026.4", location: "上海", description: "设计企业协作 Copilot、智能文档与团队生产力工作流。", highlights: ["把 AI 嵌入文档工作流", "减少重复操作步骤", "兼顾企业权限与安全"], stack: ["B2B SaaS", "Copilot UX", "Workflow"] },
+  { company: "阿里巴巴", role: "千问AI产品", period: "2026.6", location: "杭州", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
 ];
 
 function StoryWindow({ character, label, href, ariaLabel }: { character: "work" | "life" | "photo"; label: string; href?: string; ariaLabel?: string }) {
@@ -177,13 +178,16 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
               <div className="paper-card principle"><h3><span aria-hidden="true">✦</span> HOW I BUILD AI-NATIVE PRODUCTS</h3><blockquote>“Learn fast. Define the problem. Map the system. Test assumptions. Close the loop.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
               <div className="paper-card timeline story-entry story-entry--work">
                 <StoryWindow character="work" label="OPEN WORK LOG" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" />
-                <h3>FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK</h3>
+                <h3 className="timeline-heading">
+                  <span>FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK</span>
+                  <span className="timeline-credential"><b>TWO AI UNICORNS</b><i aria-hidden="true">·</i> THREE TECH GIANTS</span>
+                </h3>
                 <div className="timeline-list">
                   {stops.map((stop, index) => <Link key={stop.company} href={`/work-log?frame=${index + 1}`} aria-label={`进入 Work Log，并翻到第 ${index + 1} 张胶卷：${stop.company}`} onClick={(event) => {
                     if (new URLSearchParams(window.location.search).get("long-exp") !== "1") return;
                     event.preventDefault();
                     window.parent.postMessage({ type: "morii-long-exp:navigate", chapter: "work", frame: index + 1 }, window.location.origin);
-                  }}><i>{String(index + 1).padStart(2, "0")}</i><span><strong className="company-name">{stop.company}</strong><small>｜ {stop.role}</small></span><time>{stop.period}</time><em>›</em></Link>)}
+                  }}><i>{String(index + 1).padStart(2, "0")}</i><span><strong className="company-name">{stop.company}</strong><small>｜ {stop.role}</small></span><time><b>{stop.period}</b><small className="timeline-location">{stop.location}</small></time><em>›</em></Link>)}
                 </div>
               </div>
             </article>
