@@ -82,10 +82,10 @@ export const Timeline: React.FC<TimelineProps> = ({ items, activeIndex, onSelect
                   {isActive && <i className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full border border-[#FFE2BC] bg-[#FF4A36] shadow-[0_0_8px_#FF4A36]" aria-hidden="true" />}
                 </motion.span>
 
-                <span className={`company-name mt-2 max-w-full truncate text-xs font-extrabold sm:text-sm ${isActive ? 'text-[#607A89]' : 'text-[#1c1917]'}`}>
+                <span className={`company-name mt-2 max-w-full truncate text-[15px] font-extrabold ${isActive ? 'text-[#607A89]' : 'text-[#1c1917]'}`}>
                   {companyName}
                 </span>
-                <span className={`mt-0.5 font-mono-tag text-[10px] font-bold tracking-wide ${isActive ? 'text-[#607A89]' : 'text-[#6B625B]'}`}>
+                <span className={`mt-0.5 font-mono-tag text-xs font-bold tracking-wide ${isActive ? 'text-[#607A89]' : 'text-[#6B625B]'}`}>
                   {item.date}
                 </span>
               </button>
@@ -94,8 +94,8 @@ export const Timeline: React.FC<TimelineProps> = ({ items, activeIndex, onSelect
 
           <div className="flex min-h-[76px] min-w-0 flex-col items-center px-1 text-center" aria-label="To be continued，未来时间节点">
             <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-dashed border-[#607A89] bg-[#FCFBF7] font-mono-tag text-xs font-black text-[#607A89] shadow-[0_0_8px_rgba(217,56,41,0.16)]">06</span>
-            <span className="mt-2 max-w-full truncate font-mono-tag text-[11px] font-black tracking-[0.06em] text-[#607A89] sm:text-xs">TO BE CONTINUED</span>
-            <span className="mt-0.5 font-mono-tag text-[10px] font-bold tracking-wide text-[#776D65]">NEXT CHAPTER</span>
+            <span className="mt-2 max-w-full truncate font-mono-tag text-[13px] font-black tracking-[0.04em] text-[#607A89]">TO BE CONTINUED</span>
+            <span className="mt-0.5 font-mono-tag text-xs font-bold tracking-wide text-[#776D65]">NEXT CHAPTER</span>
           </div>
         </div>
       </div>

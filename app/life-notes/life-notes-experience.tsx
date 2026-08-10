@@ -26,7 +26,7 @@ const lifeNotes: LifeNote[] = [
     artwork: "/life-football-romantic-v2.png",
     alt: "手绘黑白足球",
     glow: "#d9c2d2",
-    title: "总还有下一场值得等",
+    title: "皇马x足球",
     copy: "本科毕业论文答辩版的致谢里，我很认真地写过：\n\n“谢谢皇家马德里。你们让我始终有期待，许愿我会在不久的将来踏足伯纳乌。”\n\n那时距离欧冠决赛还有66小时。现在回头看，喜欢皇马大概就是这样。见过补时、逆转，也见过0–4以后第二天照常生活（但还是会痛）。我喜欢的从来不只是赢球，是无论眼下怎样，总还有下一场值得等。",
     photos: [
       { src: "/life-notes/football-1.jpg", alt: "2024 年皇家马德里温布利巴士插画" },
@@ -41,7 +41,7 @@ const lifeNotes: LifeNote[] = [
     alt: "粉色唱片标签的手绘黑胶",
     glow: "#e3bcc6",
     label: "MUSIC",
-    title: "用歌记事情",
+    title: "港乐xMiariam",
     copy: "杨千嬅是我最喜欢的歌手。\n\n我很早就习惯用歌记事情。某一年的夏天、香港回机场的路、出租车里突然响起的粤语歌，后来都和旋律长在了一起。\n\n港乐很少把情绪讲得太满。一句词拐几个弯，真正介意的东西还藏在后面。听得久了，我好像也越来越能感受到那些没有直接说出口的部分。",
     photos: [
       { src: "/life-notes/record-1.jpg", alt: "杨千嬅演唱会的深蓝色舞台" },
@@ -54,7 +54,7 @@ const lifeNotes: LifeNote[] = [
     artwork: "/life-ticket-romantic-v2.png",
     alt: "带粉色蝴蝶结的手绘机票",
     glow: "#c7d8e3",
-    title: "感受每座城市的呼吸",
+    title: "旅行",
     copy: "我喜欢旅行，喜欢感受每座城市的呼吸。\n\n喜欢陌生的天气、街道和日常，也喜欢某一天突然发现，原来生活还可以这样展开。",
   },
   {
@@ -62,7 +62,7 @@ const lifeNotes: LifeNote[] = [
     artwork: "/life-cibao-romantic-v2.png",
     alt: "戴粉色蝴蝶结的手绘白色比熊",
     glow: "#f0c9cc",
-    title: "我很爱她，高山低谷",
+    title: "瓷宝",
     copy: "瓷宝五岁了。和小狗生活很久，会发现她其实每天都在说很多话：今天想靠近一点，哪里不舒服，什么时候只需要安安静静陪着。\n\n我很爱她，高山低谷。",
     photos: [
       { src: "/life-notes/cibao-1.jpg", alt: "坐在粉色推车里的瓷宝" },
@@ -74,7 +74,7 @@ const lifeNotes: LifeNote[] = [
 ];
 
 function ObjectVisual({ note }: { note: LifeNote }) {
-  return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} /></span>;
+  return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} loading="eager" fetchPriority="high" decoding="async" /></span>;
 }
 
 const pixelCursorFill = [

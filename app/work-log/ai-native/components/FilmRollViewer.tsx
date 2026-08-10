@@ -208,13 +208,13 @@ function CareerDetailCard({ item, onOpenDetail }: { item: WorkLogItem; onOpenDet
           {item.company}
           {item.companyEn && <em className="font-editorial text-[17px] font-normal text-[#555]">| {item.companyEn}</em>}
         </h2>
-        <p className="mt-1 font-chinese-serif text-xs font-bold text-[#607A89]">{item.role}</p>
+        <p className="mt-1 font-chinese-serif text-[15px] font-bold leading-snug text-[#607A89]">{item.role}</p>
       </header>
 
       <section className="my-3">
         <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#607A89]">PROJECTS &amp; IMPACT</h3>
-        <blockquote className="border-l-2 border-[#607A89] bg-[#FFFBEB] p-2 font-chinese-serif text-xs italic leading-snug text-[#333]">“{item.quote.replace(/\n/g, '')}”</blockquote>
-        <ul className="mt-2 space-y-2 font-chinese-serif text-xs leading-snug text-[#222]">
+        <blockquote className="border-l-2 border-[#607A89] bg-[#FFFBEB] p-2 font-chinese-serif text-[15px] italic leading-[1.45] text-[#333]">“{item.quote.replace(/\n/g, '')}”</blockquote>
+        <ul className="mt-2 space-y-2 font-chinese-serif text-[15px] leading-[1.4] text-[#222]">
           {(item.responsibilities || []).slice(0, 2).map((responsibility) => <li key={responsibility} className="flex gap-2"><b className="text-[#607A89]">•</b><span>{responsibility}</span></li>)}
         </ul>
       </section>
@@ -222,7 +222,7 @@ function CareerDetailCard({ item, onOpenDetail }: { item: WorkLogItem; onOpenDet
       <section className="absolute inset-x-5 bottom-5 border-t border-[#1c1917]/15 pt-3">
         <h3 className="mb-2 font-mono-tag text-[10px] font-black tracking-widest text-[#607A89]">INSIGHTS</h3>
         <div className="flex flex-wrap gap-1.5">
-          {(item.techStack || []).slice(0, 4).map((skill) => <span key={skill} className="border border-[#777] px-2 py-1 font-mono-tag text-[9px] font-bold">{skill}</span>)}
+          {(item.techStack || []).slice(0, 4).map((skill) => <span key={skill} className="border border-[#777] px-2 py-1 font-mono-tag text-[11px] font-bold">{skill}</span>)}
         </div>
       </section>
     </article>
@@ -266,8 +266,11 @@ export const FilmRollViewer: React.FC<FilmRollViewerProps> = ({
   }, [activeIndex, items.length, onSelectCard, settle]);
 
   const handleWheel = useCallback((event: React.WheelEvent) => {
+    // A vertical page scroll can cross this full-width iframe at high speed.
+    // Only an intentional horizontal gesture should operate the film strip.
+    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) * 1.2) return;
     event.preventDefault();
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const delta = event.deltaX;
     if (Math.abs(delta) < 18) return;
     setHasInteracted(true);
     selectIndex(activeIndex + (delta > 0 ? 1 : -1));
