@@ -124,8 +124,8 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
         setFitScale(1);
         return;
       }
-      const availableHeight = Math.max(620, window.innerHeight - 36);
-      const availableWidth = Math.max(900, window.innerWidth - 20);
+      const availableHeight = Math.max(620, window.innerHeight - (embedded ? 0 : 36));
+      const availableWidth = Math.max(900, window.innerWidth - (embedded ? 0 : 20));
       setFitScale(Math.max(.52, Math.floor(Math.min(1, availableHeight / 900, availableWidth / 1680) * 1000) / 1000));
     };
     const frame = window.requestAnimationFrame(fitToScreen);
@@ -134,7 +134,7 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", fitToScreen);
     };
-  }, []);
+  }, [embedded]);
 
   useEffect(() => {
     for (const note of lifeNotes) {

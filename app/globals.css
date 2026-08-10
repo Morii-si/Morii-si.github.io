@@ -422,7 +422,8 @@ img { display: block; max-width: 100%; }
 }
 
 .chapter-embedded .reading-canvas { padding: 0; }
-.chapter-embedded--life .life-remix,.chapter-embedded--photo .newspaper { border-width: 0; box-shadow: none; }
+.chapter-embedded .reading-paper { width: 1680px; max-width: none; margin: 0; }
+.chapter-embedded--cover .newspaper,.chapter-embedded--life .life-remix,.chapter-embedded--photo .newspaper { border-width: 0; box-shadow: none; }
 
 @media (max-width:760px) {
   .chapter-title-bar { min-height: 0; margin: 0 16px; padding: 14px 0 12px; border-bottom-width: 4px; }

@@ -75,8 +75,8 @@ export default function WorkLogExperience({ embedded = false }: { embedded?: boo
 
   useEffect(() => {
     const handleResize = () => {
-      const parentWidth = window.innerWidth - 24;
-      const parentHeight = window.innerHeight - 24;
+      const parentWidth = window.innerWidth - (embedded ? 0 : 24);
+      const parentHeight = window.innerHeight - (embedded ? 0 : 24);
       const targetWidth = 1680;
       const targetHeight = 900;
 
@@ -89,7 +89,7 @@ export default function WorkLogExperience({ embedded = false }: { embedded?: boo
     handleResize();
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [embedded]);
 
   // Sync sound settings
   useEffect(() => {
@@ -152,7 +152,7 @@ export default function WorkLogExperience({ embedded = false }: { embedded?: boo
   };
 
   return (
-    <main className={`worklog-page${embedded ? ' chapter-embedded chapter-embedded--work' : ''} min-h-screen w-full flex items-center justify-center p-2 bg-[#EFECE3] overflow-hidden selection:bg-[#1c1917] selection:text-white relative`}>
+    <main className={`worklog-page${embedded ? ' chapter-embedded chapter-embedded--work' : ''} min-h-screen w-full flex items-center justify-center ${embedded ? 'p-0' : 'p-2'} bg-[#EFECE3] overflow-hidden selection:bg-[#1c1917] selection:text-white relative`}>
       {!embedded && <Link className="worklog-back-link" href="/" aria-label="返回 The Morii Edition 首页">
         <span aria-hidden="true">←</span><span className="worklog-back-label">THE MORII EDITION</span>
       </Link>}
@@ -174,7 +174,7 @@ export default function WorkLogExperience({ embedded = false }: { embedded?: boo
           transform: `scale(${scale})`,
           transformOrigin: 'center center',
         }}
-        className="relative shrink-0 bg-[#F6F3EB] rounded-[4px] p-6 shadow-[0_20px_60px_rgba(28,25,23,0.18)] overflow-hidden flex flex-col justify-between border border-[#1c1917]/20 transition-transform duration-150 ease-out"
+        className={`relative shrink-0 bg-[#F6F3EB] ${embedded ? 'rounded-none shadow-none border-0' : 'rounded-[4px] shadow-[0_20px_60px_rgba(28,25,23,0.18)] border border-[#1c1917]/20'} p-6 overflow-hidden flex flex-col justify-between transition-transform duration-150 ease-out`}
       >
         {/* Background Artwork (Textures, Frame, Wavy Lines, Target Rings, Watercolor) */}
         <BackgroundArtwork />

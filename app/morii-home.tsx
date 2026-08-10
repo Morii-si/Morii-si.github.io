@@ -57,7 +57,7 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
   return <div className={`story-window story-window--${character}`} data-spirit-character={character} aria-hidden={href ? undefined : true}>{content}</div>;
 }
 
-export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "default" | "wide-column-one" }) {
+export function MoriiHome({ layoutVariant = "default", embedded = false }: { layoutVariant?: "default" | "wide-column-one"; embedded?: boolean }) {
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
   const [annotating, setAnnotating] = useState(false);
   const [annotationPanel, setAnnotationPanel] = useState(false);
@@ -94,8 +94,8 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
         setFitScale(1);
         return;
       }
-      const availableHeight = Math.max(620, window.innerHeight - 36);
-      const availableWidth = Math.max(900, window.innerWidth - 20);
+      const availableHeight = Math.max(620, window.innerHeight - (embedded ? 0 : 36));
+      const availableWidth = Math.max(900, window.innerWidth - (embedded ? 0 : 20));
       const next = layoutVariant === "wide-column-one"
         ? Math.min(1, availableHeight / 900, availableWidth / 1680)
         : Math.min(1, availableHeight / page.scrollHeight, availableWidth / page.scrollWidth);
@@ -107,7 +107,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
       window.cancelAnimationFrame(frame);
       window.removeEventListener("resize", fitToScreen);
     };
-  }, [customPhotos, layoutVariant]);
+  }, [customPhotos, embedded, layoutVariant]);
 
   const displayPhotos = useMemo(() => defaultPhotos.map((photo) => ({ ...photo, image: customPhotos[photo.id] || photo.image })), [customPhotos]);
 
@@ -212,7 +212,7 @@ export function MoriiHome({ layoutVariant = "default" }: { layoutVariant?: "defa
   );
 
   return (
-    <div className={`morii-root spirit-experience ${layoutVariant === "wide-column-one" ? "layout-wide-column-one" : ""}`} data-experience-variant="editorial">
+    <div className={`morii-root spirit-experience ${layoutVariant === "wide-column-one" ? "layout-wide-column-one" : ""}${embedded ? " chapter-embedded chapter-embedded--cover" : ""}`} data-experience-variant="editorial">
       <div className="reading-canvas">
         <div className="reading-paper" style={{ "--fit-scale": fitScale } as React.CSSProperties}>{paper}</div>
       </div>
