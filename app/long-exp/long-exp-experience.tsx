@@ -451,6 +451,7 @@ function IssueFooter() {
 export function LongExpExperience() {
   const [openingStage, setOpeningStage] = useState<OpeningStage>("typing");
   const [soundEnabled, setSoundEnabled] = useState(false);
+  const [chapterFontReady, setChapterFontReady] = useState(false);
   const [frameSourcesReady, setFrameSourcesReady] = useState(false);
   const [workFrame, setWorkFrame] = useState<number | null>(null);
   const [activeChapter, setActiveChapter] = useState<(typeof chapters)[number]["id"]>("cover");
@@ -506,7 +507,6 @@ export function LongExpExperience() {
 
     if (skipIntro) {
       const frame = window.requestAnimationFrame(() => {
-        setFrameSourcesReady(true);
         setOpeningStage("settled");
       });
       return () => window.cancelAnimationFrame(frame);
@@ -606,10 +606,21 @@ export function LongExpExperience() {
   }, []);
 
   useEffect(() => {
-    if (openingStage !== "settled" || frameSourcesReady) return;
-    const timer = window.setTimeout(() => setFrameSourcesReady(true), 650);
-    return () => window.clearTimeout(timer);
-  }, [openingStage, frameSourcesReady]);
+    let cancelled = false;
+    document.fonts
+      .load('400 16px "Morii Huo Kai"', "字体加载测试")
+      .catch(() => [])
+      .then(() => {
+        if (!cancelled) setChapterFontReady(true);
+      });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    if (openingStage !== "settled" || !chapterFontReady || frameSourcesReady) return;
+    const frame = window.requestAnimationFrame(() => setFrameSourcesReady(true));
+    return () => window.cancelAnimationFrame(frame);
+  }, [chapterFontReady, frameSourcesReady, openingStage]);
 
   useEffect(() => {
     if (openingStage === "settled") return;
