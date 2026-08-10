@@ -5,44 +5,51 @@ import { gsap } from "gsap";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
 
-const INTRO_TEXT = "Hi，I'm Morii.";
+const INTRO_LINES = ["Hi，I'm Morii.", "Welcome to my edition."] as const;
+const INTRO_TEXT = INTRO_LINES.join("\n");
+const TYPE_INTERVAL = .144;
 const KEY_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
   ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
-  ["Z", "X", "C", "V", "B", "N", "M", ",", "."],
+  ["Z", "X", "C", "V", "B", "N", "M", "'", ",", "."],
 ] as const;
 
-type OpeningStage = "typing" | "ready" | "opening" | "open";
+type OpeningStage = "typing" | "ready" | "unfolding" | "settled";
 
 function keyForCharacter(character: string) {
   if (character === "，" || character === ",") return ",";
   if (character === ".") return ".";
   if (character === "'") return "'";
+  if (character === " ") return "SPACE";
   return character.toUpperCase();
 }
 
 function TypewriterOpening({
   stage,
-  typedText,
-  activeKey,
   overlayRef,
   machineRef,
   paperRef,
   carriageRef,
   typebarRef,
+  lineOneRef,
+  lineTwoRef,
+  cursorOneRef,
+  cursorTwoRef,
   onOpen,
 }: {
   stage: OpeningStage;
-  typedText: string;
-  activeKey: string;
   overlayRef: React.RefObject<HTMLDivElement | null>;
   machineRef: React.RefObject<HTMLDivElement | null>;
   paperRef: React.RefObject<HTMLDivElement | null>;
   carriageRef: React.RefObject<HTMLDivElement | null>;
   typebarRef: React.RefObject<HTMLElement | null>;
+  lineOneRef: React.RefObject<HTMLSpanElement | null>;
+  lineTwoRef: React.RefObject<HTMLSpanElement | null>;
+  cursorOneRef: React.RefObject<HTMLElement | null>;
+  cursorTwoRef: React.RefObject<HTMLElement | null>;
   onOpen: () => void;
 }) {
-  if (stage === "open") return null;
+  if (stage === "settled") return null;
 
   return (
     <div ref={overlayRef} className={styles.opening} aria-label="Welcome to The Morii Edition">
@@ -56,7 +63,10 @@ function TypewriterOpening({
             <i className={`${styles.carriageKnob} ${styles.carriageKnobRight}`} />
             <div ref={paperRef} className={styles.typewriterPaper}>
               <span className={styles.paperHeader}>THE MORII EDITION / PERSONAL COPY</span>
-              <p><span>{typedText}</span><i className={styles.typedCursor} /></p>
+              <div className={styles.typedCopy} data-line-one={INTRO_LINES[0]} data-line-two={INTRO_LINES[1]}>
+                <p><span ref={lineOneRef} /><i ref={cursorOneRef} className={styles.typedCursor} /></p>
+                <p><span ref={lineTwoRef} /><i ref={cursorTwoRef} className={styles.typedCursor} /></p>
+              </div>
             </div>
             <div className={styles.paperBail}><i /><i /></div>
             <div className={styles.platen} />
@@ -70,9 +80,9 @@ function TypewriterOpening({
           <strong className={styles.typewriterBrand}>MORII</strong>
           <div className={styles.keyboard}>
             {KEY_ROWS.map((row, rowIndex) => <div key={rowIndex} className={styles.keyRow}>
-              {row.map((key) => <i key={key} data-active={activeKey === key ? "true" : "false"}><span>{key}</span></i>)}
+              {row.map((key) => <i key={key} data-key={key} data-active="false"><span>{key}</span></i>)}
             </div>)}
-            <div className={styles.spaceRow}><i data-active={activeKey === "SPACE" ? "true" : "false"}><span /></i></div>
+            <div className={styles.spaceRow}><i data-key="SPACE" data-active="false"><span /></i></div>
           </div>
           <div className={styles.machineLip} />
         </div>
@@ -81,7 +91,7 @@ function TypewriterOpening({
         <span>OPEN MY EDITION</span><i aria-hidden="true">→</i>
       </button>
       <p className={styles.openingFooter}>TYPED IN SHANGHAI&nbsp;&nbsp;·&nbsp;&nbsp;EST. 2026</p>
-      <span className={styles.srOnly} aria-live="polite">{typedText}</span>
+      <span className={styles.srOnly} aria-live="polite">{stage === "typing" ? "Typing introduction" : INTRO_TEXT}</span>
     </div>
   );
 }
@@ -282,8 +292,7 @@ function IssueFooter() {
 
 export function LongExpExperience() {
   const [openingStage, setOpeningStage] = useState<OpeningStage>("typing");
-  const [typedIntroText, setTypedIntroText] = useState("");
-  const [activeKey, setActiveKey] = useState("");
+  const [frameSourcesReady, setFrameSourcesReady] = useState(false);
   const [workFrame, setWorkFrame] = useState<number | null>(null);
   const [activeChapter, setActiveChapter] = useState<(typeof chapters)[number]["id"]>("cover");
   const pageRef = useRef<HTMLElement>(null);
@@ -292,11 +301,31 @@ export function LongExpExperience() {
   const typingPaperRef = useRef<HTMLDivElement>(null);
   const carriageRef = useRef<HTMLDivElement>(null);
   const typebarRef = useRef<HTMLElement>(null);
+  const lineOneRef = useRef<HTMLSpanElement>(null);
+  const lineTwoRef = useRef<HTMLSpanElement>(null);
+  const cursorOneRef = useRef<HTMLElement>(null);
+  const cursorTwoRef = useRef<HTMLElement>(null);
   const frontPageRef = useRef<HTMLDivElement>(null);
+  const foldSheetRef = useRef<HTMLDivElement>(null);
+  const foldBaseRef = useRef<HTMLElement>(null);
   const foldLeftRef = useRef<HTMLElement>(null);
   const foldRightRef = useRef<HTMLElement>(null);
   const foldBottomRef = useRef<HTMLElement>(null);
-  const keyTimerRef = useRef<number | null>(null);
+  const motionProfileRef = useRef({ mobile: false, reduceMotion: false });
+
+  useEffect(() => {
+    const media = gsap.matchMedia();
+    media.add({
+      mobile: "(max-width: 900px)",
+      reduceMotion: "(prefers-reduced-motion: reduce)",
+    }, (context) => {
+      motionProfileRef.current = {
+        mobile: Boolean(context.conditions?.mobile),
+        reduceMotion: Boolean(context.conditions?.reduceMotion),
+      };
+    });
+    return () => media.revert();
+  }, []);
 
   useEffect(() => {
     const skipIntro = new URLSearchParams(window.location.search).get("intro") === "0";
@@ -304,15 +333,18 @@ export function LongExpExperience() {
 
     if (skipIntro) {
       const frame = window.requestAnimationFrame(() => {
-        setTypedIntroText(INTRO_TEXT);
-        setOpeningStage("open");
+        setFrameSourcesReady(true);
+        setOpeningStage("settled");
       });
       return () => window.cancelAnimationFrame(frame);
     }
 
     if (reduceMotion) {
       const frame = window.requestAnimationFrame(() => {
-        setTypedIntroText(INTRO_TEXT);
+        if (lineOneRef.current) lineOneRef.current.textContent = INTRO_LINES[0];
+        if (lineTwoRef.current) lineTwoRef.current.textContent = INTRO_LINES[1];
+        if (cursorOneRef.current) cursorOneRef.current.style.visibility = "hidden";
+        if (cursorTwoRef.current) cursorTwoRef.current.style.visibility = "visible";
         setOpeningStage("ready");
       });
       return () => window.cancelAnimationFrame(frame);
@@ -322,48 +354,68 @@ export function LongExpExperience() {
     const paper = typingPaperRef.current;
     const carriage = carriageRef.current;
     const typebar = typebarRef.current;
-    if (!machine || !paper || !carriage || !typebar) return;
+    const opening = openingRef.current;
+    const lineOne = lineOneRef.current;
+    const lineTwo = lineTwoRef.current;
+    const cursorOne = cursorOneRef.current;
+    const cursorTwo = cursorTwoRef.current;
+    if (!machine || !paper || !carriage || !typebar || !opening || !lineOne || !lineTwo || !cursorOne || !cursorTwo) return;
 
-    let typeInterval: number | null = null;
-    let readyTimer: number | null = null;
-    let typedCharacters = 0;
-    const context = gsap.context(() => {
-      gsap.set(carriage, { x: 18 });
-      gsap.timeline({ defaults: { ease: "power3.out" } })
-        .from(machine, { autoAlpha: 0, y: 38, scale: .96, duration: .4 })
-        .fromTo(paper, { y: 164 }, { y: 0, duration: .48, ease: "power4.out" }, "-=.16");
-    }, openingRef.current);
+    lineOne.textContent = "";
+    lineTwo.textContent = "";
+    const keys = Array.from(opening.querySelectorAll<HTMLElement>("[data-key]"));
+    const setActiveKey = (key: string | null) => {
+      keys.forEach((element) => { element.dataset.active = element.dataset.key === key ? "true" : "false"; });
+    };
+    const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+    gsap.set(carriage, { x: 18 });
+    gsap.set(cursorOne, { autoAlpha: 1 });
+    gsap.set(cursorTwo, { autoAlpha: 0 });
+    timeline
+      .from(machine, { autoAlpha: 0, y: 38, scale: .96, duration: .4 })
+      .fromTo(paper, { y: 164 }, { y: 0, duration: .48, ease: "power4.out" }, "-=.16");
 
-    const startTimer = window.setTimeout(() => {
-      typeInterval = window.setInterval(() => {
-        typedCharacters += 1;
-        const nextText = INTRO_TEXT.slice(0, typedCharacters);
-        const key = keyForCharacter(INTRO_TEXT[typedCharacters - 1] ?? "");
-        setTypedIntroText(nextText);
-        setActiveKey(key);
-        gsap.to(carriage, { x: Math.max(-28, 18 - typedCharacters * 3.2), duration: .07, ease: "power2.out", overwrite: true });
-        gsap.fromTo(typebar, { rotation: -18, y: 0 }, { rotation: 9, y: -5, duration: .046, repeat: 1, yoyo: true, ease: "power1.inOut", overwrite: true });
-        if (keyTimerRef.current) window.clearTimeout(keyTimerRef.current);
-        keyTimerRef.current = window.setTimeout(() => setActiveKey(""), 72);
+    let cursor = .82;
+    const typeLine = (text: string, target: HTMLSpanElement) => {
+      Array.from(text).forEach((character, index) => {
+        const at = cursor;
+        const key = keyForCharacter(character);
+        timeline
+          .call(() => {
+            target.textContent += character;
+            setActiveKey(key);
+          }, undefined, at)
+          .to(carriage, { x: Math.max(-56, 18 - (index + 1) * 3.2), duration: .075, ease: "power2.out", overwrite: "auto" }, at)
+          .fromTo(typebar, { rotation: -18, y: 0 }, { rotation: 9, y: -5, duration: .046, repeat: 1, yoyo: true, ease: "power1.inOut", immediateRender: false }, at)
+          .call(() => setActiveKey(null), undefined, at + .078);
+        cursor += TYPE_INTERVAL + (/[，,.]/.test(character) ? .11 : 0);
+      });
+    };
 
-        if (typedCharacters >= INTRO_TEXT.length) {
-          if (typeInterval) window.clearInterval(typeInterval);
-          readyTimer = window.setTimeout(() => setOpeningStage("ready"), 120);
-        }
-      }, 72);
-    }, 540);
+    typeLine(INTRO_LINES[0], lineOne);
+    timeline
+      .to(carriage, { x: 18, duration: .24, ease: "power4.inOut" }, cursor)
+      .to(paper, { y: -32, duration: .22, ease: "power3.inOut" }, cursor)
+      .set(cursorOne, { autoAlpha: 0 }, cursor + .2)
+      .set(cursorTwo, { autoAlpha: 1 }, cursor + .2);
+    cursor += .46;
+    typeLine(INTRO_LINES[1], lineTwo);
+    timeline.call(() => setOpeningStage("ready"), undefined, cursor + .18);
 
     return () => {
-      context.revert();
-      window.clearTimeout(startTimer);
-      if (typeInterval) window.clearInterval(typeInterval);
-      if (readyTimer) window.clearTimeout(readyTimer);
-      if (keyTimerRef.current) window.clearTimeout(keyTimerRef.current);
+      timeline.kill();
+      setActiveKey(null);
     };
   }, []);
 
   useEffect(() => {
-    if (openingStage === "open") return;
+    if (openingStage !== "settled" || frameSourcesReady) return;
+    const timer = window.setTimeout(() => setFrameSourcesReady(true), 650);
+    return () => window.clearTimeout(timer);
+  }, [openingStage, frameSourcesReady]);
+
+  useEffect(() => {
+    if (openingStage === "settled") return;
     const previousBodyOverflow = document.body.style.overflow;
     const previousRootOverflow = document.documentElement.style.overflow;
     document.body.style.overflow = "hidden";
@@ -375,58 +427,63 @@ export function LongExpExperience() {
   }, [openingStage]);
 
   useEffect(() => {
-    if (openingStage !== "opening") return;
+    if (openingStage !== "unfolding") return;
     const overlay = openingRef.current;
     const machine = machineRef.current;
     const typingPaper = typingPaperRef.current;
     const frontPage = frontPageRef.current;
+    const foldSheet = foldSheetRef.current;
+    const foldBase = foldBaseRef.current;
     const foldLeft = foldLeftRef.current;
     const foldRight = foldRightRef.current;
     const foldBottom = foldBottomRef.current;
-    if (!overlay || !machine || !typingPaper || !frontPage || !foldLeft || !foldRight || !foldBottom) return;
+    if (!overlay || !machine || !typingPaper || !frontPage || !foldSheet || !foldBase || !foldLeft || !foldRight || !foldBottom) return;
 
     window.scrollTo({ top: 0, behavior: "auto" });
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      const frame = window.requestAnimationFrame(() => setOpeningStage("open"));
+    if (motionProfileRef.current.reduceMotion) {
+      const frame = window.requestAnimationFrame(() => setOpeningStage("settled"));
       return () => window.cancelAnimationFrame(frame);
     }
 
-    const context = gsap.context(() => {
-      gsap.set(frontPage, {
-        autoAlpha: 0,
-        clipPath: "inset(47% 46% 47% 46%)",
-        scale: .82,
-        rotationX: -76,
-        y: 64,
-        transformOrigin: "50% 50%",
-        transformPerspective: 1700,
-      });
-      gsap.set([foldLeft, foldRight, foldBottom], { autoAlpha: 1 });
-      gsap.set(foldLeft, { rotationY: 0, transformOrigin: "100% 50%" });
-      gsap.set(foldRight, { rotationY: 0, transformOrigin: "0% 50%" });
-      gsap.set(foldBottom, { rotationX: 0, transformOrigin: "50% 0%" });
+    const mobile = motionProfileRef.current.mobile;
+    let settleFrame = 0;
+    gsap.set(frontPage, { autoAlpha: 0, scale: mobile ? .992 : .985, y: mobile ? 4 : 10, force3D: true, willChange: "transform,opacity" });
+    gsap.set(foldSheet, { display: "block", autoAlpha: 0, scaleX: .12, scaleY: .08, rotationX: mobile ? -48 : -72, y: mobile ? 34 : 64, transformOrigin: "50% 50%", transformPerspective: 1700, force3D: true, willChange: "transform,opacity" });
+    gsap.set([foldBase, foldLeft, foldRight, foldBottom], { autoAlpha: 1, force3D: true, willChange: "transform,opacity" });
+    gsap.set(foldLeft, { rotationY: 0, transformOrigin: "100% 50%" });
+    gsap.set(foldRight, { rotationY: 0, transformOrigin: "0% 50%" });
+    gsap.set(foldBottom, { rotationX: 0, transformOrigin: "50% 0%" });
 
-      gsap.timeline({
-        defaults: { ease: "power3.inOut" },
-        onComplete: () => setOpeningStage("open"),
-      })
-        .addLabel("release", 0)
-        .to(`.${styles.openingButton}`, { autoAlpha: 0, y: 12, duration: .22, ease: "power2.in" }, "release")
-        .to(machine, { y: 190, scale: .9, rotationX: 18, autoAlpha: 0, duration: .46, ease: "power3.in" }, "release+=.04")
-        .to(typingPaper, { y: -170, scale: 1.18, rotationZ: -.7, autoAlpha: 0, duration: .48, ease: "power3.in" }, "release")
-        .addLabel("firstFold", .26)
-        .to(overlay, { autoAlpha: 0, duration: .32, ease: "power1.out" }, "firstFold")
-        .to(frontPage, { autoAlpha: 1, clipPath: "inset(45% 3% 45% 3%)", scaleX: .96, scaleY: .18, rotationX: -62, y: 30, duration: .5, ease: "power4.inOut" }, "firstFold")
-        .addLabel("sideFolds", "firstFold+=.38")
-        .to(frontPage, { clipPath: "inset(16% 0 16% 0)", scaleX: 1, scaleY: .68, rotationX: -28, y: 10, duration: .52, ease: "power4.out" }, "sideFolds")
-        .to(foldLeft, { rotationY: -172, xPercent: -9, autoAlpha: 0, duration: .48, ease: "power3.inOut" }, "sideFolds")
-        .to(foldRight, { rotationY: 172, xPercent: 9, autoAlpha: 0, duration: .48, ease: "power3.inOut" }, "sideFolds")
-        .addLabel("finalFold", "sideFolds+=.32")
-        .to(frontPage, { clipPath: "inset(0% 0% 0% 0%)", scaleY: 1, rotationX: 0, y: 0, duration: .58, ease: "power4.out" }, "finalFold")
-        .to(foldBottom, { rotationX: 176, yPercent: 8, autoAlpha: 0, duration: .52, ease: "power3.inOut" }, "finalFold");
-    }, pageRef.current);
+    const timeline = gsap.timeline({
+      defaults: { ease: "power3.inOut" },
+      onComplete: () => {
+        gsap.set(frontPage, { clearProps: "transform,opacity,visibility,willChange" });
+        gsap.set(foldSheet, { display: "none", clearProps: "transform,opacity,visibility,willChange" });
+        gsap.set([foldBase, foldLeft, foldRight, foldBottom], { clearProps: "transform,opacity,visibility,willChange" });
+        settleFrame = window.requestAnimationFrame(() => setOpeningStage("settled"));
+      },
+    });
 
-    return () => context.revert();
+    timeline
+      .addLabel("release", 0)
+      .to(`.${styles.openingButton}`, { autoAlpha: 0, y: 12, duration: .16, ease: "power2.in" }, "release")
+      .to(machine, { y: 180, scale: .91, rotationX: mobile ? 8 : 16, autoAlpha: 0, duration: .38, ease: "power3.in" }, "release+=.02")
+      .to(typingPaper, { y: -160, scale: 1.15, rotationZ: -.7, autoAlpha: 0, duration: .4, ease: "power3.in" }, "release")
+      .to(overlay, { autoAlpha: 0, duration: .3, ease: "power2.out" }, .18)
+      .to(foldSheet, { autoAlpha: 1, scaleX: 1, scaleY: .18, rotationX: mobile ? -24 : -42, y: mobile ? 14 : 28, duration: .44, ease: "power4.inOut" }, .18)
+      .to(foldSheet, { scaleY: 1, rotationX: 0, y: 0, duration: .58, ease: "power4.out" }, .46)
+      .to(foldLeft, { rotationY: mobile ? -158 : -176, xPercent: -7, autoAlpha: 0, duration: .52 }, .66)
+      .to(foldRight, { rotationY: mobile ? 158 : 176, xPercent: 7, autoAlpha: 0, duration: .52 }, .66)
+      .to(frontPage, { autoAlpha: 1, scale: mobile ? 1.006 : 1.012, y: mobile ? -3 : -6, duration: .42, ease: "power2.out" }, .82)
+      .to(foldBottom, { rotationX: mobile ? 158 : 178, yPercent: 7, autoAlpha: 0, duration: .54 }, .9)
+      .to(foldBase, { autoAlpha: 0, duration: .32, ease: "power2.out" }, 1.02)
+      .to(foldSheet, { autoAlpha: 0, duration: .3, ease: "power2.out" }, 1.08)
+      .to(frontPage, { scale: 1, y: 0, duration: .44, ease: "back.out(1.55)" }, 1.08);
+
+    return () => {
+      timeline.kill();
+      window.cancelAnimationFrame(settleFrame);
+    };
   }, [openingStage]);
 
   useEffect(() => {
@@ -455,22 +512,25 @@ export function LongExpExperience() {
     <main ref={pageRef} className={`${styles.page} ${styles[`page_${openingStage}`]}`}>
       <TypewriterOpening
         stage={openingStage}
-        typedText={typedIntroText}
-        activeKey={activeKey}
         overlayRef={openingRef}
         machineRef={machineRef}
         paperRef={typingPaperRef}
         carriageRef={carriageRef}
         typebarRef={typebarRef}
-        onOpen={() => setOpeningStage("opening")}
+        lineOneRef={lineOneRef}
+        lineTwoRef={lineTwoRef}
+        cursorOneRef={cursorOneRef}
+        cursorTwoRef={cursorTwoRef}
+        onOpen={() => setOpeningStage("unfolding")}
       />
       <div ref={frontPageRef} className={styles.frontPageStage}>
         <EditionCover />
-        <div className={styles.foldSheet} aria-hidden="true">
-          <i ref={foldLeftRef} className={`${styles.foldPanel} ${styles.foldLeft}`} />
-          <i ref={foldRightRef} className={`${styles.foldPanel} ${styles.foldRight}`} />
-          <i ref={foldBottomRef} className={`${styles.foldPanel} ${styles.foldBottom}`} />
-        </div>
+      </div>
+      <div ref={foldSheetRef} className={styles.foldSheet} aria-hidden="true">
+        <i ref={foldBaseRef} className={`${styles.foldPanel} ${styles.foldBase}`} />
+        <i ref={foldLeftRef} className={`${styles.foldPanel} ${styles.foldLeft}`} />
+        <i ref={foldRightRef} className={`${styles.foldPanel} ${styles.foldRight}`} />
+        <i ref={foldBottomRef} className={`${styles.foldPanel} ${styles.foldBottom}`} />
       </div>
       <div className={styles.roll}>
         <RunningHeader activeId={activeChapter} />
@@ -482,7 +542,7 @@ export function LongExpExperience() {
                 <TurnPage chapter={chapter} />
                 <h2 className={styles.srOnly} id={`${chapter.id}-title`}>{chapter.number} · {chapter.title} · {chapter.kicker}</h2>
                 <div className={styles.frameShell}>
-                  <iframe src={src} title={`${chapter.title} 完整页面`} loading="eager" allow="fullscreen" />
+                  <iframe src={frameSourcesReady ? src : undefined} data-src={src} title={`${chapter.title} 完整页面`} loading="lazy" allow="fullscreen" />
                 </div>
               </section>
             );

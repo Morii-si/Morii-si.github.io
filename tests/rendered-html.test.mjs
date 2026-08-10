@@ -22,6 +22,8 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /<title>The Morii Edition — Morii Tang<\/title>/i);
   assert.match(html, /Welcome to The Morii Edition/);
   assert.match(html, /THE MORII EDITION \/ PERSONAL COPY/);
+  assert.match(html, /data-line-one="Hi，I&#x27;m Morii\."/);
+  assert.match(html, /data-line-two="Welcome to my edition\."/);
   assert.match(html, /OPEN MY EDITION/);
   assert.match(html, /THE MORII EDITION/);
   assert.match(html, /MORII’S/);
@@ -29,10 +31,10 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /A FINANCE MIND/);
   assert.match(html, /A COLLECTOR OF LIFE/);
   assert.match(html, /FOUR PAGES/);
-  assert.match(html, /src="\/layout-study\?long-exp=1"/);
-  assert.match(html, /src="\/work-log\?longExp=1"/);
-  assert.match(html, /src="\/life-notes\?longExp=1"/);
-  assert.match(html, /src="\/photo-diary\?longExp=1"/);
+  assert.match(html, /data-src="\/layout-study\?long-exp=1"/);
+  assert.match(html, /data-src="\/work-log\?longExp=1"/);
+  assert.match(html, /data-src="\/life-notes\?longExp=1"/);
+  assert.match(html, /data-src="\/photo-diary\?longExp=1"/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
 });
@@ -80,10 +82,10 @@ test("renders the isolated long-form experiment", async () => {
   assert.equal((html.match(/data-text-type="chapter-transition"/g) ?? []).length, 3);
   assert.equal((html.match(/NEXT CHAPTER/g) ?? []).length, 0);
   assert.doesNotMatch(html, /data-falling-text/);
-  assert.match(html, /<iframe src="\/layout-study\?long-exp=1" title="THE MORII EDITION 完整页面"/);
-  assert.match(html, /<iframe src="\/work-log\?longExp=1" title="WORK LOG 完整页面"/);
-  assert.match(html, /<iframe src="\/life-notes\?longExp=1" title="LIFE NOTES 完整页面"/);
-  assert.match(html, /<iframe src="\/photo-diary\?longExp=1" title="PHOTO DIARY 完整页面"/);
+  assert.match(html, /<iframe data-src="\/layout-study\?long-exp=1" title="THE MORII EDITION 完整页面"/);
+  assert.match(html, /<iframe data-src="\/work-log\?longExp=1" title="WORK LOG 完整页面"/);
+  assert.match(html, /<iframe data-src="\/life-notes\?longExp=1" title="LIFE NOTES 完整页面"/);
+  assert.match(html, /<iframe data-src="\/photo-diary\?longExp=1" title="PHOTO DIARY 完整页面"/);
   assert.doesNotMatch(html, /ENTER TO INTERACT|BACK TO LONG SCROLL|COMPLETE ORIGINAL PAGE|OPEN STANDALONE/);
   assert.doesNotMatch(html, /冲洗成自己的底片|把喜欢的东西，留在身边|值得慢一点忘记/);
 });

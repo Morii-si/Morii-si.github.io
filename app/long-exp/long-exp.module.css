@@ -16,8 +16,8 @@
 
 .frontPageStage { position: relative; display: flow-root; transform-style: preserve-3d; }
 .page_typing .frontPageStage,.page_ready .frontPageStage { visibility: hidden; }
-.page_opening .frontPageStage { opacity: 0; }
-.page_open .foldSheet { display: none; }
+.page_unfolding .frontPageStage { transform-style: preserve-3d; }
+.page_settled .foldSheet { display: none; }
 
 .opening {
   position: fixed;
@@ -99,7 +99,8 @@
 }
 .typewriterPaper::before { position: absolute; inset: 0; background-image: radial-gradient(rgba(68,50,34,.12) .45px,transparent .65px); background-size: 7px 7px; content: ""; opacity: .4; pointer-events: none; }
 .paperHeader { position: relative; display: block; padding-bottom: 10px; border-bottom: 1px solid rgba(60,48,37,.36); font: 700 7px/1 var(--font-mono); letter-spacing: .14em; }
-.typewriterPaper p { position: relative; min-height: 1.2em; margin: 24px 0 0; font: 700 22px/1.25 "Courier New",var(--font-mono); letter-spacing: -.045em; white-space: nowrap; }
+.typedCopy { position: relative; margin-top: 22px; }
+.typewriterPaper .typedCopy p { position: relative; min-height: 31px; margin: 0; font: 700 22px/31px "Courier New",var(--font-mono); letter-spacing: -.045em; white-space: nowrap; }
 .typedCursor { display: inline-block; width: 2px; height: 1em; margin-left: 3px; background: #8f3f32; vertical-align: -.1em; animation: opening-cursor .62s steps(1,end) infinite; }
 @keyframes opening-cursor { 50% { opacity: 0; } }
 .paperBail { position: absolute; z-index: 4; right: 52px; bottom: 39px; left: 52px; height: 5px; border-radius: 3px; background: linear-gradient(#b9afa3,#554f49 46%,#1b1917); box-shadow: 0 2px 2px rgba(0,0,0,.4); }
@@ -132,9 +133,11 @@
 .openingButton i { font-style: normal; font-size: 17px; }
 .openingButton:disabled { cursor: default; }
 
-.foldSheet { position: absolute; z-index: 40; top: 24px; left: 50%; width: min(1680px,calc(100% - 48px)); height: min(900px,calc(100svh - 48px)); min-height: 720px; pointer-events: none; transform: translateX(-50%); transform-style: preserve-3d; }
+.foldSheet { position: absolute; z-index: 40; top: 24px; left: 50%; display: none; width: min(1680px,calc(100% - 48px)); height: min(900px,calc(100svh - 48px)); min-height: 720px; opacity: 0; pointer-events: none; transform: translateX(-50%); transform-style: preserve-3d; contain: layout paint; }
 .foldPanel { position: absolute; display: block; border: 1px solid rgba(29,26,23,.65); background-color: #f4eee5; background-image: radial-gradient(rgba(112,93,76,.13) .65px,transparent .75px); background-size: 15px 15px; box-shadow: 0 15px 28px rgba(41,31,24,.18); backface-visibility: hidden; }
 .foldPanel::after { position: absolute; inset: 0; background: linear-gradient(90deg,rgba(0,0,0,.06),transparent 12% 88%,rgba(0,0,0,.08)); content: ""; }
+.foldBase { inset: 0; background-color: #f7f1e8; }
+.foldBase::before { position: absolute; z-index: 1; top: 4%; right: 4%; left: 4%; height: 8px; border-block: 1px solid rgba(29,26,23,.55); background: linear-gradient(90deg,#a0aeb7 0 24%,transparent 24% 25%,#211e1b 25% 49%,transparent 49% 50%,#c3ada4 50% 74%,transparent 74% 75%,#9fac94 75%); content: ""; }
 .foldLeft,.foldRight { top: 0; bottom: 0; width: 50%; }
 .foldLeft { left: 0; border-right: 2px solid rgba(92,78,65,.42); }
 .foldRight { right: 0; border-left: 2px solid rgba(255,255,255,.7); }
