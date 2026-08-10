@@ -64,7 +64,11 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /aria-label="长页章节目录"/);
   assert.match(html, /THE MORII EDITION/);
   assert.match(html, /MORII’S/);
-  assert.match(html, /A PERSONAL EDITION · WRITTEN IN MOTION/);
+  assert.match(html, /FROM MODEL CAPABILITIES TO EXPERIENCES PEOPLE CAN FEEL/);
+  assert.match(html, /AI-NATIVE PRODUCT BUILDER/);
+  assert.match(html, /A FINANCE MIND/);
+  assert.match(html, /A COLLECTOR OF LIFE/);
+  assert.match(html, /BUSINESS × LIFE/);
   assert.match(html, /FOUR PAGES/);
   assert.match(html, />AI<\/i>/);
   assert.match(html, /M 155 -12 C 155 78,155 148,155 210/);

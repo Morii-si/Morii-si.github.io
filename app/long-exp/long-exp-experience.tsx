@@ -137,10 +137,10 @@ function EditionCover() {
       </div>
       <div className={styles.coverGrid}>
         <div className={styles.coverCopy}>
-          <p className={styles.bannerKicker}>A PERSONAL EDITION · WRITTEN IN MOTION</p>
+          <p className={styles.bannerKicker}>FROM MODEL CAPABILITIES TO EXPERIENCES PEOPLE CAN FEEL</p>
           <h1 id="edition-cover-title">MORII’S<br /><i>EDITION</i></h1>
           <div className={styles.coverDek}>
-            <strong><span>AI PRODUCT BUILDER</span><span><i>FINANCE MIND</i><em>LIFE COLLECTOR</em></span></strong>
+            <strong><span>AI-NATIVE PRODUCT BUILDER</span><span><i>A FINANCE MIND</i><em>A COLLECTOR OF LIFE</em></span></strong>
           </div>
         </div>
         <div ref={stageRef} className={styles.lanyardStage} data-dragging="false">
@@ -157,7 +157,7 @@ function EditionCover() {
               </div>
               <div className={styles.passIdentity}>
                 <p><small>EDITOR</small><strong>MORII<br />TANG</strong></p>
-                <p><small>NOTES ON</small><b>AI × PRODUCT<br />LIFE × MEMORY</b></p>
+                <p><small>NOTES ON</small><b>AI × PRODUCT<br />BUSINESS × LIFE</b></p>
               </div>
               <div className={styles.passFooter}><span>SHANGHAI · ISSUE 01</span><i>AI</i></div>
             </div>
