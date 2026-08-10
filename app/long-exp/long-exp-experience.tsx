@@ -95,7 +95,8 @@ function keyForCharacter(character: string) {
 
 function CibaoWalk() {
   const trackRef = useRef<HTMLDivElement>(null);
-  const walkerRef = useRef<HTMLDivElement>(null);
+  const walkerRef = useRef<HTMLButtonElement>(null);
+  const routeRef = useRef<gsap.core.Timeline | null>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -115,6 +116,7 @@ function CibaoWalk() {
       const edgeLeft = () => -walker.offsetWidth;
       const edgeRight = () => track.clientWidth;
       const route = gsap.timeline({ repeat: -1, repeatDelay: .4, repeatRefresh: true });
+      routeRef.current = route;
       route
         .addLabel("walk-right", 0)
         .set(walker, { x: edgeLeft, scaleX: 1 }, "walk-right")
@@ -123,18 +125,39 @@ function CibaoWalk() {
         .set(walker, { x: edgeRight, scaleX: -1 }, "walk-left")
         .to(walker, { x: edgeLeft, duration: 14, ease: "none" }, "walk-left");
 
-      return () => route.kill();
+      return () => {
+        routeRef.current = null;
+        route.kill();
+      };
     }, track);
 
     return () => media.revert();
   }, []);
 
+  const greetCibao = () => {
+    const walker = walkerRef.current;
+    const route = routeRef.current;
+    if (!walker || !route) return;
+    route.pause();
+    const facing = Number(gsap.getProperty(walker, "scaleX")) < 0 ? -1 : 1;
+    gsap.killTweensOf(walker);
+    gsap.timeline({
+      onComplete: () => {
+        gsap.set(walker, { y: 0, rotation: 0, scaleX: facing, scaleY: 1 });
+        route.resume();
+      },
+    })
+      .to(walker, { y: -13, rotation: facing * -5, scaleX: facing * 1.08, scaleY: 1.08, duration: .2, ease: "back.out(2.4)" })
+      .to(walker, { rotation: facing * 6, duration: .16, repeat: 3, yoyo: true, ease: "power1.inOut" })
+      .to(walker, { y: 0, rotation: 0, scaleX: facing, scaleY: 1, duration: .28, ease: "bounce.out" });
+  };
+
   return (
     <div ref={trackRef} className={styles.cibaoTrack} aria-hidden="true" data-cibao-walk="true" data-cibao-track="viewport-inner" data-walk-duration="14">
-      <div ref={walkerRef} className={styles.cibaoWalker}>
+      <button ref={walkerRef} className={styles.cibaoWalker} type="button" onClick={greetCibao} aria-label="和瓷宝打招呼" data-cibao-interactive="greet">
         <img className={styles.cibaoMotion} src="/design-assets/cibao-walk-v1/cibao-walk-cycle.webp" alt="" draggable={false} />
         <img className={styles.cibaoStill} src="/design-assets/cibao-walk-v1/frame-01.png" alt="" draggable={false} />
-      </div>
+      </button>
     </div>
   );
 }
@@ -208,7 +231,7 @@ function TypewriterOpening({
         </div>
         <CibaoWalk />
       </div>
-      <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open" data-stamp-asset="open-stamp-v1">
+      <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open" data-stamp-asset="open-round-stamp-v1">
         <span>OPEN</span>
       </button>
       <p className={styles.openingFooter}>TYPED IN SHANGHAI&nbsp;&nbsp;·&nbsp;&nbsp;EST. 2026</p>
@@ -527,7 +550,6 @@ export function LongExpExperience() {
     timeline
       .call(() => typewriterSound?.carriageReturn(), undefined, cursor)
       .to(carriage, { x: 18, duration: .24, ease: "power4.inOut" }, cursor)
-      .to(paper, { y: -32, duration: .22, ease: "power3.inOut" }, cursor)
       .set(cursorOne, { autoAlpha: 0 }, cursor + .2)
       .set(cursorTwo, { autoAlpha: 1 }, cursor + .2);
     cursor += .46;
@@ -535,7 +557,6 @@ export function LongExpExperience() {
     timeline
       .call(() => typewriterSound?.carriageReturn(), undefined, cursor)
       .to(carriage, { x: 18, duration: .24, ease: "power4.inOut" }, cursor)
-      .to(paper, { y: -64, duration: .22, ease: "power3.inOut" }, cursor)
       .set(cursorTwo, { autoAlpha: 0 }, cursor + .2)
       .set(cursorThree, { autoAlpha: 1 }, cursor + .2);
     cursor += .46;
