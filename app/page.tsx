@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { MoriiHome } from "./morii-home";
+import { LongExpExperience } from "./long-exp/long-exp-experience";
 
 export default async function Home() {
   const requestHeaders = await headers();
@@ -13,5 +13,5 @@ export default async function Home() {
     redirect("/long-exp");
   }
 
-  return <MoriiHome layoutVariant="wide-column-one" />;
+  return <LongExpExperience />;
 }

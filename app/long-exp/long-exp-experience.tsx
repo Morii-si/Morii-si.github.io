@@ -1,8 +1,90 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
+
+const INTRO_TEXT = "Hi，I'm Morii.";
+const KEY_ROWS = [
+  ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+  ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+  ["Z", "X", "C", "V", "B", "N", "M", ",", "."],
+] as const;
+
+type OpeningStage = "typing" | "ready" | "opening" | "open";
+
+function keyForCharacter(character: string) {
+  if (character === "，" || character === ",") return ",";
+  if (character === ".") return ".";
+  if (character === "'") return "'";
+  return character.toUpperCase();
+}
+
+function TypewriterOpening({
+  stage,
+  typedText,
+  activeKey,
+  overlayRef,
+  machineRef,
+  paperRef,
+  carriageRef,
+  typebarRef,
+  onOpen,
+}: {
+  stage: OpeningStage;
+  typedText: string;
+  activeKey: string;
+  overlayRef: React.RefObject<HTMLDivElement | null>;
+  machineRef: React.RefObject<HTMLDivElement | null>;
+  paperRef: React.RefObject<HTMLDivElement | null>;
+  carriageRef: React.RefObject<HTMLDivElement | null>;
+  typebarRef: React.RefObject<HTMLElement | null>;
+  onOpen: () => void;
+}) {
+  if (stage === "open") return null;
+
+  return (
+    <div ref={overlayRef} className={styles.opening} aria-label="Welcome to The Morii Edition">
+      <div className={styles.openingGrain} aria-hidden="true" />
+      <p className={styles.openingMeta}>THE MORII EDITION&nbsp;&nbsp;·&nbsp;&nbsp;LETTER NO. 01</p>
+      <div ref={machineRef} className={styles.typewriterScene}>
+        <div className={styles.deskShadow} aria-hidden="true" />
+        <div className={styles.typewriter} aria-hidden="true">
+          <div ref={carriageRef} className={styles.carriage}>
+            <i className={`${styles.carriageKnob} ${styles.carriageKnobLeft}`} />
+            <i className={`${styles.carriageKnob} ${styles.carriageKnobRight}`} />
+            <div ref={paperRef} className={styles.typewriterPaper}>
+              <span className={styles.paperHeader}>THE MORII EDITION / PERSONAL COPY</span>
+              <p><span>{typedText}</span><i className={styles.typedCursor} /></p>
+            </div>
+            <div className={styles.paperBail}><i /><i /></div>
+            <div className={styles.platen} />
+          </div>
+
+          <div className={styles.typeBasket}>
+            {Array.from({ length: 13 }, (_, index) => <i key={index} style={{ "--bar-index": index } as React.CSSProperties} />)}
+            <b ref={typebarRef} />
+          </div>
+          <div className={styles.ribbon}><i /><i /><span /></div>
+          <strong className={styles.typewriterBrand}>MORII</strong>
+          <div className={styles.keyboard}>
+            {KEY_ROWS.map((row, rowIndex) => <div key={rowIndex} className={styles.keyRow}>
+              {row.map((key) => <i key={key} data-active={activeKey === key ? "true" : "false"}><span>{key}</span></i>)}
+            </div>)}
+            <div className={styles.spaceRow}><i data-active={activeKey === "SPACE" ? "true" : "false"}><span /></i></div>
+          </div>
+          <div className={styles.machineLip} />
+        </div>
+      </div>
+      <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen}>
+        <span>OPEN MY EDITION</span><i aria-hidden="true">→</i>
+      </button>
+      <p className={styles.openingFooter}>TYPED IN SHANGHAI&nbsp;&nbsp;·&nbsp;&nbsp;EST. 2026</p>
+      <span className={styles.srOnly} aria-live="polite">{typedText}</span>
+    </div>
+  );
+}
 
 const chapters = [
   { id: "cover", number: "00", short: "COVER", title: "THE MORII EDITION", kicker: "THE COMPLETE FRONT PAGE", src: "/layout-study?long-exp=1", tone: "cover" },
@@ -199,8 +281,153 @@ function IssueFooter() {
 }
 
 export function LongExpExperience() {
+  const [openingStage, setOpeningStage] = useState<OpeningStage>("typing");
+  const [typedIntroText, setTypedIntroText] = useState("");
+  const [activeKey, setActiveKey] = useState("");
   const [workFrame, setWorkFrame] = useState<number | null>(null);
   const [activeChapter, setActiveChapter] = useState<(typeof chapters)[number]["id"]>("cover");
+  const pageRef = useRef<HTMLElement>(null);
+  const openingRef = useRef<HTMLDivElement>(null);
+  const machineRef = useRef<HTMLDivElement>(null);
+  const typingPaperRef = useRef<HTMLDivElement>(null);
+  const carriageRef = useRef<HTMLDivElement>(null);
+  const typebarRef = useRef<HTMLElement>(null);
+  const frontPageRef = useRef<HTMLDivElement>(null);
+  const foldLeftRef = useRef<HTMLElement>(null);
+  const foldRightRef = useRef<HTMLElement>(null);
+  const foldBottomRef = useRef<HTMLElement>(null);
+  const keyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const skipIntro = new URLSearchParams(window.location.search).get("intro") === "0";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (skipIntro) {
+      const frame = window.requestAnimationFrame(() => {
+        setTypedIntroText(INTRO_TEXT);
+        setOpeningStage("open");
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    if (reduceMotion) {
+      const frame = window.requestAnimationFrame(() => {
+        setTypedIntroText(INTRO_TEXT);
+        setOpeningStage("ready");
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const machine = machineRef.current;
+    const paper = typingPaperRef.current;
+    const carriage = carriageRef.current;
+    const typebar = typebarRef.current;
+    if (!machine || !paper || !carriage || !typebar) return;
+
+    let typeInterval: number | null = null;
+    let readyTimer: number | null = null;
+    let typedCharacters = 0;
+    const context = gsap.context(() => {
+      gsap.set(carriage, { x: 18 });
+      gsap.timeline({ defaults: { ease: "power3.out" } })
+        .from(machine, { autoAlpha: 0, y: 38, scale: .96, duration: .4 })
+        .fromTo(paper, { y: 164 }, { y: 0, duration: .48, ease: "power4.out" }, "-=.16");
+    }, openingRef.current);
+
+    const startTimer = window.setTimeout(() => {
+      typeInterval = window.setInterval(() => {
+        typedCharacters += 1;
+        const nextText = INTRO_TEXT.slice(0, typedCharacters);
+        const key = keyForCharacter(INTRO_TEXT[typedCharacters - 1] ?? "");
+        setTypedIntroText(nextText);
+        setActiveKey(key);
+        gsap.to(carriage, { x: Math.max(-28, 18 - typedCharacters * 3.2), duration: .07, ease: "power2.out", overwrite: true });
+        gsap.fromTo(typebar, { rotation: -18, y: 0 }, { rotation: 9, y: -5, duration: .046, repeat: 1, yoyo: true, ease: "power1.inOut", overwrite: true });
+        if (keyTimerRef.current) window.clearTimeout(keyTimerRef.current);
+        keyTimerRef.current = window.setTimeout(() => setActiveKey(""), 72);
+
+        if (typedCharacters >= INTRO_TEXT.length) {
+          if (typeInterval) window.clearInterval(typeInterval);
+          readyTimer = window.setTimeout(() => setOpeningStage("ready"), 120);
+        }
+      }, 72);
+    }, 540);
+
+    return () => {
+      context.revert();
+      window.clearTimeout(startTimer);
+      if (typeInterval) window.clearInterval(typeInterval);
+      if (readyTimer) window.clearTimeout(readyTimer);
+      if (keyTimerRef.current) window.clearTimeout(keyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (openingStage === "open") return;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousRootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousRootOverflow;
+    };
+  }, [openingStage]);
+
+  useEffect(() => {
+    if (openingStage !== "opening") return;
+    const overlay = openingRef.current;
+    const machine = machineRef.current;
+    const typingPaper = typingPaperRef.current;
+    const frontPage = frontPageRef.current;
+    const foldLeft = foldLeftRef.current;
+    const foldRight = foldRightRef.current;
+    const foldBottom = foldBottomRef.current;
+    if (!overlay || !machine || !typingPaper || !frontPage || !foldLeft || !foldRight || !foldBottom) return;
+
+    window.scrollTo({ top: 0, behavior: "auto" });
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const frame = window.requestAnimationFrame(() => setOpeningStage("open"));
+      return () => window.cancelAnimationFrame(frame);
+    }
+
+    const context = gsap.context(() => {
+      gsap.set(frontPage, {
+        autoAlpha: 0,
+        clipPath: "inset(47% 46% 47% 46%)",
+        scale: .82,
+        rotationX: -76,
+        y: 64,
+        transformOrigin: "50% 50%",
+        transformPerspective: 1700,
+      });
+      gsap.set([foldLeft, foldRight, foldBottom], { autoAlpha: 1 });
+      gsap.set(foldLeft, { rotationY: 0, transformOrigin: "100% 50%" });
+      gsap.set(foldRight, { rotationY: 0, transformOrigin: "0% 50%" });
+      gsap.set(foldBottom, { rotationX: 0, transformOrigin: "50% 0%" });
+
+      gsap.timeline({
+        defaults: { ease: "power3.inOut" },
+        onComplete: () => setOpeningStage("open"),
+      })
+        .addLabel("release", 0)
+        .to(`.${styles.openingButton}`, { autoAlpha: 0, y: 12, duration: .22, ease: "power2.in" }, "release")
+        .to(machine, { y: 190, scale: .9, rotationX: 18, autoAlpha: 0, duration: .46, ease: "power3.in" }, "release+=.04")
+        .to(typingPaper, { y: -170, scale: 1.18, rotationZ: -.7, autoAlpha: 0, duration: .48, ease: "power3.in" }, "release")
+        .addLabel("firstFold", .26)
+        .to(overlay, { autoAlpha: 0, duration: .32, ease: "power1.out" }, "firstFold")
+        .to(frontPage, { autoAlpha: 1, clipPath: "inset(45% 3% 45% 3%)", scaleX: .96, scaleY: .18, rotationX: -62, y: 30, duration: .5, ease: "power4.inOut" }, "firstFold")
+        .addLabel("sideFolds", "firstFold+=.38")
+        .to(frontPage, { clipPath: "inset(16% 0 16% 0)", scaleX: 1, scaleY: .68, rotationX: -28, y: 10, duration: .52, ease: "power4.out" }, "sideFolds")
+        .to(foldLeft, { rotationY: -172, xPercent: -9, autoAlpha: 0, duration: .48, ease: "power3.inOut" }, "sideFolds")
+        .to(foldRight, { rotationY: 172, xPercent: 9, autoAlpha: 0, duration: .48, ease: "power3.inOut" }, "sideFolds")
+        .addLabel("finalFold", "sideFolds+=.32")
+        .to(frontPage, { clipPath: "inset(0% 0% 0% 0%)", scaleY: 1, rotationX: 0, y: 0, duration: .58, ease: "power4.out" }, "finalFold")
+        .to(foldBottom, { rotationX: 176, yPercent: 8, autoAlpha: 0, duration: .52, ease: "power3.inOut" }, "finalFold");
+    }, pageRef.current);
+
+    return () => context.revert();
+  }, [openingStage]);
 
   useEffect(() => {
     const navigateFromCover = (event: MessageEvent) => {
@@ -225,8 +452,26 @@ export function LongExpExperience() {
   }, []);
 
   return (
-    <main className={styles.page}>
-      <EditionCover />
+    <main ref={pageRef} className={`${styles.page} ${styles[`page_${openingStage}`]}`}>
+      <TypewriterOpening
+        stage={openingStage}
+        typedText={typedIntroText}
+        activeKey={activeKey}
+        overlayRef={openingRef}
+        machineRef={machineRef}
+        paperRef={typingPaperRef}
+        carriageRef={carriageRef}
+        typebarRef={typebarRef}
+        onOpen={() => setOpeningStage("opening")}
+      />
+      <div ref={frontPageRef} className={styles.frontPageStage}>
+        <EditionCover />
+        <div className={styles.foldSheet} aria-hidden="true">
+          <i ref={foldLeftRef} className={`${styles.foldPanel} ${styles.foldLeft}`} />
+          <i ref={foldRightRef} className={`${styles.foldPanel} ${styles.foldRight}`} />
+          <i ref={foldBottomRef} className={`${styles.foldPanel} ${styles.foldBottom}`} />
+        </div>
+      </div>
       <div className={styles.roll}>
         <RunningHeader activeId={activeChapter} />
         <div className={styles.chapters}>

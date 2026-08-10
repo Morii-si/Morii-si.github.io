@@ -20,38 +20,21 @@ test("renders The Morii Edition homepage", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>The Morii Edition — Morii Tang<\/title>/i);
-  assert.match(html, /data-experience-variant="editorial"/);
+  assert.match(html, /Welcome to The Morii Edition/);
+  assert.match(html, /THE MORII EDITION \/ PERSONAL COPY/);
+  assert.match(html, /OPEN MY EDITION/);
   assert.match(html, /THE MORII EDITION/);
+  assert.match(html, /MORII’S/);
   assert.match(html, /AI-NATIVE PRODUCT BUILDER/);
-  assert.match(html, /learning fast, thinking in systems/);
-  assert.match(html, /HOW I BUILD AI-NATIVE PRODUCTS/);
-  assert.match(html, /Learn fast\. Define the problem\. Map the system\. Test assumptions\. Close the loop\./);
-  assert.match(html, /FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK/);
-  assert.match(html, /BUSINESS &amp; SYSTEMS THINKING/);
-  assert.match(html, /finance-trained, framework-driven/);
-  assert.match(html, /HOW I LEARNED TO READ A BUSINESS/);
-  assert.match(html, /金融是我理解商业的起点/);
-  assert.match(html, /看得越多，越习惯把问题放回完整的系统里/);
-  assert.match(html, /再把零散的观察慢慢整理成框架/);
-  assert.match(html, /LIFE OUTSIDE THE DECK/);
-  assert.match(html, /<a href="\/work-log" class="story-window__label story-window__label--link"/);
-  assert.match(html, /<a href="\/life-notes" class="story-window__label story-window__label--link"/);
-  assert.match(html, /<a href="\/photo-diary" class="story-window__label story-window__label--link"/);
-  assert.match(html, />OPEN WORK LOG<\/a>/);
-  assert.match(html, />OPEN LIFE NOTES<\/a>/);
-  assert.match(html, />OPEN PHOTO DIARY<\/a>/);
-  assert.doesNotMatch(html, /OPEN (?:WORK LOG|LIFE NOTES|PHOTO DIARY) →/);
-  assert.doesNotMatch(html, /好奇心永远炽热且不设限/);
-  for (const frame of [1, 2, 3, 4, 5]) {
-    assert.match(html, new RegExp(`href="/work-log\\?frame=${frame}"`));
-  }
-  assert.match(html, /<figure class="polaroid"/);
-  assert.doesNotMatch(html, /<button[^>]*class="polaroid"/);
-  assert.doesNotMatch(html, /3D Space Carousel|Broadsheet Newspaper/);
-  assert.doesNotMatch(html, /首页功能|Broadsheet Desk|Reading View|Guestbook|LEAVE A NOTE/);
-  assert.doesNotMatch(html, /✎ 批注/);
+  assert.match(html, /A FINANCE MIND/);
+  assert.match(html, /A COLLECTOR OF LIFE/);
+  assert.match(html, /FOUR PAGES/);
+  assert.match(html, /src="\/layout-study\?long-exp=1"/);
+  assert.match(html, /src="\/work-log\?longExp=1"/);
+  assert.match(html, /src="\/life-notes\?longExp=1"/);
+  assert.match(html, /src="\/photo-diary\?longExp=1"/);
   assert.match(html, /og\.png/);
-  assert.doesNotMatch(html, /intro-stage|CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
+  assert.doesNotMatch(html, /CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
 });
 
 test("renders the isolated construction homepage", async () => {
