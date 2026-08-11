@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="44" viewBox="0 0 184 44" fill="none" preserveAspectRatio="none" role="img" aria-label="Utility navigation button frame">
+  <rect id="button-shadow" data-layer="shadow" x="4" y="4" width="176" height="36" fill="#151412" opacity=".15"/>
+  <rect id="button-paper" data-layer="paper" x="1" y="1" width="176" height="36" fill="#FFFDF9" stroke="#151412" stroke-width="2"/>
+  <path id="icon-slot" data-layer="icon-slot" d="M18 15h10l-2 10H16Z" stroke="#151412" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

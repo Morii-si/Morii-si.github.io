@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="236" viewBox="0 0 180 236" fill="none" role="img" aria-label="Polaroid photo frame">
+  <path id="print-shadow" data-layer="shadow" d="M11 10h160v216H11z" fill="#D8BDAE" opacity=".48" transform="translate(5 6)"/>
+  <path id="paper" data-layer="paper" d="M10 8h160v216H10z" fill="#FFFDF9" stroke="#3F3832" stroke-width="1.5"/>
+  <rect id="photo-slot" data-layer="photo-slot" x="21" y="20" width="138" height="169" fill="none" stroke="#3F3832" stroke-width="1.25"/>
+  <path id="caption-rule" data-layer="caption-rule" d="M36 211h108" stroke="#DED4CB"/>
+</svg>

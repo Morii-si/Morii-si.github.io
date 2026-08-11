@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="48" viewBox="0 0 220 48" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Open Work Log torn-paper label</title>
+  <defs><linearGradient id="paper" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#FFF9F5"/><stop offset="1" stop-color="#F5E4DC"/></linearGradient></defs>
+  <path id="print-shadow" data-layer="shadow" d="M3 8 10 5l11 2 13-3 18 3 19-3 20 3 20-3 21 3 19-3 18 3 18-2 14 3 18-2 1 32-13 3-17-2-19 3-19-3-21 3-21-3-19 3-18-3-17 3-14-2-9 2Z" fill="#D98273" opacity=".42" transform="translate(2 3)"/>
+  <path id="torn-paper" data-layer="paper" d="M3 6 10 3l11 2 13-2 18 2 19-2 20 2 20-2 21 2 19-2 18 2 18-1 14 2 18-2 1 31-13 2-17-2-19 3-19-3-21 3-21-3-19 3-18-3-17 3-14-2-9 2Z" fill="url(#paper)" stroke="#684A40" stroke-opacity=".64"/>
+  <path id="arrow-line" data-layer="arrow" d="M188 23h12m-4-4 4 4-4 4" stroke="#51352F" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <text id="label-text" data-layer="text" x="103" y="29" fill="#51352F" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="17" font-style="italic" font-weight="900" text-anchor="middle">OPEN WORK LOG</text>
+</svg>

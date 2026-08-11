@@ -56,16 +56,6 @@ test("keeps the edition cover visible while the opening settles", async () => {
   assert.doesNotMatch(source, /clearProps: "transform,opacity,visibility,willChange"/);
 });
 
-test("renders the isolated construction homepage", async () => {
-  const response = await render("/施工中");
-  assert.equal(response.status, 200);
-
-  const html = await response.text();
-  assert.match(html, /class="morii-construction-root"/);
-  assert.match(html, /THE MORII EDITION/);
-  assert.match(html, /href="\/work-log\?frame=1"/);
-});
-
 test("renders the isolated long-form experiment", async () => {
   const response = await render("/long-exp");
   assert.equal(response.status, 200);
@@ -111,10 +101,13 @@ test("renders the isolated long-form experiment", async () => {
   assert.doesNotMatch(html, /冲洗成自己的底片|把喜欢的东西，留在身边|值得慢一点忘记/);
 });
 
-test("opens the long experiment from its dedicated public host", async () => {
+test("serves the long experiment directly from the public root", async () => {
   const response = await render("/", "morii-edition-long-exp.finches-breads4z.chatgpt.site");
-  assert.ok([301, 302, 303, 307, 308].includes(response.status));
-  assert.equal(new URL(response.headers.get("location"), "http://localhost").pathname, "/long-exp");
+  assert.equal(response.status, 200);
+
+  const html = await response.text();
+  assert.match(html, /aria-label="长页章节目录"/);
+  assert.match(html, /THE MORII EDITION/);
 });
 
 test("renders the Photo Diary contact sheet", async () => {
@@ -128,7 +121,10 @@ test("renders the Photo Diary contact sheet", async () => {
   assert.match(html, /<em>DIARY<\/em>/);
   assert.match(html, /THE MORII EDITION · PAGE 04/);
   assert.doesNotMatch(html, /SECOND EDITION|WEEKEND PICTURE PAPER/);
-  assert.match(html, /UPLOAD PAIR/);
+  assert.doesNotMatch(html, /UPLOAD PAIR|ARCHIVE PAIRS|上传口令/);
+  assert.match(html, /\/photo-diary\/archive\/[^"']+-illustration\.webp/);
+  assert.match(html, /\/photo-diary\/archive\/[^"']+-photo\.jpg/);
+  assert.doesNotMatch(html, /morii-edition-live\.finches-breads4z\.chatgpt\.site/);
   assert.match(html, /diary-feature__photo/);
   assert.doesNotMatch(html, /ORIGINAL PHOTO/);
 });

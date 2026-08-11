@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26" fill="none" role="img" aria-label="Red pushpin">
+  <ellipse id="shadow" data-layer="shadow" cx="14" cy="15" rx="8" ry="8" fill="#55251D" opacity=".22" transform="translate(1 2)"/>
+  <circle id="pin" data-layer="pin" cx="13" cy="13" r="8" fill="#E95A4A" stroke="#B7372C" stroke-width="1.25"/>
+  <path id="highlight" data-layer="highlight" d="M10 9c1.5-1.5 4-2 6-1" stroke="#FFE4DE" stroke-width="1.6" stroke-linecap="round"/>
+</svg>

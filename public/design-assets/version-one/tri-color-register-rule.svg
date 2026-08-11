@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="10" viewBox="0 0 620 10" fill="none" preserveAspectRatio="none" role="img" aria-label="Three-color register rule">
+  <path id="coral-rule" d="M0 2h207" stroke="#D98273" stroke-width="1.5"/><path id="blue-rule" d="M207 2h207" stroke="#91AEC9" stroke-width="1.5"/><path id="sage-rule" d="M414 2h206" stroke="#9AAA83" stroke-width="1.5"/>
+  <path id="ink-rule" d="M0 7h620" stroke="#151412" stroke-opacity=".58"/>
+</svg>

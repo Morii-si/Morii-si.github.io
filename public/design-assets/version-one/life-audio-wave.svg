@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="170" height="34" viewBox="0 0 170 34" fill="none" role="img" aria-label="Life Notes audio waveform">
+  <path id="wave-shadow" data-layer="shadow" d="M1 18h13l4-6 4 15 5-24 5 22 4-11 4 6h13l4-8 4 12 5-17 5 21 5-12 4 7h15l4-10 4 15 5-22 5 17 4-7h19" stroke="#D9E8F4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="wave" data-layer="wave" d="M1 18h13l4-6 4 15 5-24 5 22 4-11 4 6h13l4-8 4 12 5-17 5 21 5-12 4 7h15l4-10 4 15 5-22 5 17 4-7h19" stroke="#5D91C7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="headphones" data-layer="headphones" d="M142 23v-5a9 9 0 0 1 18 0v5m-18-1h4v7h-4zm14 0h4v7h-4z" stroke="#5D91C7" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

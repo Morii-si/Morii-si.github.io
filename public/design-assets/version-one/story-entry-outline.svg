@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="320" viewBox="0 0 640 320" fill="none" preserveAspectRatio="none" role="img" aria-label="Story region offset outline">
+  <style>:root{--story-accent:#D98273}</style>
+  <rect id="print-offset" data-layer="print-offset" x="7" y="7" width="629" height="309" stroke="var(--story-accent)" stroke-width="2" opacity=".72"/>
+  <path id="corner-mark-top" data-layer="corner-mark" d="M0 28V0h28" stroke="var(--story-accent)" stroke-width="3"/>
+  <path id="corner-mark-bottom" data-layer="corner-mark" d="M612 320h28v-28" stroke="var(--story-accent)" stroke-width="3"/>
+</svg>

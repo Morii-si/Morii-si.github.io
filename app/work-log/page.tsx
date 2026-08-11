@@ -6,7 +6,6 @@ export const metadata: Metadata = {
   description: "Morii Tang 的五段 AI Native 产品经历与 35mm 显影时间线。",
 };
 
-export default async function WorkLogPage({ searchParams }: { searchParams: Promise<{ longExp?: string }> }) {
-  const params = await searchParams;
-  return <WorkLogExperience embedded={params.longExp === "1"} />;
+export default function WorkLogPage() {
+  return <WorkLogExperience />;
 }

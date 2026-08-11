@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="250" viewBox="0 0 36 250" fill="none" role="img" aria-label="Five-stop career timeline rail">
+  <path id="rail-shadow" data-layer="shadow" d="M15 14v222" stroke="#F5D1C8" stroke-width="7"/>
+  <path id="rail" data-layer="rail" d="M15 14v222" stroke="#D36F61" stroke-width="2"/>
+  <g id="stops" data-layer="stops" fill="#FFF5F0" stroke="#D36F61" stroke-width="2"><circle cx="15" cy="14" r="5"/><circle cx="15" cy="69.5" r="5"/><circle cx="15" cy="125" r="5"/><circle cx="15" cy="180.5" r="5"/><circle cx="15" cy="236" r="5"/></g>
+</svg>

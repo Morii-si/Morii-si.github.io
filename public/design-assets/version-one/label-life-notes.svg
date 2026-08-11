@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="184" height="48" viewBox="0 0 184 48" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Life Notes torn-paper label</title>
+  <defs><linearGradient id="paper" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#EEF8FD"/><stop offset="1" stop-color="#D7E9F4"/></linearGradient></defs>
+  <path id="print-shadow" data-layer="shadow" d="M3 7 9 4l10 2 12-3 17 3 18-3 18 3 19-3 18 3 17-3 14 3 15-2 12 3 9-2 1 31-11 3-15-2-17 3-18-3-19 3-18-3-18 3-17-3-16 3-13-2-9 2Z" fill="#91AEC9" opacity=".46" transform="translate(2 3)"/>
+  <path id="torn-paper" data-layer="paper" d="M3 5 9 2l10 2 12-2 17 2 18-2 18 2 19-2 18 2 17-2 14 2 15-1 12 2 9-2 1 30-11 2-15-2-17 3-18-3-19 3-18-3-18 3-17-3-16 3-13-2-9 2Z" fill="url(#paper)" stroke="#405D73" stroke-opacity=".64"/>
+  <path id="arrow-line" data-layer="arrow" d="M153 23h12m-4-4 4 4-4 4" stroke="#314F69" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+  <text id="label-text" data-layer="text" x="83" y="29" fill="#314F69" font-family="Georgia, Cambria, 'Times New Roman', serif" font-size="17" font-style="italic" font-weight="900" text-anchor="middle">LIFE NOTES</text>
+</svg>

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="42" viewBox="0 0 28 42" fill="none" role="img" aria-label="Blue bookmark">
+  <path id="bookmark-shadow" data-layer="shadow" d="M5 2h20v38l-10-7-10 7Z" fill="#91AEC9" opacity=".24" transform="translate(2 1)"/>
+  <path id="bookmark" data-layer="bookmark" d="M3 1h20v38l-10-7-10 7Z" fill="#91AEC9"/>
+  <path id="fold" data-layer="fold" d="M3 1h20" stroke="#6387A9" stroke-width="1"/>
+</svg>

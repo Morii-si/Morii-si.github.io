@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChapterTitleBar } from "../chapter-title-bar";
+import { useLongExpEmbedded } from "../use-long-exp-embedded";
 
 type DiaryEntry = {
   id: string;
@@ -23,8 +24,6 @@ function swapFirstAndFifteenth<T>(items: T[]) {
   if (ordered.length >= 15) [ordered[0], ordered[14]] = [ordered[14], ordered[0]];
   return ordered;
 }
-
-const originalArchive = "https://morii-edition-live.finches-breads4z.chatgpt.site/api/photo-diary/media";
 
 const migratedArchiveEntries: DiaryEntry[] = [
   ["defd3bd3-587e-4faf-b77f-166190b59c67", "微信图片_20260808214354_1879_2"],
@@ -47,87 +46,19 @@ const migratedArchiveEntries: DiaryEntry[] = [
   ["35b39c48-de73-47ca-8206-05b872ca974d", "微信图片_20260808214610_1884_2"],
 ].map(([id, title], index) => ({
   id: `migrated-${id}`,
-  illustrationUrl: `${originalArchive}/${id}/illustration`,
-  photoUrl: `${originalArchive}/${id}/photo`,
+  illustrationUrl: `/photo-diary/archive/${id}-illustration.webp`,
+  photoUrl: `/photo-diary/archive/${id}-photo.jpg`,
   title,
   position: featuredEntries.length + index + 1,
 }));
 
 const initialEntries: DiaryEntry[] = swapFirstAndFifteenth([...featuredEntries, ...migratedArchiveEntries]);
 
-const imageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
-const maxSourceFileSize = 50 * 1024 * 1024;
-const maxEntries = 20;
-const uploadTargetBytes = 600 * 1024;
-
-function displayName(file: File) {
-  return file.name.replace(/\.[^.]+$/, "");
-}
-
-async function optimiseForArchive(file: File) {
-  if (file.size <= uploadTargetBytes) return file;
-  const source = await createImageBitmap(file);
-  const longestEdge = Math.max(source.width, source.height);
-  let scale = Math.min(1, 3200 / longestEdge);
-
-  try {
-    for (const quality of [.92, .84, .76, .68, .6, .52]) {
-      const width = Math.max(1, Math.round(source.width * scale));
-      const height = Math.max(1, Math.round(source.height * scale));
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const context = canvas.getContext("2d");
-      if (!context) throw new Error("浏览器无法处理该图片。");
-      context.drawImage(source, 0, 0, width, height);
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", quality));
-      if (blob && blob.size <= uploadTargetBytes) return new File([blob], `${displayName(file)}.webp`, { type: "image/webp" });
-      scale *= .82;
-    }
-  } finally {
-    source.close();
-  }
-  throw new Error(`「${file.name}」无法压缩至可上传体积，请换一张尺寸更小的图片。`);
-}
-
-async function readUploadResponse(response: Response) {
-  const result = await response.json().catch(() => null) as { error?: string } | null;
-  if (!response.ok) throw new Error(result?.error || (response.status === 413 ? "图片仍超过上传通道限制，请重试。" : "上传未完成，请稍后再试。"));
-  return result;
-}
-
-async function stageForArchive(file: File, kind: "illustration" | "photo", accessToken: string) {
-  const data = new FormData();
-  data.append("kind", kind);
-  data.append("file", file);
-  const response = await fetch("/api/photo-diary?upload=stage", { method: "POST", headers: accessToken ? { "x-photo-diary-token": accessToken } : {}, body: data });
-  const result = await readUploadResponse(response) as { key?: string } | null;
-  if (!result?.key) throw new Error("图片暂存未完成，请稍后再试。");
-  return result.key;
-}
-
-async function commitArchivePair(illustrationKey: string, photoKey: string, title: string, accessToken: string) {
-  const response = await fetch("/api/photo-diary?upload=commit", {
-    method: "POST",
-    headers: { "content-type": "application/json", ...(accessToken ? { "x-photo-diary-token": accessToken } : {}) },
-    body: JSON.stringify({ illustrationKey, photoKey, title }),
-  });
-  const result = await readUploadResponse(response) as { entry?: DiaryEntry } | null;
-  if (!result?.entry) throw new Error("照片组归档未完成，请稍后再试。");
-  return result.entry;
-}
-
-export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
-  const [entries, setEntries] = useState<DiaryEntry[]>(initialEntries);
+export function PhotoDiary({ embedded: initialEmbedded = false }: { embedded?: boolean }) {
+  const embedded = useLongExpEmbedded(initialEmbedded);
+  const entries = initialEntries;
   const [selectedId, setSelectedId] = useState(initialEntries[0].id);
   const [fitScale, setFitScale] = useState(1);
-  const [isManagerOpen, setIsManagerOpen] = useState(false);
-  const [illustrations, setIllustrations] = useState<File[]>([]);
-  const [photos, setPhotos] = useState<File[]>([]);
-  const [accessToken, setAccessToken] = useState("");
-  const [status, setStatus] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
-  const [fileInputKey, setFileInputKey] = useState(0);
   const paperRef = useRef<HTMLElement>(null);
   const stripRef = useRef<HTMLDivElement>(null);
   const shouldScrollStripRef = useRef(false);
@@ -147,21 +78,7 @@ export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
     return () => { window.cancelAnimationFrame(frame); window.removeEventListener("resize", fitToScreen); };
   }, [embedded]);
 
-  useEffect(() => {
-    fetch("/api/photo-diary", { cache: "no-store" })
-      .then(async (response) => response.ok ? response.json() : Promise.reject())
-      .then((data: { entries?: DiaryEntry[] }) => {
-        if (data.entries?.length) {
-          const catalog = swapFirstAndFifteenth([...initialEntries, ...data.entries]);
-          setEntries(catalog);
-          setSelectedId(catalog[0].id);
-        }
-      })
-      .catch(() => { /* The archive stays browseable with the editorial samples before storage is configured. */ });
-  }, []);
-
   const selected = useMemo(() => entries.find((entry) => entry.id === selectedId) ?? entries[0], [entries, selectedId]);
-  const persistentCount = useMemo(() => entries.filter((entry) => entry.persistent).length, [entries]);
 
   useEffect(() => {
     if (!shouldScrollStripRef.current) return;
@@ -174,80 +91,6 @@ export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
     stripRef.current?.scrollBy({ left: direction === "next" ? 520 : -520, behavior: "smooth" });
   };
 
-  const chooseFiles = (setFiles: (files: File[]) => void) => (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    if (files.some((file) => !imageTypes.has(file.type) || file.size > maxSourceFileSize)) {
-      setStatus("请使用 JPG、PNG、WebP 或 AVIF，单张源文件不超过 50MB。");
-      event.target.value = "";
-      return;
-    }
-    setFiles(files);
-    setStatus("");
-  };
-
-  const uploadPair = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (!illustrations.length || !photos.length) { setStatus("请先选择手绘图和对应原片。"); return; }
-    if (illustrations.length !== photos.length) { setStatus("手绘图与原片的数量需要相同，系统会按选择顺序配对。"); return; }
-    if (persistentCount + illustrations.length > maxEntries) { setStatus(`照片目录最多保留 ${maxEntries} 组；目前只能再上传 ${maxEntries - persistentCount} 组。`); return; }
-    setIsSaving(true);
-    const archived: DiaryEntry[] = [];
-    try {
-      for (let index = 0; index < illustrations.length; index += 1) {
-        setStatus(`正在整理并归档 ${index + 1} / ${illustrations.length} 组照片…`);
-        const [illustration, photo] = await Promise.all([optimiseForArchive(illustrations[index]), optimiseForArchive(photos[index])]);
-        const illustrationKey = await stageForArchive(illustration, "illustration", accessToken);
-        const photoKey = await stageForArchive(photo, "photo", accessToken);
-        const entry = await commitArchivePair(illustrationKey, photoKey, displayName(photos[index]), accessToken);
-        archived.push(entry);
-        setEntries((items) => swapFirstAndFifteenth([...featuredEntries, ...items.filter((item) => item.persistent), entry]));
-        shouldScrollStripRef.current = true;
-        setSelectedId(entry.id);
-      }
-      shouldScrollStripRef.current = true;
-      setSelectedId(archived.at(-1)?.id ?? selectedId);
-      setIllustrations([]);
-      setPhotos([]);
-      setFileInputKey((key) => key + 1);
-      setStatus(`已永久归档 ${archived.length} 组照片。点击上方手绘图即可切换原片。`);
-      window.setTimeout(() => setIsManagerOpen(false), 800);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "上传未完成，请稍后再试。";
-      setStatus(archived.length ? `已归档 ${archived.length} 组；${message}` : message);
-    } finally { setIsSaving(false); }
-  };
-
-  const deleteSelectedPair = async () => {
-    const entry = selected;
-    if (!entry?.persistent) return;
-    if (!accessToken) {
-      setStatus("请先输入上传口令，再删除当前照片组。");
-      return;
-    }
-    if (!window.confirm(`确定删除「${entry.title}」这组插画和原片吗？此操作无法撤销。`)) return;
-
-    setIsSaving(true);
-    setStatus("正在删除这一组照片…");
-    try {
-      const response = await fetch(`/api/photo-diary?id=${encodeURIComponent(entry.id)}`, {
-        method: "DELETE",
-        headers: { "x-photo-diary-token": accessToken },
-      });
-      if (!response.ok) {
-        const result = await response.json().catch(() => null) as { error?: string } | null;
-        throw new Error(result?.error || "删除未完成，请稍后再试。");
-      }
-      const remaining = entries.filter((item) => item.id !== entry.id);
-      const nextEntries = remaining.length ? swapFirstAndFifteenth([...featuredEntries, ...remaining]) : initialEntries;
-      setEntries(nextEntries);
-      shouldScrollStripRef.current = true;
-      setSelectedId(nextEntries[0].id);
-      setStatus("已删除当前照片组。");
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : "删除未完成，请稍后再试。");
-    } finally { setIsSaving(false); }
-  };
-
   return (
     <div className={`morii-root layout-wide-column-one photo-diary-root${embedded ? " chapter-embedded chapter-embedded--photo" : ""}`}>
       <div className="reading-canvas">
@@ -257,7 +100,6 @@ export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
               <p>THE MORII EDITION</p>
               <nav aria-label="Photo Diary navigation">
                 <Link className="topbar-link" href="/">← HOME</Link>
-                <button className="topbar-link" type="button" onClick={() => setIsManagerOpen(true)}>UPLOAD PAIR</button>
               </nav>
             </header>}
 
@@ -291,22 +133,6 @@ export function PhotoDiary({ embedded = false }: { embedded?: boolean }) {
         </div>
       </div>
 
-      {isManagerOpen && <div className="diary-upload-backdrop" role="presentation" onMouseDown={() => !isSaving && setIsManagerOpen(false)}>
-        <form className="diary-upload-dialog" onSubmit={uploadPair} onMouseDown={(event) => event.stopPropagation()} aria-label="上传一组 Photo Diary 图片">
-          <button className="diary-upload-dialog__close" type="button" onClick={() => setIsManagerOpen(false)} aria-label="关闭上传窗口">×</button>
-          <span>PHOTO DIARY · ADMIN</span><h2>ARCHIVE PAIRS</h2><p>可一次选择多组；手绘图与原片会按选择顺序配对。</p>
-          <label>手绘插画 <input key={`illustration-${fileInputKey}`} type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" onChange={chooseFiles(setIllustrations)} required /></label>
-          <label>对应原片 <input key={`photo-${fileInputKey}`} type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" onChange={chooseFiles(setPhotos)} required /></label>
-          <label>上传口令 <input type="password" value={accessToken} onChange={(event) => setAccessToken(event.target.value)} placeholder="仅管理者需要" autoComplete="current-password" /></label>
-          <small>已选择：插画 {illustrations.length} 张 · 原片 {photos.length} 张。支持大图（单张源文件最大 50MB），上传时会保持比例并优化为网页展示尺寸。</small>
-          <p className="diary-upload-status" aria-live="polite">{status}</p>
-          <button className="diary-upload-submit" type="submit" disabled={isSaving}>{isSaving ? "ARCHIVING…" : `SAVE ${illustrations.length || ""} PAIR${illustrations.length === 1 ? "" : "S"} →`}</button>
-          {selected?.persistent && <div className="diary-delete-pair">
-            <span>CURRENT PAIR · {String(entries.findIndex((entry) => entry.id === selected.id) + 1).padStart(3, "0")}</span>
-            <button className="diary-delete-pair__button" type="button" onClick={deleteSelectedPair} disabled={isSaving}>DELETE CURRENT PAIR</button>
-          </div>}
-        </form>
-      </div>}
     </div>
   );
 }

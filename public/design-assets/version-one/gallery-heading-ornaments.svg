@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="40" viewBox="0 0 196 40" fill="none" role="img" aria-label="Gallery heading ornaments">
+  <g id="camera" data-layer="camera" stroke="#514740" stroke-width="1.4" stroke-linejoin="round"><path d="M4 14h22l3-5h10l3 5h8v17H4Z"/><circle cx="27" cy="23" r="7"/><path d="M8 14V9h10"/></g>
+  <g id="stars" data-layer="stars" fill="#151412"><path d="m65 10 2.3 6.7L74 19l-6.7 2.3L65 28l-2.3-6.7L56 19l6.7-2.3Z"/><path d="m100 14 1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6Z"/></g>
+  <g id="coral-dots" data-layer="dots" fill="#E27B62"><circle cx="132" cy="14" r="4"/><circle cx="146" cy="23" r="2.5"/><circle cx="159" cy="11" r="2"/><circle cx="171" cy="26" r="4.5"/></g>
+</svg>

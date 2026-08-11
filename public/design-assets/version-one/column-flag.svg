@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="116" height="34" viewBox="0 0 116 34" fill="none" role="img" aria-labelledby="title">
+  <title id="title">Column label</title>
+  <rect id="flag" data-layer="flag" x="1" y="1" width="114" height="32" fill="#151412" stroke="#151412"/>
+  <text id="flag-text" data-layer="text" x="58" y="22" fill="#F7F4EF" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="900" letter-spacing="1.6" text-anchor="middle">COLUMN I</text>
+</svg>

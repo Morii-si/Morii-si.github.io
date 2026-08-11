@@ -30,5 +30,19 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "ai-native-journey",
+    "cobloc-clone",
+    "design-assets",
+    "design-previews",
+    "examples",
+    "worker",
+    "src",
+    "build",
+    "db",
+    "drizzle.config.ts",
+    ".impeccable"
+  ]
 }

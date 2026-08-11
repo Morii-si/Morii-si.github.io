@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { defaultPhotos } from "./photo-data";
+import { useLongExpEmbedded } from "./use-long-exp-embedded";
 
 type Stop = {
   company: string;
@@ -57,7 +58,8 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
   return <div className={`story-window story-window--${character}`} data-spirit-character={character} aria-hidden={href ? undefined : true}>{content}</div>;
 }
 
-export function MoriiHome({ layoutVariant = "default", embedded = false }: { layoutVariant?: "default" | "wide-column-one"; embedded?: boolean }) {
+export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded = false }: { layoutVariant?: "default" | "wide-column-one"; embedded?: boolean }) {
+  const embedded = useLongExpEmbedded(initialEmbedded);
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
   const [annotating, setAnnotating] = useState(false);
   const [annotationPanel, setAnnotationPanel] = useState(false);

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ChapterTitleBar } from "../chapter-title-bar";
+import { useLongExpEmbedded } from "../use-long-exp-embedded";
 import { LifeTypewriter } from "./life-typewriter";
 import { MusicPlayer } from "./music-player";
 import { PhotoStack, type StackPhoto } from "./photo-stack";
@@ -99,7 +100,8 @@ function PixelCursor() {
   );
 }
 
-export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }) {
+export function LifeNotesExperience({ embedded: initialEmbedded = false }: { embedded?: boolean }) {
+  const embedded = useLongExpEmbedded(initialEmbedded);
   const [hoveredId, setHoveredId] = useState<LifeId | null>(null);
   const [selectedId, setSelectedId] = useState<LifeId | null>(null);
   const [fitScale, setFitScale] = useState(1);

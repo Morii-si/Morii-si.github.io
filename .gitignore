@@ -49,3 +49,7 @@ next-env.d.ts
 /The Morii Edition.bento.html
 /The Morii Edition.pptx
 /The Morii Edition.pptx.inspect.ndjson
+
+# Tencent Cloud EdgeOne
+.edgeone/*
+.tef_dist/*

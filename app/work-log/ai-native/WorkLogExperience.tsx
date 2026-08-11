@@ -17,8 +17,10 @@ import { DetailModal } from './components/DetailModal';
 import { EditModal } from './components/EditModal';
 import { ControlBar } from './components/ControlBar';
 import { soundFX } from './utils/sound';
+import { useLongExpEmbedded } from '../../use-long-exp-embedded';
 
-export default function WorkLogExperience({ embedded = false }: { embedded?: boolean }) {
+export default function WorkLogExperience({ embedded: initialEmbedded = false }: { embedded?: boolean }) {
+  const embedded = useLongExpEmbedded(initialEmbedded);
   const [workLogs, setWorkLogs] = useState<WorkLogItem[]>(INITIAL_WORK_LOGS);
   const [storageReady, setStorageReady] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(0);
