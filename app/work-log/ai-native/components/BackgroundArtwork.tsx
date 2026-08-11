@@ -6,9 +6,6 @@ export const BackgroundArtwork: React.FC = () => {
       {/* Background paper texture & warm cream tint matching reference image */}
       <div className="absolute inset-0 bg-[#F6F3EB] bg-[radial-gradient(#C5C0B0_1.2px,transparent_1.2px)] [background-size:20px_20px] opacity-90" />
 
-      {/* A single subtle inset rule; the chapter shell supplies the outer frame. */}
-      <div className="absolute inset-5 border border-[#1c1917]/30 pointer-events-none z-10" />
-
       {/* Pastel Watercolor Brush Strokes in Top-Right */}
       <div className="absolute top-10 right-10 w-[450px] h-[180px] opacity-35 filter blur-[1px]">
         {/* Coral/Orange stroke */}
