@@ -1,29 +1,15 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { MoriiHome } from "../morii-home";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
 
 const INTRO_LINES = ["I'm Morii.", "Open the edition —", "there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
 const TYPE_INTERVAL = .072;
-const PRIORITY_IMAGE_SOURCES = [
-  "/morii-work-portal.webp",
-  "/morii-life-portal.webp",
-  "/morii-photo-portal.webp",
-  "/migrated/cover/cover-01.webp",
-  "/migrated/cover/cover-02.webp",
-  "/migrated/cover/cover-03.webp",
-  "/migrated/cover/cover-04.webp",
-  "/migrated/cover/cover-05.webp",
-  "/life-football-romantic-v2.webp",
-  "/life-record-romantic-v2.webp",
-  "/life-ticket-romantic-v2.webp",
-  "/life-cibao-romantic-v2.webp",
-  "/photo-diary/archive/23436661-7379-4fc4-9cfa-0f2214798818-illustration.webp",
-  "/photo-diary/archive/23436661-7379-4fc4-9cfa-0f2214798818-photo.jpg",
-] as const;
 const KEY_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
   ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
@@ -277,6 +263,20 @@ const chapters = [
   { id: "photo", number: "03", short: "PHOTO", title: "PHOTO DIARY", kicker: "COLLECTION OF MOMENTS", src: "/photo-diary?longExp=1", tone: "photo", folio: "PAGE 04", lineOne: "Proof that", lineTwo: "we were here." },
 ] as const;
 
+function ChapterLoading({ label }: { label: string }) {
+  return <div className={styles.chapterLoading} role="status"><span>{label}</span><small>LOADING THIS PAGE…</small></div>;
+}
+
+const WorkChapter = dynamic(() => import("../work-log/ai-native/WorkLogExperience"), {
+  loading: () => <ChapterLoading label="01 / WORK" />,
+});
+const LifeChapter = dynamic(() => import("../life-notes/life-notes-experience").then((module) => module.LifeNotesExperience), {
+  loading: () => <ChapterLoading label="02 / LIFE" />,
+});
+const PhotoChapter = dynamic(() => import("../photo-diary/photo-diary").then((module) => module.PhotoDiary), {
+  loading: () => <ChapterLoading label="03 / PHOTO" />,
+});
+
 function RunningHeader({ activeId }: { activeId: (typeof chapters)[number]["id"] }) {
   const activeChapter = chapters.find((chapter) => chapter.id === activeId) ?? chapters[0];
   return (
@@ -330,6 +330,7 @@ function EditionCover() {
 
     let frame = 0;
     const tick = (time: number) => {
+      frame = 0;
       const drag = dragRef.current;
       const spring = drag.active ? .15 : .085;
       const damping = drag.active ? .72 : .78;
@@ -346,8 +347,18 @@ function EditionCover() {
       cord.setAttribute("d", `M 155 -12 C 155 78, ${155 + renderedX * .16} ${148 + renderedY * .18}, ${155 + renderedX} ${210 + renderedY}`);
       frame = window.requestAnimationFrame(tick);
     };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !frame) frame = window.requestAnimationFrame(tick);
+      if (!entry.isIntersecting && frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+    }, { rootMargin: "100px" });
+    observer.observe(stage);
+    return () => {
+      observer.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   const beginDrag = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -467,7 +478,7 @@ function IssueFooter() {
 export function LongExpExperience() {
   const [openingStage, setOpeningStage] = useState<OpeningStage>("typing");
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const [loadedChapters, setLoadedChapters] = useState<Set<(typeof chapters)[number]["id"]>>(new Set());
+  const [loadedChapters, setLoadedChapters] = useState<Set<(typeof chapters)[number]["id"]>>(new Set(["cover"]));
   const [workFrame, setWorkFrame] = useState<number | null>(null);
   const [activeChapter, setActiveChapter] = useState<(typeof chapters)[number]["id"]>("cover");
   const pageRef = useRef<HTMLElement>(null);
@@ -514,14 +525,6 @@ export function LongExpExperience() {
       };
     });
     return () => media.revert();
-  }, []);
-
-  useEffect(() => {
-    PRIORITY_IMAGE_SOURCES.forEach((source) => {
-      const image = new Image();
-      image.decoding = "async";
-      image.src = source;
-    });
   }, []);
 
   useEffect(() => {
@@ -630,23 +633,6 @@ export function LongExpExperience() {
 
   useEffect(() => {
     if (openingStage !== "settled") return;
-    const load = (id: (typeof chapters)[number]["id"]) => {
-      setLoadedChapters((current) => current.has(id) ? current : new Set(current).add(id));
-    };
-    const frame = window.requestAnimationFrame(() => load("cover"));
-    const timers = [
-      window.setTimeout(() => load("work"), 300),
-      window.setTimeout(() => load("life"), 900),
-      window.setTimeout(() => load("photo"), 1500),
-    ];
-    return () => {
-      window.cancelAnimationFrame(frame);
-      timers.forEach((timer) => window.clearTimeout(timer));
-    };
-  }, [openingStage]);
-
-  useEffect(() => {
-    if (openingStage !== "settled") return;
     const sections = chapters
       .filter((chapter) => chapter.id !== "cover")
       .map((chapter) => document.getElementById(chapter.id))
@@ -660,7 +646,7 @@ export function LongExpExperience() {
         return next.size === current.size ? current : next;
       });
       entries.filter((entry) => entry.isIntersecting).forEach((entry) => observer.unobserve(entry.target));
-    }, { rootMargin: "25% 0px", threshold: 0 });
+    }, { rootMargin: "30% 0px", threshold: 0 });
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, [openingStage]);
@@ -725,17 +711,12 @@ export function LongExpExperience() {
     };
   }, [openingStage]);
 
-  useEffect(() => {
-    const navigateFromCover = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.data?.type !== "morii-long-exp:navigate") return;
-      const chapter = event.data.chapter;
-      if (!(["work", "life", "photo"] as const).includes(chapter)) return;
-      setLoadedChapters((current) => current.has(chapter) ? current : new Set(current).add(chapter));
-      if (chapter === "work" && Number.isInteger(event.data.frame)) setWorkFrame(event.data.frame);
+  const navigateFromCover = useCallback((chapter: "work" | "life" | "photo", frame?: number) => {
+    setLoadedChapters((current) => current.has(chapter) ? current : new Set(current).add(chapter));
+    if (chapter === "work" && Number.isInteger(frame)) setWorkFrame(frame ?? null);
+    window.requestAnimationFrame(() => {
       document.getElementById(chapter)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    };
-    window.addEventListener("message", navigateFromCover);
-    return () => window.removeEventListener("message", navigateFromCover);
+    });
   }, []);
 
   useEffect(() => {
@@ -780,13 +761,15 @@ export function LongExpExperience() {
         <RunningHeader activeId={activeChapter} />
         <div className={styles.chapters}>
           {chapters.map((chapter) => {
-            const src = chapter.id === "work" && workFrame ? `${chapter.src}&frame=${workFrame}` : chapter.src;
             return (
-              <section id={chapter.id} key={chapter.id} className={`${styles.chapter} ${styles[`chapter_${chapter.tone}`]}`} aria-labelledby={`${chapter.id}-title`}>
+              <section id={chapter.id} key={chapter.id} data-native-chapter={chapter.id} className={`${styles.chapter} ${styles[`chapter_${chapter.tone}`]}`} aria-labelledby={`${chapter.id}-title`}>
                 <TurnPage chapter={chapter} />
                 <h2 className={styles.srOnly} id={`${chapter.id}-title`}>{chapter.number} · {chapter.title} · {chapter.kicker}</h2>
                 <div className={styles.frameShell}>
-                  <iframe src={loadedChapters.has(chapter.id) ? src : undefined} data-src={src} title={`${chapter.title} 完整页面`} allow="fullscreen" />
+                  {chapter.id === "cover" && <MoriiHome layoutVariant="wide-column-one" embedded onNavigate={navigateFromCover} />}
+                  {chapter.id === "work" && (loadedChapters.has("work") ? <WorkChapter embedded initialFrame={workFrame ?? undefined} /> : <ChapterLoading label="01 / WORK" />)}
+                  {chapter.id === "life" && (loadedChapters.has("life") ? <LifeChapter embedded /> : <ChapterLoading label="02 / LIFE" />)}
+                  {chapter.id === "photo" && (loadedChapters.has("photo") ? <PhotoChapter embedded /> : <ChapterLoading label="03 / PHOTO" />)}
                 </div>
               </section>
             );

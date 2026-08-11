@@ -116,14 +116,19 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
         setFitScale(1);
         return;
       }
-      const availableHeight = Math.max(620, window.innerHeight - (embedded ? 0 : 36));
-      const availableWidth = Math.max(900, window.innerWidth - (embedded ? 0 : 20));
+      const container = embedded ? paperRef.current.closest<HTMLElement>(".reading-canvas") : null;
+      const availableHeight = embedded && container ? container.clientHeight : Math.max(620, window.innerHeight - 36);
+      const availableWidth = embedded && container ? container.clientWidth : Math.max(900, window.innerWidth - 20);
       setFitScale(Math.max(.52, Math.floor(Math.min(1, availableHeight / 900, availableWidth / 1680) * 1000) / 1000));
     };
     const frame = window.requestAnimationFrame(fitToScreen);
+    const container = embedded ? paperRef.current?.closest<HTMLElement>(".reading-canvas") : null;
+    const observer = container ? new ResizeObserver(fitToScreen) : null;
+    if (container) observer?.observe(container);
     window.addEventListener("resize", fitToScreen);
     return () => {
       window.cancelAnimationFrame(frame);
+      observer?.disconnect();
       window.removeEventListener("resize", fitToScreen);
     };
   }, [embedded]);

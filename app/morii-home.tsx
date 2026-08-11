@@ -32,7 +32,9 @@ const stops: Stop[] = [
   { company: "阿里巴巴", role: "千问AI产品", period: "2026.6", location: "杭州", description: "探索面向消费者的个性化 Agent、长期记忆与多模态交互。", highlights: ["设计主动式助理闭环", "统一图文音频输入", "优化有温度的产品人格"], stack: ["Agent", "Memory", "Multimodal"] },
 ];
 
-function StoryWindow({ character, label, href, ariaLabel }: { character: "work" | "life" | "photo"; label: string; href?: string; ariaLabel?: string }) {
+type ChapterDestination = "work" | "life" | "photo";
+
+function StoryWindow({ character, label, href, ariaLabel, onNavigate }: { character: ChapterDestination; label: string; href?: string; ariaLabel?: string; onNavigate?: (chapter: ChapterDestination) => void }) {
   const source = {
     work: "/morii-work-portal.webp",
     life: "/morii-life-portal.webp",
@@ -45,7 +47,12 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
       <img className="story-window__character story-window__character--foreground" src={source} alt="" decoding="async" />
       <i className="story-window__sparkles" />
       {href ? (
-        <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel} prefetch onClick={(event) => {
+        <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel} prefetch={!onNavigate} onClick={(event) => {
+          if (onNavigate) {
+            event.preventDefault();
+            onNavigate(character);
+            return;
+          }
           if (new URLSearchParams(window.location.search).get("long-exp") !== "1") return;
           event.preventDefault();
           window.parent.postMessage({ type: "morii-long-exp:navigate", chapter: character }, window.location.origin);
@@ -58,7 +65,7 @@ function StoryWindow({ character, label, href, ariaLabel }: { character: "work" 
   return <div className={`story-window story-window--${character}`} data-spirit-character={character} aria-hidden={href ? undefined : true}>{content}</div>;
 }
 
-export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded = false }: { layoutVariant?: "default" | "wide-column-one"; embedded?: boolean }) {
+export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded = false, onNavigate }: { layoutVariant?: "default" | "wide-column-one"; embedded?: boolean; onNavigate?: (chapter: ChapterDestination, frame?: number) => void }) {
   const embedded = useLongExpEmbedded(initialEmbedded);
   const [customPhotos, setCustomPhotos] = useState<Record<string, string>>({});
   const [annotating, setAnnotating] = useState(false);
@@ -96,17 +103,22 @@ export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded
         setFitScale(1);
         return;
       }
-      const availableHeight = Math.max(620, window.innerHeight - (embedded ? 0 : 36));
-      const availableWidth = Math.max(900, window.innerWidth - (embedded ? 0 : 20));
+      const container = embedded ? page.closest<HTMLElement>(".reading-canvas") : null;
+      const availableHeight = embedded && container ? container.clientHeight : Math.max(620, window.innerHeight - 36);
+      const availableWidth = embedded && container ? container.clientWidth : Math.max(900, window.innerWidth - 20);
       const next = layoutVariant === "wide-column-one"
         ? Math.min(1, availableHeight / 900, availableWidth / 1680)
         : Math.min(1, availableHeight / page.scrollHeight, availableWidth / page.scrollWidth);
       setFitScale(Math.max(.52, Math.floor(next * 1000) / 1000));
     };
     const frame = window.requestAnimationFrame(fitToScreen);
+    const container = embedded ? paperRef.current?.closest<HTMLElement>(".reading-canvas") : null;
+    const observer = container ? new ResizeObserver(fitToScreen) : null;
+    if (container) observer?.observe(container);
     window.addEventListener("resize", fitToScreen);
     return () => {
       window.cancelAnimationFrame(frame);
+      observer?.disconnect();
       window.removeEventListener("resize", fitToScreen);
     };
   }, [customPhotos, embedded, layoutVariant]);
@@ -179,13 +191,18 @@ export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded
               <div className="column-heading"><b>COLUMN I</b><h2>AI-NATIVE PRODUCT BUILDER</h2><p>→ turning emerging model capabilities into experiences people can feel</p></div>
               <div className="paper-card principle"><h3><span aria-hidden="true">✦</span> HOW I BUILD AI-NATIVE PRODUCTS</h3><blockquote>“Learn fast. Define the problem. Map the system. Test assumptions. Close the loop.”</blockquote><i className="botanical-sprig principle-sprig" aria-hidden="true"><b /><b /><b /></i></div>
               <div className="paper-card timeline story-entry story-entry--work">
-                <StoryWindow character="work" label="OPEN WORK LOG" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" />
+                <StoryWindow character="work" label="OPEN WORK LOG" href="/work-log" ariaLabel="进入 Work Log 工作履历分页" onNavigate={onNavigate} />
                 <h3 className="timeline-heading">
                   <span>FIVE STOPS · AN EVOLVING AI-NATIVE FRAMEWORK</span>
                   <span className="timeline-credential"><b>TWO AI UNICORNS</b><i aria-hidden="true">·</i> THREE TECH GIANTS</span>
                 </h3>
                 <div className="timeline-list">
-                  {stops.map((stop, index) => <Link key={stop.company} href={`/work-log?frame=${index + 1}`} aria-label={`进入 Work Log，并翻到第 ${index + 1} 张胶卷：${stop.company}`} onClick={(event) => {
+                  {stops.map((stop, index) => <Link key={stop.company} href={`/work-log?frame=${index + 1}`} prefetch={!onNavigate} aria-label={`进入 Work Log，并翻到第 ${index + 1} 张胶卷：${stop.company}`} onClick={(event) => {
+                    if (onNavigate) {
+                      event.preventDefault();
+                      onNavigate("work", index + 1);
+                      return;
+                    }
                     if (new URLSearchParams(window.location.search).get("long-exp") !== "1") return;
                     event.preventDefault();
                     window.parent.postMessage({ type: "morii-long-exp:navigate", chapter: "work", frame: index + 1 }, window.location.origin);
@@ -197,11 +214,11 @@ export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded
             <div className="right-columns">
               <div className="upper-grid">
                 <article className="column"><div className="column-heading"><b>COLUMN II</b><h2>BUSINESS &amp; SYSTEMS THINKING</h2><p>→ finance-trained, framework-driven</p></div><div className="paper-card finance"><i className="finance-bookmark" aria-hidden="true" /><h3>▤ &nbsp; HOW I LEARNED TO READ A BUSINESS</h3><ul><li><strong>金融是我理解商业的起点</strong><ul><li>上海交大安泰 × 高金金融本硕，也在投研实习里看过消费、大健康和科技</li></ul></li><li><strong>看得越多，越习惯把问题放回完整的系统里</strong><ul><li>从市场、用户、竞争到单位经济，一层层拆解一门生意</li></ul></li><li><strong>再把零散的观察慢慢整理成框架</strong><ul><li>判断产品机会、商业化路径能不能走得更远</li></ul></li></ul></div></article>
-                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><section className="paper-card life story-entry story-entry--life"><StoryWindow character="life" label="OPEN LIFE NOTES" href="/life-notes" ariaLabel="进入 Life Notes 生活手记分页" /><h3>◆ LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球</strong></li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目 <svg className="life-wave" viewBox="0 0 136 24" aria-hidden="true"><path d="M1 13h13l3-7 5 15 5-19 5 17 4-8 4 4h8l3-7 5 12 5-17 6 18 5-10 5 5h11l4-8 5 13 5-17 5 16 4-7h14" /></svg></li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></section></article>
+                <article className="column"><div className="column-heading"><b>COLUMN III</b><h2>LIFE OUTSIDE THE DECK</h2><p>→ things I genuinely enjoy</p></div><section className="paper-card life story-entry story-entry--life"><StoryWindow character="life" label="OPEN LIFE NOTES" href="/life-notes" ariaLabel="进入 Life Notes 生活手记分页" onNavigate={onNavigate} /><h3>◆ LIFE HIGHLIGHTS &amp; FAVORITES</h3><ul><li>✦ <strong>喜欢旅游、摄影、记录、游泳、羽毛球</strong></li><li className="music-line">✦ <strong>爱粤语歌,</strong> 最喜欢杨千嬅的火鸟和再见二丁目 <svg className="life-wave" viewBox="0 0 136 24" aria-hidden="true"><path d="M1 13h13l3-7 5 15 5-19 5 17 4-8 4 4h8l3-7 5 12 5-17 6 18 5-10 5 5h11l4-8 5 13 5-17 5 16 4-7h14" /></svg></li><li>✦ <strong>喜欢足球,</strong> 主队是皇家马德里 ⚽</li><li>✦ <strong>有一个5岁的小比熊,</strong> 她的名字叫瓷宝 🐶</li></ul></section></article>
               </div>
 
               <section className="gallery paper-card story-entry story-entry--photo">
-                <StoryWindow character="photo" label="OPEN PHOTO DIARY" href="/photo-diary" ariaLabel="进入 Photo Diary 3D 照片墙" />
+                <StoryWindow character="photo" label="OPEN PHOTO DIARY" href="/photo-diary" ariaLabel="进入 Photo Diary 3D 照片墙" onNavigate={onNavigate} />
                 <header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3></header>
                 <div className="polaroid-grid">{displayPhotos.map((photo, index) => <figure key={photo.id} className="polaroid" style={{ "--polaroid-rotation": `${photo.rotation}deg` } as React.CSSProperties}><i aria-hidden="true" style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} loading="eager" fetchPriority={index < 2 ? "high" : "auto"} decoding="async" /><figcaption><strong>{photo.title}</strong></figcaption></figure>)}</div>
                 <i className="botanical-sprig gallery-sprig" aria-hidden="true"><b /><b /><b /></i>

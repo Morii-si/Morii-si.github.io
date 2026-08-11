@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useState, useEffect, useLayoutEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { WorkLogItem } from './types';
 import { CONTENT_VERSION, INITIAL_FUTURE_IMAGE, INITIAL_WORK_LOGS } from './data/initialData';
@@ -19,7 +19,7 @@ import { ControlBar } from './components/ControlBar';
 import { soundFX } from './utils/sound';
 import { useLongExpEmbedded } from '../../use-long-exp-embedded';
 
-export default function WorkLogExperience({ embedded: initialEmbedded = false }: { embedded?: boolean }) {
+export default function WorkLogExperience({ embedded: initialEmbedded = false, initialFrame }: { embedded?: boolean; initialFrame?: number }) {
   const embedded = useLongExpEmbedded(initialEmbedded);
   const [workLogs, setWorkLogs] = useState<WorkLogItem[]>(INITIAL_WORK_LOGS);
   const [storageReady, setStorageReady] = useState(false);
@@ -28,6 +28,7 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false }:
   const [isEditOpen, setIsEditOpen] = useState<boolean>(false);
   const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [futureImageUrl, setFutureImageUrl] = useState<string>(INITIAL_FUTURE_IMAGE);
+  const pageRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     try {
@@ -53,12 +54,12 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false }:
   }, []);
 
   useEffect(() => {
-    const requestedFrame = Number(new URLSearchParams(window.location.search).get('frame'));
+    const requestedFrame = initialFrame ?? Number(new URLSearchParams(window.location.search).get('frame'));
     if (!Number.isInteger(requestedFrame) || requestedFrame < 1 || requestedFrame > INITIAL_WORK_LOGS.length) return;
 
     const frame = window.requestAnimationFrame(() => setActiveIndex(requestedFrame - 1));
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [initialFrame]);
 
   useEffect(() => {
     if (!storageReady) return;
@@ -77,8 +78,9 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false }:
 
   useLayoutEffect(() => {
     const handleResize = () => {
-      const parentWidth = window.innerWidth - (embedded ? 0 : 24);
-      const parentHeight = window.innerHeight - (embedded ? 0 : 24);
+      const container = embedded ? pageRef.current : null;
+      const parentWidth = container?.clientWidth ?? window.innerWidth - 24;
+      const parentHeight = container?.clientHeight ?? window.innerHeight - 24;
       const targetWidth = 1680;
       const targetHeight = 900;
 
@@ -89,8 +91,13 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false }:
     };
 
     handleResize();
+    const observer = embedded && pageRef.current ? new ResizeObserver(handleResize) : null;
+    if (pageRef.current) observer?.observe(pageRef.current);
     window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', handleResize);
+    };
   }, [embedded]);
 
   // Sync sound settings
@@ -154,7 +161,7 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false }:
   };
 
   return (
-    <main className={`worklog-page${embedded ? ' chapter-embedded chapter-embedded--work' : ''} min-h-screen w-full flex items-center justify-center ${embedded ? 'p-0' : 'p-2'} bg-[#EFECE3] overflow-hidden selection:bg-[#1c1917] selection:text-white relative`}>
+    <main ref={pageRef} className={`worklog-page${embedded ? ' chapter-embedded chapter-embedded--work' : ''} min-h-screen w-full flex items-center justify-center ${embedded ? 'p-0' : 'p-2'} bg-[#EFECE3] overflow-hidden selection:bg-[#1c1917] selection:text-white relative`}>
       {!embedded && <Link className="worklog-back-link" href="/" aria-label="返回 The Morii Edition 首页">
         <span aria-hidden="true">←</span><span className="worklog-back-label">THE MORII EDITION</span>
       </Link>}
