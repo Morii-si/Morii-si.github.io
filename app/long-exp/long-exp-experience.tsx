@@ -11,6 +11,22 @@ import styles from "./long-exp.module.css";
 const INTRO_LINES = ["I'm Morii.", "Open the edition —", "there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
 const TYPE_INTERVAL = .072;
+const LIFE_ARTWORK_SOURCES = [
+  "/life-football-romantic-v2.webp",
+  "/life-record-romantic-v2.webp",
+  "/life-ticket-romantic-v2.webp",
+  "/life-cibao-romantic-v2.webp",
+] as const;
+const PHOTO_EARLY_SOURCES = [
+  "/photo-diary/archive/23436661-7379-4fc4-9cfa-0f2214798818-illustration.webp",
+  "/photo-diary/archive/23436661-7379-4fc4-9cfa-0f2214798818-photo.jpg",
+  "/photo-diary/cat-tree-illustration.jpg",
+  "/photo-diary/archive/defd3bd3-587e-4faf-b77f-166190b59c67-illustration.webp",
+  "/photo-diary/archive/6cc81a32-a50a-4430-9157-94e40312ac07-illustration.webp",
+  "/photo-diary/archive/270c9d57-2a5c-4500-b88f-bb84e9d9fee8-illustration.webp",
+  "/photo-diary/archive/c631953f-8f0a-42dd-9f6c-7d1527b2c676-illustration.webp",
+  "/photo-diary/archive/e8d604d2-4e5f-4678-a0bb-cebc12d536cc-illustration.webp",
+] as const;
 const PHOTO_THUMBNAILS_15_TO_20 = [
   "/photo-diary/temple-garden-illustration.jpg",
   "/photo-diary/archive/feea5ab0-1600-4005-a6b9-2df25288eaab-illustration.webp",
@@ -506,7 +522,7 @@ export function LongExpExperience() {
   const foldBottomRef = useRef<HTMLElement>(null);
   const motionProfileRef = useRef({ mobile: false, reduceMotion: false });
   const typingSoundRef = useRef<ReturnType<typeof createTypewriterSound>>(null);
-  const photoPreloadsRef = useRef<HTMLImageElement[]>([]);
+  const earlyAssetPreloadsRef = useRef<HTMLImageElement[]>([]);
 
   const toggleTypingSound = async () => {
     const sound = typingSoundRef.current;
@@ -640,7 +656,7 @@ export function LongExpExperience() {
   useEffect(() => {
     if (openingStage !== "settled") return;
     const sections = chapters
-      .filter((chapter) => chapter.id !== "cover")
+      .filter((chapter) => chapter.id === "work")
       .map((chapter) => document.getElementById(chapter.id))
       .filter(Boolean) as HTMLElement[];
     const observer = new IntersectionObserver((entries) => {
@@ -659,17 +675,60 @@ export function LongExpExperience() {
 
   useEffect(() => {
     if (openingStage !== "settled") return;
+    const sections = ["life", "photo"].map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const observer = new IntersectionObserver((entries) => {
+      const approaching = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target.id as "life" | "photo");
+      if (!approaching.length) return;
+      setLoadedChapters((current) => {
+        const next = new Set(current);
+        approaching.forEach((chapter) => next.add(chapter));
+        return next.size === current.size ? current : next;
+      });
+      entries.filter((entry) => entry.isIntersecting).forEach((entry) => observer.unobserve(entry.target));
+    }, { rootMargin: "90% 0px", threshold: 0 });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [openingStage]);
+
+  useEffect(() => {
+    if (openingStage !== "settled") return;
+    const targets = [
+      { id: "life", margin: "155% 0px", sources: LIFE_ARTWORK_SOURCES },
+      { id: "photo", margin: "185% 0px", sources: PHOTO_EARLY_SOURCES },
+    ] as const;
+    const observers = targets.map(({ id, margin, sources }) => {
+      const section = document.getElementById(id);
+      if (!section) return null;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        earlyAssetPreloadsRef.current.push(...sources.map((source) => {
+          const image = new Image();
+          image.decoding = "async";
+          image.fetchPriority = "auto";
+          image.src = source;
+          return image;
+        }));
+        observer.disconnect();
+      }, { rootMargin: margin, threshold: 0 });
+      observer.observe(section);
+      return observer;
+    });
+    return () => observers.forEach((observer) => observer?.disconnect());
+  }, [openingStage]);
+
+  useEffect(() => {
+    if (openingStage !== "settled") return;
     const photoSection = document.getElementById("photo");
     if (!photoSection) return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      photoPreloadsRef.current = PHOTO_THUMBNAILS_15_TO_20.map((source) => {
+      earlyAssetPreloadsRef.current.push(...PHOTO_THUMBNAILS_15_TO_20.map((source) => {
         const image = new Image();
         image.decoding = "async";
         image.fetchPriority = "auto";
         image.src = source;
         return image;
-      });
+      }));
       observer.disconnect();
     }, { rootMargin: "140% 0px", threshold: 0 });
     observer.observe(photoSection);
