@@ -8,6 +8,16 @@ import styles from "./long-exp.module.css";
 const INTRO_LINES = ["I'm Morii.", "Open the edition —", "there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
 const TYPE_INTERVAL = .072;
+const COVER_IMAGE_SOURCES = [
+  "/morii-work-portal.webp",
+  "/morii-life-portal.webp",
+  "/morii-photo-portal.webp",
+  "/migrated/cover/cover-01.webp",
+  "/migrated/cover/cover-02.webp",
+  "/migrated/cover/cover-03.webp",
+  "/migrated/cover/cover-04.webp",
+  "/migrated/cover/cover-05.webp",
+] as const;
 const KEY_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
   ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
@@ -498,6 +508,14 @@ export function LongExpExperience() {
       };
     });
     return () => media.revert();
+  }, []);
+
+  useEffect(() => {
+    COVER_IMAGE_SOURCES.forEach((source) => {
+      const image = new Image();
+      image.decoding = "async";
+      image.src = source;
+    });
   }, []);
 
   useEffect(() => {

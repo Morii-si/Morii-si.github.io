@@ -34,15 +34,15 @@ const stops: Stop[] = [
 
 function StoryWindow({ character, label, href, ariaLabel }: { character: "work" | "life" | "photo"; label: string; href?: string; ariaLabel?: string }) {
   const source = {
-    work: "/morii-work-portal.png",
-    life: "/morii-life-portal.png",
-    photo: "/morii-photo-portal.png",
+    work: "/morii-work-portal.webp",
+    life: "/morii-life-portal.webp",
+    photo: "/morii-photo-portal.webp",
   }[character];
   const content = <>
       <i className="story-window__arch" />
-      <img className="story-window__character" src={source} alt="" />
+      <img className="story-window__character" src={source} alt="" decoding="async" />
       <i className="story-window__sill" />
-      <img className="story-window__character story-window__character--foreground" src={source} alt="" />
+      <img className="story-window__character story-window__character--foreground" src={source} alt="" decoding="async" />
       <i className="story-window__sparkles" />
       {href ? (
         <Link className="story-window__label story-window__label--link" href={href} aria-label={ariaLabel} prefetch onClick={(event) => {
@@ -203,7 +203,7 @@ export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded
               <section className="gallery paper-card story-entry story-entry--photo">
                 <StoryWindow character="photo" label="OPEN PHOTO DIARY" href="/photo-diary" ariaLabel="进入 Photo Diary 3D 照片墙" />
                 <header><h3>▣ &nbsp; ✦ DYNAMIC SCENIC ROUTES &amp; CREATIVE RHYTHM ✦</h3></header>
-                <div className="polaroid-grid">{displayPhotos.map((photo) => <figure key={photo.id} className="polaroid" style={{ "--polaroid-rotation": `${photo.rotation}deg` } as React.CSSProperties}><i aria-hidden="true" style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} /><figcaption><strong>{photo.title}</strong></figcaption></figure>)}</div>
+                <div className="polaroid-grid">{displayPhotos.map((photo, index) => <figure key={photo.id} className="polaroid" style={{ "--polaroid-rotation": `${photo.rotation}deg` } as React.CSSProperties}><i aria-hidden="true" style={{ background: photo.pin }} /><img src={photo.image} alt={photo.title} loading="eager" fetchPriority={index < 2 ? "high" : "auto"} decoding="async" /><figcaption><strong>{photo.title}</strong></figcaption></figure>)}</div>
                 <i className="botanical-sprig gallery-sprig" aria-hidden="true"><b /><b /><b /></i>
               </section>
             </div>

@@ -45,7 +45,7 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /data-src="\/work-log\?longExp=1"/);
   assert.match(html, /data-src="\/life-notes\?longExp=1"/);
   assert.match(html, /data-src="\/photo-diary\?longExp=1"/);
-  assert.doesNotMatch(html, /rel="preload"[^>]+ChillHuoKai-Condensed-Regular/);
+  assert.match(html, /rel="preload"[^>]+ChillHuoKai-Condensed-Regular-subset\.woff2/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
 });
