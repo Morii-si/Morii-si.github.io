@@ -7,6 +7,7 @@ import { ChapterLoading } from "../chapter-loading";
 import { MoriiHome } from "../morii-home";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
+import { PhysicalStamp3D, type PhysicalStamp3DHandle } from "./physical-stamp-3d";
 
 const INTRO_LINES = ["I'm Morii.", "Open the edition —", "there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
@@ -210,6 +211,7 @@ function TypewriterOpening({
   cursorOneRef,
   cursorTwoRef,
   cursorThreeRef,
+  physicalStampRef,
   soundEnabled,
   onSoundToggle,
   onOpen,
@@ -226,6 +228,7 @@ function TypewriterOpening({
   cursorOneRef: React.RefObject<HTMLElement | null>;
   cursorTwoRef: React.RefObject<HTMLElement | null>;
   cursorThreeRef: React.RefObject<HTMLElement | null>;
+  physicalStampRef: React.RefObject<PhysicalStamp3DHandle | null>;
   soundEnabled: boolean;
   onSoundToggle: () => void;
   onOpen: () => void;
@@ -273,9 +276,7 @@ function TypewriterOpening({
         </div>
         <CibaoWalk />
       </div>
-      <div className={styles.physicalStamp} data-physical-stamp="true" aria-hidden="true">
-        <img src="/design-assets/open-stamp-tool-v1.png" alt="" draggable={false} />
-      </div>
+      <PhysicalStamp3D ref={physicalStampRef} />
       <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open" data-stamp-asset="open-round-stamp-v1">
         <span>OPEN</span>
       </button>
@@ -518,6 +519,7 @@ export function LongExpExperience() {
   const cursorOneRef = useRef<HTMLElement>(null);
   const cursorTwoRef = useRef<HTMLElement>(null);
   const cursorThreeRef = useRef<HTMLElement>(null);
+  const physicalStampRef = useRef<PhysicalStamp3DHandle>(null);
   const frontPageRef = useRef<HTMLDivElement>(null);
   const foldSheetRef = useRef<HTMLDivElement>(null);
   const foldBaseRef = useRef<HTMLElement>(null);
@@ -588,7 +590,7 @@ export function LongExpExperience() {
     const cursorOne = cursorOneRef.current;
     const cursorTwo = cursorTwoRef.current;
     const cursorThree = cursorThreeRef.current;
-    const physicalStamp = opening?.querySelector<HTMLElement>("[data-physical-stamp]");
+    const physicalStamp = physicalStampRef.current?.root;
     const stampImpression = opening?.querySelector<HTMLElement>("[data-opening-stamp]");
     if (!machine || !paper || !carriage || !typebar || !opening || !lineOne || !lineTwo || !lineThree || !cursorOne || !cursorTwo || !cursorThree || !physicalStamp || !stampImpression) return;
 
@@ -605,11 +607,14 @@ export function LongExpExperience() {
       if (element) element.dataset.active = active ? "true" : "false";
     };
     const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+    const stampPose = { lift: 1.7, tiltX: -.12, tiltZ: -.18, turnY: -.34, press: 0 };
+    const renderStamp = () => physicalStampRef.current?.setPose(stampPose);
     gsap.set(carriage, { x: 18 });
     gsap.set(cursorOne, { autoAlpha: 1 });
     gsap.set(cursorTwo, { autoAlpha: 0 });
     gsap.set(cursorThree, { autoAlpha: 0 });
-    gsap.set(physicalStamp, { autoAlpha: 0, x: 104, y: -164, rotation: 9, scale: 1.04 });
+    gsap.set(physicalStamp, { autoAlpha: 0, x: 112, y: -122, rotation: 7, scale: 1.04 });
+    renderStamp();
     gsap.set(stampImpression, { autoAlpha: 0 });
     timeline
       .from(machine, { autoAlpha: 0, y: 38, scale: .96, duration: .4 })
@@ -654,12 +659,16 @@ export function LongExpExperience() {
       .addLabel("stamp", stampAt)
       .set(cursorThree, { autoAlpha: 0 }, "stamp")
       .set(physicalStamp, { autoAlpha: 1 }, "stamp")
-      .to(physicalStamp, { x: 14, y: -29, rotation: 2.2, duration: .34, ease: "power2.in" }, "stamp")
-      .to(physicalStamp, { x: 0, y: 0, rotation: 0, scaleX: 1.025, scaleY: .965, duration: .12, ease: "power4.in" }, "stamp+=.34")
+      .to(physicalStamp, { x: 14, y: -26, rotation: 1.8, duration: .36, ease: "power2.in" }, "stamp")
+      .to(stampPose, { lift: .34, tiltX: -.035, tiltZ: -.045, turnY: -.12, duration: .36, ease: "power2.in", onUpdate: renderStamp }, "stamp")
+      .to(physicalStamp, { x: 0, y: 0, rotation: 0, scaleX: 1.012, scaleY: .988, duration: .12, ease: "power4.in" }, "stamp+=.36")
+      .to(stampPose, { lift: 0, tiltX: 0, tiltZ: 0, turnY: -.035, press: 1, duration: .12, ease: "power4.in", onUpdate: renderStamp }, "stamp+=.36")
       .fromTo(paper, { y: 0 }, { y: 3, duration: .055, repeat: 1, yoyo: true, ease: "power1.inOut", immediateRender: false }, "stamp+=.455")
       .fromTo(stampImpression, { autoAlpha: 0, scale: .82, rotation: -9 }, { autoAlpha: .9, scale: 1, rotation: -6, duration: .18, ease: "power3.out", immediateRender: false }, "stamp+=.47")
-      .to(physicalStamp, { x: 19, y: -48, rotation: 3.2, scaleX: 1, scaleY: 1, duration: .23, ease: "power2.out" }, "stamp+=.57")
-      .to(physicalStamp, { x: 118, y: -205, rotation: 10, autoAlpha: 0, duration: .34, ease: "power3.in" }, "stamp+=.77")
+      .to(stampPose, { lift: .72, tiltX: -.045, tiltZ: .035, turnY: .08, press: 0, duration: .23, ease: "power2.out", onUpdate: renderStamp }, "stamp+=.57")
+      .to(physicalStamp, { x: 19, y: -45, rotation: 2.6, scaleX: 1, scaleY: 1, duration: .23, ease: "power2.out" }, "stamp+=.57")
+      .to(stampPose, { lift: 1.9, tiltX: -.14, tiltZ: -.16, turnY: -.32, duration: .34, ease: "power3.in", onUpdate: renderStamp }, "stamp+=.77")
+      .to(physicalStamp, { x: 124, y: -177, rotation: 9, autoAlpha: 0, duration: .34, ease: "power3.in" }, "stamp+=.77")
       .call(() => {
         typewriterSound?.dispose();
         typingSoundRef.current = null;
@@ -850,6 +859,7 @@ export function LongExpExperience() {
         cursorOneRef={cursorOneRef}
         cursorTwoRef={cursorTwoRef}
         cursorThreeRef={cursorThreeRef}
+        physicalStampRef={physicalStampRef}
         soundEnabled={soundEnabled}
         onSoundToggle={toggleTypingSound}
         onOpen={() => setOpeningStage("unfolding")}
