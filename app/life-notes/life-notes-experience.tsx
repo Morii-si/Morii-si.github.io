@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ChapterTitleBar } from "../chapter-title-bar";
 import { useLongExpEmbedded } from "../use-long-exp-embedded";
 import { LifeTypewriter } from "./life-typewriter";
@@ -74,8 +74,8 @@ const lifeNotes: LifeNote[] = [
   },
 ];
 
-function ObjectVisual({ note, priority = false }: { note: LifeNote; priority?: boolean }) {
-  return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" /></span>;
+function ObjectVisual({ note, onReady }: { note: LifeNote; onReady: () => void }) {
+  return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} loading="eager" fetchPriority="high" decoding="async" onLoad={onReady} onError={onReady} /></span>;
 }
 
 const pixelCursorFill = [
@@ -105,11 +105,12 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
   const [hoveredId, setHoveredId] = useState<LifeId | null>(null);
   const [selectedId, setSelectedId] = useState<LifeId | null>(null);
   const [fitScale, setFitScale] = useState(1);
+  const [readyArtworkIds, setReadyArtworkIds] = useState<Set<LifeId>>(new Set());
   const paperRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const objectRefs = useRef<Partial<Record<LifeId, HTMLElement>>>({});
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const fitToScreen = () => {
       if (!paperRef.current || window.innerWidth < 900) {
         setFitScale(1);
@@ -126,6 +127,21 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
       window.removeEventListener("resize", fitToScreen);
     };
   }, [embedded]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all(lifeNotes.map((note) => new Promise<LifeId>((resolve) => {
+      const image = new Image();
+      const finish = () => resolve(note.id);
+      image.onload = finish;
+      image.onerror = finish;
+      image.src = note.artwork;
+      if (image.complete) finish();
+    }))).then((ids) => {
+      if (!cancelled) setReadyArtworkIds(new Set(ids));
+    });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     for (const note of lifeNotes) {
@@ -219,8 +235,8 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
                   </span>
                 </aside>
               )}
-              <div className="life-object-stage__objects">
-                {lifeNotes.map((note, index) => {
+              <div className="life-object-stage__objects" data-artworks-ready={readyArtworkIds.size === lifeNotes.length ? "true" : "false"}>
+                {lifeNotes.map((note) => {
                   const active = previewId === note.id;
                   const selected = selectedId === note.id;
                   const dimmed = Boolean(selectedId && !selected && hoveredId !== note.id);
@@ -241,7 +257,7 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
                         onBlur={() => setHoveredId(null)}
                         onClick={() => setSelectedId(note.id)}
                       >
-                        <ObjectVisual note={note} priority={index === 0} />
+                        <ObjectVisual note={note} onReady={() => setReadyArtworkIds((current) => current.has(note.id) ? current : new Set(current).add(note.id))} />
                       </button>
                     </article>
                   );

@@ -8,7 +8,7 @@ import styles from "./long-exp.module.css";
 const INTRO_LINES = ["I'm Morii.", "Open the edition —", "there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
 const TYPE_INTERVAL = .072;
-const COVER_IMAGE_SOURCES = [
+const PRIORITY_IMAGE_SOURCES = [
   "/morii-work-portal.webp",
   "/morii-life-portal.webp",
   "/morii-photo-portal.webp",
@@ -17,6 +17,12 @@ const COVER_IMAGE_SOURCES = [
   "/migrated/cover/cover-03.webp",
   "/migrated/cover/cover-04.webp",
   "/migrated/cover/cover-05.webp",
+  "/life-football-romantic-v2.webp",
+  "/life-record-romantic-v2.webp",
+  "/life-ticket-romantic-v2.webp",
+  "/life-cibao-romantic-v2.webp",
+  "/photo-diary/archive/23436661-7379-4fc4-9cfa-0f2214798818-illustration.webp",
+  "/photo-diary/archive/23436661-7379-4fc4-9cfa-0f2214798818-photo.jpg",
 ] as const;
 const KEY_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
@@ -511,7 +517,7 @@ export function LongExpExperience() {
   }, []);
 
   useEffect(() => {
-    COVER_IMAGE_SOURCES.forEach((source) => {
+    PRIORITY_IMAGE_SOURCES.forEach((source) => {
       const image = new Image();
       image.decoding = "async";
       image.src = source;
@@ -624,10 +630,19 @@ export function LongExpExperience() {
 
   useEffect(() => {
     if (openingStage !== "settled") return;
-    const frame = window.requestAnimationFrame(() => {
-      setLoadedChapters((current) => current.has("cover") ? current : new Set(current).add("cover"));
-    });
-    return () => window.cancelAnimationFrame(frame);
+    const load = (id: (typeof chapters)[number]["id"]) => {
+      setLoadedChapters((current) => current.has(id) ? current : new Set(current).add(id));
+    };
+    const frame = window.requestAnimationFrame(() => load("cover"));
+    const timers = [
+      window.setTimeout(() => load("work"), 300),
+      window.setTimeout(() => load("life"), 900),
+      window.setTimeout(() => load("photo"), 1500),
+    ];
+    return () => {
+      window.cancelAnimationFrame(frame);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
   }, [openingStage]);
 
   useEffect(() => {
@@ -771,7 +786,7 @@ export function LongExpExperience() {
                 <TurnPage chapter={chapter} />
                 <h2 className={styles.srOnly} id={`${chapter.id}-title`}>{chapter.number} · {chapter.title} · {chapter.kicker}</h2>
                 <div className={styles.frameShell}>
-                  <iframe src={loadedChapters.has(chapter.id) ? src : undefined} data-src={src} title={`${chapter.title} 完整页面`} loading="lazy" allow="fullscreen" />
+                  <iframe src={loadedChapters.has(chapter.id) ? src : undefined} data-src={src} title={`${chapter.title} 完整页面`} allow="fullscreen" />
                 </div>
               </section>
             );

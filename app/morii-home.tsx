@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { defaultPhotos } from "./photo-data";
 import { useLongExpEmbedded } from "./use-long-exp-embedded";
@@ -89,7 +89,7 @@ export function MoriiHome({ layoutVariant = "default", embedded: initialEmbedded
     if (annotationsReady) localStorage.setItem("morii-page-annotations-v1", JSON.stringify(annotations));
   }, [annotations, annotationsReady]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const fitToScreen = () => {
       const page = paperRef.current;
       if (!page || window.innerWidth < 900) {

@@ -137,6 +137,9 @@ img { display: block; max-width: 100%; }
 .editorial-grid { display: grid; grid-template-columns: minmax(0,31.5%) minmax(0,1fr); gap: 24px; }
 .layout-wide-column-one {
   font-family: var(--font-sans);
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: auto;
 }
 .layout-wide-column-one .newspaper { display: flex; height: 900px; min-height: 900px; flex-direction: column; padding: 24px 28px; }
 .layout-wide-column-one .topbar { padding-bottom: 10px; }
@@ -493,6 +496,7 @@ img { display: block; max-width: 100%; }
 .life-interaction-guide__copy strong i:nth-child(3n+2) { transform: translateY(2px) rotate(1.5deg); }
 .life-interaction-guide__copy strong i:nth-child(3n) { transform: translateY(0) rotate(-.5deg); }
 .life-object-stage__objects { position: relative; height: 282px; }
+.life-object-stage__objects[data-artworks-ready="false"] { visibility: hidden; }
 .life-object { --magnet-x: 0px; --magnet-y: 0px; --magnet-rotate: 0deg; position: absolute; z-index: 4; width: 224px; height: 236px; transition: z-index 0s linear .22s; }.life-object--football { top: 34px; left: 5%; }.life-object--record { top: 5px; left: 29%; }.life-object--ticket { top: 52px; left: 54%; width: 258px; }.life-object--cibao { top: 0; right: 3%; width: 238px; height: 250px; }.life-object.is-active,.life-object.is-selected { z-index: 20; transition-delay: 0s; }.life-object.is-dimmed { z-index: 2; }
 .life-object__trigger { position: relative; display: grid; width: 100%; height: 100%; place-items: center; padding: 0; border: 0; color: inherit; background: transparent; cursor: pointer; touch-action: manipulation; }.life-object__trigger:focus-visible { outline: 3px solid #b34c61; outline-offset: 7px; }
 .life-object__visual { position: relative; display: block; width: 100%; transition: transform .18s cubic-bezier(.2,.75,.2,1),filter .24s ease,opacity .24s ease; filter: drop-shadow(0 16px 13px rgba(83,51,57,.2)); transform: translate3d(var(--magnet-x),var(--magnet-y),0) rotate(var(--magnet-rotate)) scale(1); will-change: transform; }.life-object__visual img { display: block; width: 100%; height: auto; }.life-object--ticket .life-object__visual { width: 116%; }.life-object--cibao .life-object__visual { width: 105%; }.life-object:is(:hover,.is-active) .life-object__visual,.life-object__trigger:focus-visible .life-object__visual { transform: translate3d(var(--magnet-x),calc(var(--magnet-y) - 9px),0) rotate(calc(var(--magnet-rotate) - 2deg)) scale(1.06); filter: drop-shadow(0 23px 17px rgba(83,51,57,.28)); }.life-object.is-dimmed .life-object__visual { opacity: .36; filter: grayscale(.22) contrast(.88); }.life-remix.is-orbit-mode .life-object:not(.is-orbit-target) .life-object__visual { opacity: .22; filter: grayscale(.5) contrast(.72); }.life-remix.is-orbit-mode .life-object.is-orbit-target .life-object__visual { transform: translate3d(0,-18px,0) rotate(-2deg) scale(1.16); }

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ChapterTitleBar } from "../chapter-title-bar";
 import { useLongExpEmbedded } from "../use-long-exp-embedded";
 
@@ -63,7 +63,7 @@ export function PhotoDiary({ embedded: initialEmbedded = false }: { embedded?: b
   const stripRef = useRef<HTMLDivElement>(null);
   const shouldScrollStripRef = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const fitToScreen = () => {
       if (!paperRef.current || window.innerWidth < 900) {
         setFitScale(1);
@@ -118,7 +118,7 @@ export function PhotoDiary({ embedded: initialEmbedded = false }: { embedded?: b
               <button className="diary-strip__arrow" type="button" onClick={() => scrollStrip("previous")} aria-label="向前浏览插画">←</button>
               <div ref={stripRef} className="diary-contact-sheet" role="list">
                 {entries.map((entry, index) => <button key={entry.id} type="button" role="listitem" className={`diary-thumb ${entry.id === selected?.id ? "is-selected" : ""}`} onClick={() => { shouldScrollStripRef.current = true; setSelectedId(entry.id); }} aria-pressed={entry.id === selected?.id} aria-label={`打开第 ${String(index + 1).padStart(3, "0")} 张照片：${entry.title}`}>
-                  <span className="diary-thumb__paper"><img src={entry.illustrationUrl} alt="" loading="lazy" decoding="async" /></span><b>{String(index + 1).padStart(3, "0")}</b>
+                  <span className="diary-thumb__paper"><img src={entry.illustrationUrl} alt="" loading={index < 7 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" /></span><b>{String(index + 1).padStart(3, "0")}</b>
                 </button>)}
               </div>
               <button className="diary-strip__arrow" type="button" onClick={() => scrollStrip("next")} aria-label="向后浏览插画">→</button>
@@ -126,7 +126,7 @@ export function PhotoDiary({ embedded: initialEmbedded = false }: { embedded?: b
 
             {selected && <section className="diary-feature" aria-live="polite">
               <div className="diary-feature__index"><span>{String(entries.findIndex((entry) => entry.id === selected.id) + 1).padStart(3, "0")}</span><i> / {String(entries.length).padStart(3, "0")}</i></div>
-              <div className="diary-feature__photo"><img src={selected.photoUrl} alt={selected.title || "Photo diary original"} decoding="async" /></div>
+              <div className="diary-feature__photo"><img src={selected.photoUrl} alt={selected.title || "Photo diary original"} loading="eager" fetchPriority="high" decoding="async" /></div>
               <i className="diary-feature__balance" aria-hidden="true" />
             </section>}
           </main>

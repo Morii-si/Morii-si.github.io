@@ -5,7 +5,7 @@
 
 "use client";
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { WorkLogItem } from './types';
 import { CONTENT_VERSION, INITIAL_FUTURE_IMAGE, INITIAL_WORK_LOGS } from './data/initialData';
@@ -75,7 +75,7 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false }:
   // Canvas scale calculation to strictly maintain 1680x900 aspect ratio canvas
   const [scale, setScale] = useState<number>(1);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const handleResize = () => {
       const parentWidth = window.innerWidth - (embedded ? 0 : 24);
       const parentHeight = window.innerHeight - (embedded ? 0 : 24);
@@ -176,7 +176,7 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false }:
           transform: `scale(${scale})`,
           transformOrigin: 'center center',
         }}
-        className={`relative shrink-0 bg-[#F6F3EB] ${embedded ? 'rounded-none shadow-none border-0' : 'rounded-[4px] shadow-[0_20px_60px_rgba(28,25,23,0.18)] border border-[#1c1917]/20'} p-6 overflow-hidden flex flex-col justify-between transition-transform duration-150 ease-out`}
+        className={`relative shrink-0 bg-[#F6F3EB] ${embedded ? 'rounded-none shadow-none border-0' : 'rounded-[4px] shadow-[0_20px_60px_rgba(28,25,23,0.18)] border border-[#1c1917]/20'} p-6 overflow-hidden flex flex-col justify-between`}
       >
         {/* Background Artwork (Textures, Frame, Wavy Lines, Target Rings, Watercolor) */}
         <BackgroundArtwork />
