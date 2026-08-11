@@ -279,6 +279,7 @@ function TypewriterOpening({
       <PhysicalStamp3D ref={physicalStampRef} />
       <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open" data-stamp-asset="open-round-stamp-v1">
         <span>OPEN</span>
+        <small aria-hidden="true">PRESS TO OPEN</small>
       </button>
       <p className={styles.openingFooter}>TYPED IN SHANGHAI&nbsp;&nbsp;·&nbsp;&nbsp;EST. 2026</p>
       <span className={styles.srOnly} aria-live="polite">{stage === "typing" ? "Typing introduction" : INTRO_TEXT}</span>
@@ -561,7 +562,7 @@ export function LongExpExperience() {
 
     let cancelled = false;
     let idleId: number | null = null;
-    let fallbackId: number | null = null;
+    let fallbackId: ReturnType<typeof setTimeout> | null = null;
     const warmCoverImages = () => {
       const images = Array.from(cover.querySelectorAll<HTMLImageElement>("img"));
       const decodes = images.map((image) => {
@@ -576,13 +577,13 @@ export function LongExpExperience() {
     if ("requestIdleCallback" in window) {
       idleId = window.requestIdleCallback(warmCoverImages, { timeout: 1200 });
     } else {
-      fallbackId = window.setTimeout(warmCoverImages, 180);
+      fallbackId = setTimeout(warmCoverImages, 180);
     }
 
     return () => {
       cancelled = true;
       if (idleId !== null) window.cancelIdleCallback(idleId);
-      if (fallbackId !== null) window.clearTimeout(fallbackId);
+      if (fallbackId !== null) clearTimeout(fallbackId);
     };
   }, []);
 
