@@ -273,6 +273,9 @@ function TypewriterOpening({
         </div>
         <CibaoWalk />
       </div>
+      <div className={styles.physicalStamp} data-physical-stamp="true" aria-hidden="true">
+        <img src="/design-assets/open-stamp-tool-v1.png" alt="" draggable={false} />
+      </div>
       <button className={styles.openingButton} type="button" disabled={stage !== "ready"} onClick={onOpen} aria-label="Open The Morii Edition" data-opening-stamp="open" data-stamp-asset="open-round-stamp-v1">
         <span>OPEN</span>
       </button>
@@ -585,7 +588,9 @@ export function LongExpExperience() {
     const cursorOne = cursorOneRef.current;
     const cursorTwo = cursorTwoRef.current;
     const cursorThree = cursorThreeRef.current;
-    if (!machine || !paper || !carriage || !typebar || !opening || !lineOne || !lineTwo || !lineThree || !cursorOne || !cursorTwo || !cursorThree) return;
+    const physicalStamp = opening?.querySelector<HTMLElement>("[data-physical-stamp]");
+    const stampImpression = opening?.querySelector<HTMLElement>("[data-opening-stamp]");
+    if (!machine || !paper || !carriage || !typebar || !opening || !lineOne || !lineTwo || !lineThree || !cursorOne || !cursorTwo || !cursorThree || !physicalStamp || !stampImpression) return;
 
     lineOne.textContent = "";
     lineTwo.textContent = "";
@@ -604,6 +609,8 @@ export function LongExpExperience() {
     gsap.set(cursorOne, { autoAlpha: 1 });
     gsap.set(cursorTwo, { autoAlpha: 0 });
     gsap.set(cursorThree, { autoAlpha: 0 });
+    gsap.set(physicalStamp, { autoAlpha: 0, x: 104, y: -164, rotation: 9, scale: 1.04 });
+    gsap.set(stampImpression, { autoAlpha: 0 });
     timeline
       .from(machine, { autoAlpha: 0, y: 38, scale: .96, duration: .4 })
       .fromTo(paper, { y: 164 }, { y: 0, duration: .48, ease: "power4.out" }, "-=.16");
@@ -642,12 +649,23 @@ export function LongExpExperience() {
     cursor += .46;
     typeLine(INTRO_LINES[2], lineThree);
     timeline.to(carriage, { x: 0, duration: .36, ease: "power3.inOut" }, cursor + .04);
-    timeline.call(() => {
-      typewriterSound?.dispose();
-      typingSoundRef.current = null;
-      setSoundEnabled(false);
-      setOpeningStage("ready");
-    }, undefined, cursor + .44);
+    const stampAt = cursor + .44;
+    timeline
+      .addLabel("stamp", stampAt)
+      .set(cursorThree, { autoAlpha: 0 }, "stamp")
+      .set(physicalStamp, { autoAlpha: 1 }, "stamp")
+      .to(physicalStamp, { x: 14, y: -29, rotation: 2.2, duration: .34, ease: "power2.in" }, "stamp")
+      .to(physicalStamp, { x: 0, y: 0, rotation: 0, scaleX: 1.025, scaleY: .965, duration: .12, ease: "power4.in" }, "stamp+=.34")
+      .fromTo(paper, { y: 0 }, { y: 3, duration: .055, repeat: 1, yoyo: true, ease: "power1.inOut", immediateRender: false }, "stamp+=.455")
+      .fromTo(stampImpression, { autoAlpha: 0, scale: .82, rotation: -9 }, { autoAlpha: .9, scale: 1, rotation: -6, duration: .18, ease: "power3.out", immediateRender: false }, "stamp+=.47")
+      .to(physicalStamp, { x: 19, y: -48, rotation: 3.2, scaleX: 1, scaleY: 1, duration: .23, ease: "power2.out" }, "stamp+=.57")
+      .to(physicalStamp, { x: 118, y: -205, rotation: 10, autoAlpha: 0, duration: .34, ease: "power3.in" }, "stamp+=.77")
+      .call(() => {
+        typewriterSound?.dispose();
+        typingSoundRef.current = null;
+        setSoundEnabled(false);
+        setOpeningStage("ready");
+      }, undefined, "stamp+=1.08");
 
     return () => {
       timeline.kill();

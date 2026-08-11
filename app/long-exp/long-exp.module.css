@@ -142,6 +142,21 @@
 .cibaoWalker:focus-visible { outline: 2px solid #d8c7af; outline-offset: 3px; border-radius: 48%; }
 .cibaoStill { display: none !important; }
 
+.physicalStamp {
+  position: absolute;
+  z-index: 24;
+  top: calc(52% - 159px);
+  left: calc(50% + 150px);
+  width: 280px;
+  height: 280px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform,opacity;
+}
+.physicalStamp img { display: block; width: 100%; height: 100%; object-fit: contain; transform: translate(-24%,-84%); user-select: none; }
+
 .openingButton { position: absolute; z-index: 20; top: calc(52% - 220px); left: calc(50% + 150px); display: grid; width: 122px; min-height: 122px; place-items: center; padding: 0; overflow: visible; border: 0; color: transparent; background: url("/design-assets/open-round-stamp-v1.png") center/contain no-repeat; filter: saturate(.82) contrast(1.09) drop-shadow(0 2px 1px rgba(57,31,18,.12)); opacity: 0; visibility: hidden; isolation: isolate; transform: translate(-50%,10px) rotate(-2deg); transition: filter .2s ease,transform .2s ease; }
 .openingButton::before { position: absolute; z-index: -1; inset: 18%; border-radius: 50%; background: rgba(181,45,35,.24); filter: blur(13px); content: ""; opacity: .28; pointer-events: none; transform: scale(.84); }
 .openingButton::after { position: absolute; z-index: 1; inset: 0; background: linear-gradient(108deg,transparent 33%,rgba(255,232,196,.05) 43%,rgba(255,239,211,.62) 49%,rgba(255,232,196,.08) 56%,transparent 66%); content: ""; opacity: 0; pointer-events: none; transform: translateX(-125%); -webkit-mask: url("/design-assets/open-round-stamp-v1.png") center/contain no-repeat; mask: url("/design-assets/open-round-stamp-v1.png") center/contain no-repeat; }
@@ -160,6 +175,7 @@
   .typewriterScene { top: calc(52% + 20px); }
   .typewriter { bottom: 2px; }
   .openingButton { top: calc(52% - 230px); }
+  .physicalStamp { top: calc(52% - 169px); }
 }
 
 .foldSheet { position: absolute; z-index: 40; top: 24px; left: 50%; display: none; width: min(1680px,calc(100% - 48px)); height: min(900px,calc(100svh - 48px)); min-height: 720px; opacity: 0; pointer-events: none; transform: translateX(-50%); transform-style: preserve-3d; contain: layout paint; }
@@ -292,6 +308,7 @@
   .cibaoTrack { bottom: -34px; width: calc(100vw - 18px); height: 134px; }
   .cibaoWalker,.cibaoWalker img { width: 113px; height: 108px; }
   .openingButton { top: calc(49% - 205px); left: calc(50% + 112px); width: 122px; min-width: 122px; min-height: 122px; }
+  .physicalStamp { top: calc(49% - 144px); left: calc(50% + 112px); width: 280px; height: 280px; }
   .foldSheet { top: 8px; width: calc(100% - 16px); height: max(760px,calc(100svh - 62px)); min-height: 0; }
   .editionBanner { width: calc(100% - 16px); height: auto; min-height: max(760px,calc(100svh - 62px)); margin: 8px auto 26px; padding: 24px 18px 22px; border-width: 3px; box-shadow: 6px 7px 0 rgba(47,38,32,.16); }
   .editionBanner::before { top: 12px; height: 6px; }
@@ -363,6 +380,7 @@
   .cibaoTrack { bottom: -14px; width: calc(100vw - 18px); height: 120px; }
   .cibaoWalker,.cibaoWalker img { width: 101px; height: 96px; }
   .openingButton { top: calc(48% - 188px); left: calc(50% + 88px); width: 110px; min-width: 110px; min-height: 110px; }
+  .physicalStamp { top: calc(48% - 133px); left: calc(50% + 88px); width: 252px; height: 252px; }
 }
 
 @media (max-width:420px) {
@@ -377,6 +395,7 @@
   .typedCursor { animation: none; }
   .openingButton { transition: none; }
   .openingButton::before,.openingButton::after { animation: none !important; }
+  .physicalStamp { display: none; }
   .cibaoWalker { will-change: auto; }
   .cibaoMotion { display: none !important; }
   .cibaoStill { display: block !important; }
