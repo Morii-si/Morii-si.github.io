@@ -475,7 +475,7 @@ img { display: block; max-width: 100%; }
 
 /* Life Notes — an illustrated collection with typewritten field notes. */
 .life-remix { position: relative; isolation: isolate; width: 100%; height: 900px; min-height: 900px; margin: 0; overflow: hidden; border: 4px solid var(--ink); color: #201c1d; background-color: #fff7ef; background-image: radial-gradient(rgba(106,77,79,.26) .75px,transparent .85px),linear-gradient(135deg,rgba(255,255,255,.72),rgba(249,226,227,.4)); background-size: 18px 18px,100% 100%; box-shadow: 12px 12px 0 rgba(76,42,47,.15); transition: background-color .3s ease; }
-.life-notes-root { height: 100vh; min-height: 0; overflow: hidden; }
+.life-notes-root { position: relative; height: 100vh; min-height: 0; overflow: hidden; }
 .life-notes-root .reading-canvas { height: 100%; min-height: 0; }
 .life-remix::before,.life-remix::after { position: absolute; z-index: -1; width: 32vw; max-width: 530px; height: 180px; border-radius: 50%; filter: blur(28px); opacity: .45; content: ""; pointer-events: none; transition: background .3s ease,transform .3s ease; }
 .life-remix::before { top: 130px; right: 8%; background: var(--life-glow); transform: rotate(-8deg); }.life-remix::after { top: 320px; left: 19%; background: color-mix(in srgb,var(--life-glow) 35%,#b9d5e8); transform: rotate(7deg); }

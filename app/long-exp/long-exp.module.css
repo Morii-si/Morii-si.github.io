@@ -445,9 +445,6 @@
 }
 .frameShell > :global(.chapter-embedded) { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
 .frameShell > :global(.chapter-embedded) > :global(.reading-canvas) { width: 100%; height: 100%; min-height: 0; overflow: hidden; }
-.chapterLoading { position: absolute; inset: 0; display: grid; place-content: center; gap: 10px; color: #6f665d; background: radial-gradient(circle at 50% 45%,rgba(255,255,255,.72),transparent 35%),var(--exp-paper); text-align: center; }
-.chapterLoading span { font: italic 800 clamp(28px,4vw,54px)/1 Georgia,serif; letter-spacing: -.035em; }
-.chapterLoading small { font: 700 9px/1.4 var(--font-mono); letter-spacing: .16em; }
 
 .chapter_work .frameShell { background: color-mix(in srgb,var(--exp-work) 24%,var(--exp-paper)); }
 .chapter_life .frameShell { background: color-mix(in srgb,var(--exp-life) 24%,var(--exp-paper)); }

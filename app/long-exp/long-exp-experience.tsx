@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
+import { ChapterLoading } from "../chapter-loading";
 import { MoriiHome } from "../morii-home";
 import { TextType } from "../text-type";
 import styles from "./long-exp.module.css";
@@ -10,6 +11,14 @@ import styles from "./long-exp.module.css";
 const INTRO_LINES = ["I'm Morii.", "Open the edition —", "there's more between the lines."] as const;
 const INTRO_TEXT = INTRO_LINES.join("\n");
 const TYPE_INTERVAL = .072;
+const PHOTO_THUMBNAILS_15_TO_20 = [
+  "/photo-diary/temple-garden-illustration.jpg",
+  "/photo-diary/archive/feea5ab0-1600-4005-a6b9-2df25288eaab-illustration.webp",
+  "/photo-diary/archive/0509d499-8746-47bf-bcc6-b5ff0de8fe55-illustration.webp",
+  "/photo-diary/archive/33aa4e68-2755-401e-b637-be860885c7f0-illustration.webp",
+  "/photo-diary/archive/ed223125-275b-44ce-b60a-9df336ebd5af-illustration.webp",
+  "/photo-diary/archive/35b39c48-de73-47ca-8206-05b872ca974d-illustration.webp",
+] as const;
 const KEY_ROWS = [
   ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
   ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
@@ -263,10 +272,6 @@ const chapters = [
   { id: "photo", number: "03", short: "PHOTO", title: "PHOTO DIARY", kicker: "COLLECTION OF MOMENTS", src: "/photo-diary?longExp=1", tone: "photo", folio: "PAGE 04", lineOne: "Proof that", lineTwo: "we were here." },
 ] as const;
 
-function ChapterLoading({ label }: { label: string }) {
-  return <div className={styles.chapterLoading} role="status"><span>{label}</span><small>LOADING THIS PAGE…</small></div>;
-}
-
 const WorkChapter = dynamic(() => import("../work-log/ai-native/WorkLogExperience"), {
   loading: () => <ChapterLoading label="01 / WORK" />,
 });
@@ -501,6 +506,7 @@ export function LongExpExperience() {
   const foldBottomRef = useRef<HTMLElement>(null);
   const motionProfileRef = useRef({ mobile: false, reduceMotion: false });
   const typingSoundRef = useRef<ReturnType<typeof createTypewriterSound>>(null);
+  const photoPreloadsRef = useRef<HTMLImageElement[]>([]);
 
   const toggleTypingSound = async () => {
     const sound = typingSoundRef.current;
@@ -648,6 +654,25 @@ export function LongExpExperience() {
       entries.filter((entry) => entry.isIntersecting).forEach((entry) => observer.unobserve(entry.target));
     }, { rootMargin: "30% 0px", threshold: 0 });
     sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [openingStage]);
+
+  useEffect(() => {
+    if (openingStage !== "settled") return;
+    const photoSection = document.getElementById("photo");
+    if (!photoSection) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      photoPreloadsRef.current = PHOTO_THUMBNAILS_15_TO_20.map((source) => {
+        const image = new Image();
+        image.decoding = "async";
+        image.fetchPriority = "auto";
+        image.src = source;
+        return image;
+      });
+      observer.disconnect();
+    }, { rootMargin: "140% 0px", threshold: 0 });
+    observer.observe(photoSection);
     return () => observer.disconnect();
   }, [openingStage]);
 

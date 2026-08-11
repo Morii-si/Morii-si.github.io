@@ -1,0 +1,19 @@
+.loading {
+  position: absolute;
+  z-index: 80;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 10px;
+  color: #6f665d;
+  background: radial-gradient(circle at 50% 45%,rgba(255,255,255,.72),transparent 35%),#f8f3eb;
+  text-align: center;
+}
+
+.loading span { font: italic 800 clamp(28px,4vw,54px)/1 Georgia,serif; letter-spacing: -.035em; }
+.loading small { display: flex; min-height: 14px; align-items: center; justify-content: center; font: 700 9px/1.4 var(--font-mono); letter-spacing: .16em; }
+.cursor { display: inline-block; width: .7em; margin-left: .12em; color: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor { visibility: hidden; }
+}

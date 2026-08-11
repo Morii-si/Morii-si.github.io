@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ChapterLoading } from "../chapter-loading";
 import { ChapterTitleBar } from "../chapter-title-bar";
 import { useLongExpEmbedded } from "../use-long-exp-embedded";
 import { LifeTypewriter } from "./life-typewriter";
@@ -204,6 +205,7 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
 
   const previewId = selectedId ?? hoveredId;
   const activeNote = lifeNotes.find((note) => note.id === previewId);
+  const artworksReady = readyArtworkIds.size === lifeNotes.length;
 
   return (
     <div className={`morii-root life-notes-root${embedded ? " chapter-embedded chapter-embedded--life" : ""}`}>
@@ -240,7 +242,7 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
                   </span>
                 </aside>
               )}
-              <div className="life-object-stage__objects" data-artworks-ready={readyArtworkIds.size === lifeNotes.length ? "true" : "false"}>
+              <div className="life-object-stage__objects" data-artworks-ready={artworksReady ? "true" : "false"}>
                 {lifeNotes.map((note) => {
                   const active = previewId === note.id;
                   const selected = selectedId === note.id;
@@ -284,6 +286,7 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
           </main>
         </div>
       </div>
+      {!artworksReady && <ChapterLoading label="02 / LIFE" />}
     </div>
   );
 }

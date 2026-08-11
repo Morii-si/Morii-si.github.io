@@ -53,9 +53,14 @@ test("renders The Morii Edition homepage", async () => {
 
 test("keeps the edition cover visible while the opening settles", async () => {
   const source = await readFile(new URL("../app/long-exp/long-exp-experience.tsx", import.meta.url), "utf8");
+  const loadingSource = await readFile(new URL("../app/chapter-loading.tsx", import.meta.url), "utf8");
   assert.match(source, /clearProps: "transform,opacity,willChange"/);
   assert.doesNotMatch(source, /clearProps: "transform,opacity,visibility,willChange"/);
   assert.match(source, /setLoadedChapters/);
+  assert.match(source, /PHOTO_THUMBNAILS_15_TO_20/);
+  assert.match(source, /rootMargin: "140% 0px"/);
+  assert.match(loadingSource, /gsap\.timeline\(\{ paused: true, repeat: -1/);
+  assert.match(loadingSource, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(source, /chapterFontReady|document\.fonts\.load/);
 });
 
@@ -150,6 +155,7 @@ test("renders Life Notes as an interactive object collection", async () => {
   assert.match(html, /aria-pressed="false"/);
   assert.match(html, /life-object__trigger/);
   assert.match(html, /aria-label="Hover it"/);
+  assert.match(html, /aria-label="02 \/ LIFE 正在加载"/);
   assert.doesNotMatch(html, /移到任意一件私藏上/);
   assert.doesNotMatch(html, /HOVER TO READ · CLICK TO KEEP/);
   assert.doesNotMatch(html, /01—04/);
