@@ -702,6 +702,7 @@ export function LongExpExperience() {
       .to(stampPose, { lift: 1.9, tiltX: -.14, tiltZ: -.16, turnY: -.32, duration: .34, ease: "power3.in", onUpdate: renderStamp }, "stamp+=.77")
       .to(physicalStamp, { x: 124, y: -177, rotation: 9, autoAlpha: 0, duration: .34, ease: "power3.in" }, "stamp+=.77")
       .call(() => {
+        gsap.set(stampImpression, { clearProps: "transform" });
         typewriterSound?.dispose();
         typingSoundRef.current = null;
         setSoundEnabled(false);
