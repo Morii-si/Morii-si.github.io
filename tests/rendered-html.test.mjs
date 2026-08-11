@@ -45,7 +45,7 @@ test("renders The Morii Edition homepage", async () => {
   assert.match(html, /data-src="\/work-log\?longExp=1"/);
   assert.match(html, /data-src="\/life-notes\?longExp=1"/);
   assert.match(html, /data-src="\/photo-diary\?longExp=1"/);
-  assert.match(html, /rel="preload"[^>]+ChillHuoKai-Condensed-Regular\.woff2/);
+  assert.doesNotMatch(html, /rel="preload"[^>]+ChillHuoKai-Condensed-Regular/);
   assert.match(html, /og\.png/);
   assert.doesNotMatch(html, /CLICK TO SKIP|Morii Studio|codex-preview|Building your site/);
 });
@@ -54,6 +54,8 @@ test("keeps the edition cover visible while the opening settles", async () => {
   const source = await readFile(new URL("../app/long-exp/long-exp-experience.tsx", import.meta.url), "utf8");
   assert.match(source, /clearProps: "transform,opacity,willChange"/);
   assert.doesNotMatch(source, /clearProps: "transform,opacity,visibility,willChange"/);
+  assert.match(source, /setLoadedChapters/);
+  assert.doesNotMatch(source, /chapterFontReady|document\.fonts\.load/);
 });
 
 test("renders the isolated long-form experiment", async () => {

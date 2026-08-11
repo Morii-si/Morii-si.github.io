@@ -24,7 +24,7 @@ type LifeNote = {
 const lifeNotes: LifeNote[] = [
   {
     id: "football",
-    artwork: "/life-football-romantic-v2.png",
+    artwork: "/life-football-romantic-v2.webp",
     alt: "手绘黑白足球",
     glow: "#d9c2d2",
     title: "皇马x足球",
@@ -38,7 +38,7 @@ const lifeNotes: LifeNote[] = [
   },
   {
     id: "record",
-    artwork: "/life-record-romantic-v2.png",
+    artwork: "/life-record-romantic-v2.webp",
     alt: "粉色唱片标签的手绘黑胶",
     glow: "#e3bcc6",
     label: "MUSIC",
@@ -52,7 +52,7 @@ const lifeNotes: LifeNote[] = [
   },
   {
     id: "ticket",
-    artwork: "/life-ticket-romantic-v2.png",
+    artwork: "/life-ticket-romantic-v2.webp",
     alt: "带粉色蝴蝶结的手绘机票",
     glow: "#c7d8e3",
     title: "旅行",
@@ -60,7 +60,7 @@ const lifeNotes: LifeNote[] = [
   },
   {
     id: "cibao",
-    artwork: "/life-cibao-romantic-v2.png",
+    artwork: "/life-cibao-romantic-v2.webp",
     alt: "戴粉色蝴蝶结的手绘白色比熊",
     glow: "#f0c9cc",
     title: "瓷宝",
@@ -74,8 +74,8 @@ const lifeNotes: LifeNote[] = [
   },
 ];
 
-function ObjectVisual({ note }: { note: LifeNote }) {
-  return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} loading="eager" fetchPriority="high" decoding="async" /></span>;
+function ObjectVisual({ note, priority = false }: { note: LifeNote; priority?: boolean }) {
+  return <span className="life-object__visual"><img src={note.artwork} alt={note.alt} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" /></span>;
 }
 
 const pixelCursorFill = [
@@ -220,7 +220,7 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
                 </aside>
               )}
               <div className="life-object-stage__objects">
-                {lifeNotes.map((note) => {
+                {lifeNotes.map((note, index) => {
                   const active = previewId === note.id;
                   const selected = selectedId === note.id;
                   const dimmed = Boolean(selectedId && !selected && hoveredId !== note.id);
@@ -241,7 +241,7 @@ export function LifeNotesExperience({ embedded: initialEmbedded = false }: { emb
                         onBlur={() => setHoveredId(null)}
                         onClick={() => setSelectedId(note.id)}
                       >
-                        <ObjectVisual note={note} />
+                        <ObjectVisual note={note} priority={index === 0} />
                       </button>
                     </article>
                   );

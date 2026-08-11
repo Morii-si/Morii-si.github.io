@@ -402,7 +402,7 @@ function EditionCover() {
             <div className={styles.passSheet}>
               <div className={styles.dragHandle} aria-hidden="true"><span /></div>
               <div className={styles.portraitFrame}>
-                <img src="/morii-id-photo.png" alt="Morii Tang 肖像" draggable={false} />
+                <img src="/morii-id-photo.webp" alt="Morii Tang 肖像" draggable={false} />
                 <span>EDITORIAL PORTRAIT · 01</span>
               </div>
               <div className={styles.passIdentity}>
@@ -451,8 +451,7 @@ function IssueFooter() {
 export function LongExpExperience() {
   const [openingStage, setOpeningStage] = useState<OpeningStage>("typing");
   const [soundEnabled, setSoundEnabled] = useState(false);
-  const [chapterFontReady, setChapterFontReady] = useState(false);
-  const [frameSourcesReady, setFrameSourcesReady] = useState(false);
+  const [loadedChapters, setLoadedChapters] = useState<Set<(typeof chapters)[number]["id"]>>(new Set());
   const [workFrame, setWorkFrame] = useState<number | null>(null);
   const [activeChapter, setActiveChapter] = useState<(typeof chapters)[number]["id"]>("cover");
   const pageRef = useRef<HTMLElement>(null);
@@ -606,21 +605,32 @@ export function LongExpExperience() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
-    document.fonts
-      .load('400 16px "Morii Huo Kai"', "字体加载测试")
-      .catch(() => [])
-      .then(() => {
-        if (!cancelled) setChapterFontReady(true);
-      });
-    return () => { cancelled = true; };
-  }, []);
+    if (openingStage !== "settled") return;
+    const frame = window.requestAnimationFrame(() => {
+      setLoadedChapters((current) => current.has("cover") ? current : new Set(current).add("cover"));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [openingStage]);
 
   useEffect(() => {
-    if (openingStage !== "settled" || !chapterFontReady || frameSourcesReady) return;
-    const frame = window.requestAnimationFrame(() => setFrameSourcesReady(true));
-    return () => window.cancelAnimationFrame(frame);
-  }, [chapterFontReady, frameSourcesReady, openingStage]);
+    if (openingStage !== "settled") return;
+    const sections = chapters
+      .filter((chapter) => chapter.id !== "cover")
+      .map((chapter) => document.getElementById(chapter.id))
+      .filter(Boolean) as HTMLElement[];
+    const observer = new IntersectionObserver((entries) => {
+      const approaching = entries.filter((entry) => entry.isIntersecting).map((entry) => entry.target.id as (typeof chapters)[number]["id"]);
+      if (!approaching.length) return;
+      setLoadedChapters((current) => {
+        const next = new Set(current);
+        approaching.forEach((chapter) => next.add(chapter));
+        return next.size === current.size ? current : next;
+      });
+      entries.filter((entry) => entry.isIntersecting).forEach((entry) => observer.unobserve(entry.target));
+    }, { rootMargin: "25% 0px", threshold: 0 });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, [openingStage]);
 
   useEffect(() => {
     if (openingStage === "settled") return;
@@ -687,6 +697,7 @@ export function LongExpExperience() {
       if (event.origin !== window.location.origin || event.data?.type !== "morii-long-exp:navigate") return;
       const chapter = event.data.chapter;
       if (!(["work", "life", "photo"] as const).includes(chapter)) return;
+      setLoadedChapters((current) => current.has(chapter) ? current : new Set(current).add(chapter));
       if (chapter === "work" && Number.isInteger(event.data.frame)) setWorkFrame(event.data.frame);
       document.getElementById(chapter)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     };
@@ -742,7 +753,7 @@ export function LongExpExperience() {
                 <TurnPage chapter={chapter} />
                 <h2 className={styles.srOnly} id={`${chapter.id}-title`}>{chapter.number} · {chapter.title} · {chapter.kicker}</h2>
                 <div className={styles.frameShell}>
-                  <iframe src={frameSourcesReady ? src : undefined} data-src={src} title={`${chapter.title} 完整页面`} loading="lazy" allow="fullscreen" />
+                  <iframe src={loadedChapters.has(chapter.id) ? src : undefined} data-src={src} title={`${chapter.title} 完整页面`} loading="lazy" allow="fullscreen" />
                 </div>
               </section>
             );
