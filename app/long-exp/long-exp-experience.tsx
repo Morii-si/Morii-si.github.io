@@ -119,7 +119,8 @@ function keyForCharacter(character: string) {
   if (character === ".") return ".";
   if (character === "'") return "'";
   if (character === " ") return "SPACE";
-  return character.toUpperCase();
+  const key = character.toUpperCase();
+  return KEY_ROWS.some((row) => row.some((rowKey) => rowKey === key)) ? key : null;
 }
 
 function CibaoWalk() {
@@ -592,8 +593,11 @@ export function LongExpExperience() {
     const typewriterSound = createTypewriterSound();
     typingSoundRef.current = typewriterSound;
     const keys = Array.from(opening.querySelectorAll<HTMLElement>("[data-key]"));
-    const setActiveKey = (key: string | null) => {
-      keys.forEach((element) => { element.dataset.active = element.dataset.key === key ? "true" : "false"; });
+    const keyElements = new Map(keys.map((element) => [element.dataset.key, element]));
+    const setKeyActive = (key: string | null, active: boolean) => {
+      if (!key) return;
+      const element = keyElements.get(key);
+      if (element) element.dataset.active = active ? "true" : "false";
     };
     const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
     gsap.set(carriage, { x: 18 });
@@ -612,12 +616,12 @@ export function LongExpExperience() {
         timeline
           .call(() => {
             target.textContent += character;
-            setActiveKey(key);
+            setKeyActive(key, true);
             typewriterSound?.strike(character);
           }, undefined, at)
           .to(carriage, { x: Math.max(-56, 18 - (index + 1) * 3.2), duration: .075, ease: "power2.out", overwrite: "auto" }, at)
           .fromTo(typebar, { rotation: -18, y: 0 }, { rotation: 9, y: -5, duration: .046, repeat: 1, yoyo: true, ease: "power1.inOut", immediateRender: false }, at)
-          .call(() => setActiveKey(null), undefined, at + .078);
+          .call(() => setKeyActive(key, false), undefined, at + .052);
         cursor += TYPE_INTERVAL + (/[，,.]/.test(character) ? .11 : 0);
       });
     };
@@ -649,7 +653,7 @@ export function LongExpExperience() {
       timeline.kill();
       typingSoundRef.current = null;
       typewriterSound?.dispose();
-      setActiveKey(null);
+      keys.forEach((element) => { element.dataset.active = "false"; });
     };
   }, []);
 
