@@ -86,13 +86,9 @@
   outline: 3px solid #2563eb;
   outline-offset: 3px;
 }
-.worklog-controlbar button { min-width: 38px; min-height: 38px; }
-
 @media (max-width: 640px) {
   .worklog-back-link { top: 8px; left: 8px; min-width: 42px; min-height: 42px; justify-content: center; padding: 8px; }
   .worklog-back-label { display: none; }
-  .worklog-controlbar { top: 8px; right: 8px; gap: 4px; }
-  .worklog-controlbar button { min-width: 42px; min-height: 42px; justify-content: center; padding: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -387,10 +383,6 @@ img { display: block; max-width: 100%; }
 .chapter-title-bar-wrap--work .chapter-title-bar { margin: 0 32px; }
 
 .worklog-page { --work-tone: #a0aeb7; --work-tone-ink: #607a89; background: color-mix(in srgb,var(--work-tone) 26%,#efece3) !important; }
-.worklog-controlbar--compact { top: 14px; right: 16px; }
-.worklog-tools-toggle { display: inline-flex; min-width: 78px; min-height: 40px; align-items: center; justify-content: center; gap: 7px; padding: 0 11px; border: 1px solid var(--ink); background: #fcfbf7; font: 500 9px var(--font-mono); letter-spacing: .1em; }
-.worklog-tools-close { display: grid; width: 32px; height: 32px; place-items: center; padding: 0; border: 1px solid var(--ink); background: #fcfbf7; }
-
 .life-remix { --life-tone: #c3ada4; --life-accent: #8b665f; background-color: color-mix(in srgb,var(--life-tone) 23%,#fff7ef); }
 .life-object__trigger:focus-visible,.life-photo-stack__card:focus-visible,.life-player__seek input:focus-visible { outline-color: var(--life-accent); }
 .life-detail__kicker,.life-typewriter__cursor,.life-detail__prompt span,.life-player__now > span { color: var(--life-accent); }

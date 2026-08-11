@@ -14,8 +14,6 @@ import { Header } from './components/Header';
 import { FilmRollViewer } from './components/FilmRollViewer';
 import { Timeline } from './components/Timeline';
 import { DetailModal } from './components/DetailModal';
-import { EditModal } from './components/EditModal';
-import { ControlBar } from './components/ControlBar';
 import { soundFX } from './utils/sound';
 import { useLongExpEmbedded } from '../../use-long-exp-embedded';
 
@@ -25,8 +23,6 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false, i
   const [storageReady, setStorageReady] = useState(false);
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [detailItem, setDetailItem] = useState<WorkLogItem | null>(null);
-  const [isEditOpen, setIsEditOpen] = useState<boolean>(false);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(true);
   const [futureImageUrl, setFutureImageUrl] = useState<string>(INITIAL_FUTURE_IMAGE);
   const pageRef = useRef<HTMLElement>(null);
 
@@ -100,11 +96,6 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false, i
     };
   }, [embedded]);
 
-  // Sync sound settings
-  useEffect(() => {
-    soundFX.enabled = soundEnabled;
-  }, [soundEnabled]);
-
   // Handle keyboard arrow navigation
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -118,7 +109,6 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false, i
         soundFX.playPaperFlip();
       } else if (e.key === 'Escape') {
         setDetailItem(null);
-        setIsEditOpen(false);
       }
     },
     [workLogs.length]
@@ -129,51 +119,11 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false, i
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown]);
 
-  const handleSaveData = (updatedItems: WorkLogItem[]) => {
-    setWorkLogs(updatedItems);
-    try {
-      localStorage.setItem('ai_native_journey_logs', JSON.stringify(updatedItems));
-    } catch {
-      // Ignore
-    }
-  };
-
-  const handleResetData = () => {
-    setWorkLogs(INITIAL_WORK_LOGS);
-    setActiveIndex(0);
-    try {
-      localStorage.removeItem('ai_native_journey_logs');
-      localStorage.removeItem('ai_native_journey_future_image');
-      localStorage.removeItem('ai_native_journey_content_version');
-    } catch {
-      // Ignore
-    }
-    setFutureImageUrl(INITIAL_FUTURE_IMAGE);
-  };
-
-  const handleSaveFutureImage = (imageUrl: string) => {
-    setFutureImageUrl(imageUrl);
-    try {
-      localStorage.setItem('ai_native_journey_future_image', imageUrl);
-    } catch {
-      // Ignore storage quota errors; the export action remains available.
-    }
-  };
-
   return (
     <main ref={pageRef} className={`worklog-page${embedded ? ' chapter-embedded chapter-embedded--work' : ''} min-h-screen w-full flex items-center justify-center ${embedded ? 'p-0' : 'p-2'} bg-[#EFECE3] overflow-hidden selection:bg-[#1c1917] selection:text-white relative`}>
       {!embedded && <Link className="worklog-back-link" href="/" aria-label="返回 The Morii Edition 首页">
         <span aria-hidden="true">←</span><span className="worklog-back-label">THE MORII EDITION</span>
       </Link>}
-
-      {/* Floating Control Bar */}
-      <ControlBar
-        compact={embedded}
-        soundEnabled={soundEnabled}
-        onToggleSound={() => setSoundEnabled((prev) => !prev)}
-        onOpenEdit={() => setIsEditOpen(true)}
-        onReset={handleResetData}
-      />
 
       {/* Main Reference Replica Canvas Aspect Container (1680x900) */}
       <div
@@ -232,16 +182,6 @@ export default function WorkLogExperience({ embedded: initialEmbedded = false, i
         hasNext={activeIndex < workLogs.length - 1}
       />
 
-      {/* Customization / Edit Modal */}
-      <EditModal
-        items={workLogs}
-        isOpen={isEditOpen}
-        onClose={() => setIsEditOpen(false)}
-        onSave={handleSaveData}
-        onReset={handleResetData}
-        futureImageUrl={futureImageUrl}
-        onSaveFutureImage={handleSaveFutureImage}
-      />
     </main>
   );
 }
