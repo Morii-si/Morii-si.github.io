@@ -556,6 +556,37 @@ export function LongExpExperience() {
   }, []);
 
   useEffect(() => {
+    const cover = frontPageRef.current;
+    if (!cover) return;
+
+    let cancelled = false;
+    let idleId: number | null = null;
+    let fallbackId: number | null = null;
+    const warmCoverImages = () => {
+      const images = Array.from(cover.querySelectorAll<HTMLImageElement>("img"));
+      const decodes = images.map((image) => {
+        image.loading = "eager";
+        return image.decode().catch(() => undefined);
+      });
+      void Promise.allSettled(decodes).then(() => {
+        if (!cancelled) cover.dataset.assetsReady = "true";
+      });
+    };
+
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(warmCoverImages, { timeout: 1200 });
+    } else {
+      fallbackId = window.setTimeout(warmCoverImages, 180);
+    }
+
+    return () => {
+      cancelled = true;
+      if (idleId !== null) window.cancelIdleCallback(idleId);
+      if (fallbackId !== null) window.clearTimeout(fallbackId);
+    };
+  }, []);
+
+  useEffect(() => {
     const skipIntro = new URLSearchParams(window.location.search).get("intro") === "0";
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
