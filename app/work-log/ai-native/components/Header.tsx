@@ -8,7 +8,7 @@ export const Header: React.FC = () => {
         number="01"
         tone="work"
         eyebrow="WORK LOG"
-        folio="CAREER SUPPLEMENT · P.02"
+        folio="THE MORII EDITION · PAGE 02"
         title="AI NATIVE"
         accentTitle="JOURNEY"
         titleId="work-log-title"

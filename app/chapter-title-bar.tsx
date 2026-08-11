@@ -1,5 +1,3 @@
-import type { ReactNode } from "react";
-
 type ChapterTitleBarProps = {
   accentTitle: string;
   description: string;
@@ -9,7 +7,6 @@ type ChapterTitleBarProps = {
   title: string;
   titleId: string;
   tone: "work" | "life" | "photo";
-  utility?: ReactNode;
 };
 
 export function ChapterTitleBar({
@@ -21,7 +18,6 @@ export function ChapterTitleBar({
   title,
   titleId,
   tone,
-  utility,
 }: ChapterTitleBarProps) {
   return (
     <header className={`chapter-title-bar chapter-title-bar--${tone}`}>
@@ -32,10 +28,6 @@ export function ChapterTitleBar({
       <div className="chapter-title-bar__main">
         <h1 id={titleId}><span>{title}</span> <em>{accentTitle}</em></h1>
         <p>{description}</p>
-      </div>
-      <div className="chapter-title-bar__footer">
-        <span>THE MORII EDITION · SECOND EDITION</span>
-        {utility}
       </div>
     </header>
   );

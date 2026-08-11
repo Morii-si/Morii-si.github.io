@@ -190,14 +190,14 @@ export function LifeNotesExperience({ embedded = false }: { embedded?: boolean }
             {!embedded && <header className="life-remix__topbar">
               <Link href="/">← THE MORII EDITION</Link>
               <span>COLUMN III · LIFE NOTES</span>
-              <span>ISSUE 01 · PERSONAL ARCHIVE</span>
+              <span>PERSONAL ARCHIVE · ISSUE 01</span>
             </header>}
 
             <ChapterTitleBar
               number="02"
               tone="life"
               eyebrow="LIFE NOTES"
-              folio="THE SUNDAY INSERT · P.03"
+              folio="THE MORII EDITION · PAGE 03"
               title="LIFE,"
               accentTitle="OFF THE CLOCK"
               titleId="life-remix-title"

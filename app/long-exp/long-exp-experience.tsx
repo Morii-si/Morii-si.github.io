@@ -256,9 +256,9 @@ function TypewriterOpening({
 
 const chapters = [
   { id: "cover", number: "00", short: "COVER", title: "THE MORII EDITION", kicker: "THE COMPLETE FRONT PAGE", src: "/layout-study?long-exp=1", tone: "cover" },
-  { id: "work", number: "01", short: "WORK", title: "WORK LOG", kicker: "THE PROFESSIONAL JOURNEY", src: "/work-log?longExp=1", tone: "work", folio: "SECOND EDITION · P.02", lineOne: "Ambition,", lineTwo: "still developing." },
-  { id: "life", number: "02", short: "LIFE", title: "LIFE NOTES", kicker: "THE THINGS THAT KEEP ME CURIOUS", src: "/life-notes?longExp=1", tone: "life", folio: "THE SUNDAY INSERT · P.03", lineOne: "Life,", lineTwo: "in the margins." },
-  { id: "photo", number: "03", short: "PHOTO", title: "PHOTO DIARY", kicker: "COLLECTION OF MOMENTS", src: "/photo-diary?longExp=1", tone: "photo", folio: "WEEKEND PICTURE PAPER · P.04", lineOne: "Proof that", lineTwo: "we were here." },
+  { id: "work", number: "01", short: "WORK", title: "WORK LOG", kicker: "THE PROFESSIONAL JOURNEY", src: "/work-log?longExp=1", tone: "work", folio: "PAGE 02", lineOne: "Ambition,", lineTwo: "still developing." },
+  { id: "life", number: "02", short: "LIFE", title: "LIFE NOTES", kicker: "THE THINGS THAT KEEP ME CURIOUS", src: "/life-notes?longExp=1", tone: "life", folio: "PAGE 03", lineOne: "Life,", lineTwo: "in the margins." },
+  { id: "photo", number: "03", short: "PHOTO", title: "PHOTO DIARY", kicker: "COLLECTION OF MOMENTS", src: "/photo-diary?longExp=1", tone: "photo", folio: "PAGE 04", lineOne: "Proof that", lineTwo: "we were here." },
 ] as const;
 
 function RunningHeader({ activeId }: { activeId: (typeof chapters)[number]["id"] }) {

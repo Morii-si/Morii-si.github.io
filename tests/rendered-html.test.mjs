@@ -93,6 +93,10 @@ test("renders the isolated long-form experiment", async () => {
   assert.match(html, /Ambition,/);
   assert.match(html, /Life, in the margins\./);
   assert.match(html, /Proof that we were here\./);
+  assert.match(html, /PAGE 02/);
+  assert.match(html, /PAGE 03/);
+  assert.match(html, /PAGE 04/);
+  assert.doesNotMatch(html, /SECOND EDITION|SUNDAY INSERT|WEEKEND PICTURE PAPER|CAREER SUPPLEMENT/);
   assert.match(html, /END OF/);
   assert.match(html, /Some things are built\./);
   assert.match(html, /THANK YOU FOR READING/);
@@ -122,7 +126,8 @@ test("renders the Photo Diary contact sheet", async () => {
   assert.match(html, /id="photo-diary-title"/);
   assert.match(html, /<span>PHOTO<\/span>/);
   assert.match(html, /<em>DIARY<\/em>/);
-  assert.match(html, /WEEKEND PICTURE PAPER/);
+  assert.match(html, /THE MORII EDITION · PAGE 04/);
+  assert.doesNotMatch(html, /SECOND EDITION|WEEKEND PICTURE PAPER/);
   assert.match(html, /UPLOAD PAIR/);
   assert.match(html, /diary-feature__photo/);
   assert.doesNotMatch(html, /ORIGINAL PHOTO/);
@@ -137,6 +142,8 @@ test("renders Life Notes as an interactive object collection", async () => {
   assert.match(html, /id="life-remix-title"/);
   assert.match(html, /<span>LIFE,<\/span>/);
   assert.match(html, /<em>OFF THE CLOCK<\/em>/);
+  assert.match(html, /THE MORII EDITION · PAGE 03/);
+  assert.doesNotMatch(html, /SECOND EDITION|SUNDAY INSERT/);
   assert.match(html, /四件私藏物件的互动舞台/);
   assert.match(html, /life-object--football/);
   assert.match(html, /life-object--record/);
